@@ -25,11 +25,23 @@ requests by IP reputation.
 > **Agent registration is patched to be idempotent.** The upstream chart's
 > `wait-for-lapi-and-register` init container does a non-idempotent
 > `cscli lapi register --machine "$USERNAME"`, which fails (403 "already exist")
-> on pod recreation because DaemonSet pod names are stable per node, leaving the
-> agent stuck in init BackOff. A Helm 4 post-renderer plugin
-> (`helm-plugins/crowdsec-agent-register`) rewrites that command to delete an
-> existing machine before registering. `scripts/deploy.sh` installs the plugin
-> automatically if missing.
+> as soon as the machine name is already known to the LAPI (container restart
+> within the same pod), leaving the agent stuck in init BackOff. A Helm 4
+> post-renderer plugin (`helm-plugins/crowdsec-agent-register`) rewrites that
+> command: it reuses the credentials already written in the `crowdsec-config`
+> emptyDir (which survives container restarts and node reboots), registers only
+> when they are missing, and falls back on a timestamped machine name if the
+> name is taken. `scripts/deploy.sh` installs the plugin automatically if missing.
+>
+> Two traps this patch avoids: `cscli machines delete` talks to the LAPI
+> *database*, so it cannot run from an agent pod (a "delete before register"
+> one-liner fails silently), and the registration token does not make
+> `cscli lapi register` idempotent. Consequence for operators: deleting a machine
+> from the LAPI while its pod is alive invalidates the pod credentials; recover
+> with `kubectl -n crowdsec delete pod <agent-pod>`, the recreated pod registers
+> again. Clean stale machines by naming them explicitly (`cscli machines
+> delete ... --ignore-missing`), never with `cscli machines prune --duration`:
+> the `blocklist-import` machine never sends heartbeats and would be pruned.
 
 ## Deploy
 
