@@ -34,7 +34,7 @@ Key choices:
 
 ### Resource structure
 
-- **`homelab-servers`** group — the two NUC servers.
+- **`homelab-servers`** group — the homelab servers (the two NUCs and `incus-server1`).
 - **`user-devices`** group — personal devices (fp5 phone, t14s laptop).
 - Policies enforce unidirectional access: user devices reach servers, servers
   cannot initiate connections to user devices.
@@ -85,6 +85,16 @@ has its own `fnox.toml` with `root = true`. Deploy scripts read environment
 variables and never call Gopass. Credential-creation tasks write with `fnox set`. Run
 `mise run secrets-check` before a deployment session. See
 [`docs/agents/secrets.md`](docs/agents/secrets.md).
+
+### Incus server
+
+`incus-server1` is a Fedora CoreOS host outside the k3s cluster. It runs
+[Incus](https://linuxcontainers.org/incus/) with a thin LVM pool and hosts LXC
+containers and QEMU VMs, including the Forgejo Actions runner
+([`apps/forgejo/runner/`](apps/forgejo/runner/)). The host is provisioned from
+[`incus-server1/`](incus-server1/) with the same CoreOS ISO workflow as the
+NUCs. The host joins the `homelab-servers` Netbird group; its instances join the
+`incus` group.
 
 ### Public Internet Ingress
 
@@ -140,6 +150,9 @@ pattern. Legacy services not yet migrated still use
 deploy as k3s workloads via Helm. The `scripts/` directory contains only
 executable scripts.
 
+Host provisioning lives outside `apps/`: `nuc-i3-gen5/`, `nuc-i7-gen11/` and
+`incus-server1/` each contain the CoreOS ISO build for one machine.
+
 ### Helmfile
 
 [Helmfile](https://helmfile.readthedocs.io/) is for Helm what `docker-compose.yml`
@@ -164,7 +177,7 @@ protected.
 
 1. `mise run secrets-check` — verify the Gopass entries; on a fresh install, the entries created by the application credential-creation tasks are reported missing until those tasks run
 2. `mise run tofu-plan` then `mise run tofu-apply` — apply the Netbird and Scaleway configuration
-3. `mise run iso-nuc-i3` and `mise run iso-nuc-i7` — build the Fedora CoreOS ISOs; the setup keys are read from the OpenTofu state
+3. `mise run iso-nuc-i3`, `mise run iso-nuc-i7` and `mise run //incus-server1:create-custom-iso` — build the Fedora CoreOS ISOs; the setup keys are read from the OpenTofu state
 4. `mise run deploy-k3s` — install k3s (server + agent) over SSH
 5. `mise run deploy-traefik` — deploy internal Traefik + cert-manager + private CA
 6. `mise run deploy-traefik-public` — deploy public Traefik on IPv6

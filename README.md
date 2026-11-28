@@ -3,17 +3,18 @@
 The methods used in this repository are based on the content of [`atomic-os-playground`](https://github.com/stephane-klein/atomic-os-playground).
 
 This repository contains the configuration files and scripts to create a bootable USB key for
-automated and unattended Fedora CoreOS installation, on the following homelab NUC servers:
+automated and unattended Fedora CoreOS installation, on the following homelab servers:
 
 - [`NUC i3 gen 5`](https://notes.sklein.xyz/Serveur%20NUC%20i3%20gen%205/)
 - [`NUC i7 gen 11`](https://notes.sklein.xyz/Serveur%20NUC%20i7%20gen%2011/)
+- [`Incus server 1`](./incus-server1/README.md) — Tuxedo InfinityFlex 14 Gen1
 
 <img src="homelab-picture.jpg" alt="Homelab overview" width="600">
 
 Installation characteristics:
 
 - Use Fedora CoreOS atomic distribution
-- `/var/` mutable volume is encrypted with LUKS and unlock with TPM2 (Tang coming soon)
+- `/var/` mutable volume is encrypted with LUKS and unlocked with TPM2 on the NUC servers (Tang coming soon)
 - Servers automatically join the [Netbird](https://netbird.io/) VPN mesh network (managed by OpenTofu)
 
 Deployed services:
@@ -30,6 +31,8 @@ Deployed services:
   - [CrowdSec](https://github.com/crowdsecurity/crowdsec) (IP reputation / IPS for the public Traefik ingress)
   - [CloudNativePG](https://cloudnative-pg.io/) (PostgreSQL operator with backup to Scaleway Object Storage)
   - [External Secrets Operator](https://external-secrets.io/) (cross-namespace secret sharing)
+- **Virtualization**
+  - [Incus](https://linuxcontainers.org/incus/) on `incus-server1` — LXC containers and QEMU VMs on a thin LVM pool, outside k3s
 - **Environment monitoring**
   - [Mosquitto](https://mosquitto.org/) — MQTT broker for IoT sensor data
   - [Zigbee2MQTT](https://www.zigbee2mqtt.io/) — Zigbee coordinator at `https://zigbee2mqtt.sklein.internal`
@@ -122,8 +125,11 @@ I install this prerequisites on my Fedora Workstation:
 $ sudo dnf install \
     mise \
     butane \
-    coreos-installer
+    coreos-installer \
+    whois
 ```
+
+`whois` provides `mkpasswd`, used by the ISO build scripts.
 
 To improve my developer experience, I like to use [Oils](https://oils.pub/) shell.
 To install it, I follow instructions: <https://github.com/oils-for-unix/oils/wiki/Oils-Deployments>.
@@ -169,9 +175,10 @@ $ mise run tofu-apply
 This manages the following resources:
 
 - **Groups**:
-  - `homelab-servers` — the two NUCs
+  - `homelab-servers` — the homelab servers (the two NUCs and `incus-server1`)
   - `user-devices` — laptop, phone
-  - `incus` — LXC containers and QEMU VMs managed by [Incus](https://linuxcontainers.org/incus/)
+  - `incus` — LXC containers and QEMU VMs managed by [Incus](https://linuxcontainers.org/incus/);
+    the `incus-server1` host itself belongs to `homelab-servers`
 - **Peers**: SSH enabled on servers via Netbird SSH proxy (no manual SSH key distribution)
 - **Policies**: unidirectional access — user devices can reach servers, servers cannot
   initiate connections to user devices; `incus` has bidirectional access to all peers
@@ -188,6 +195,9 @@ To register a new server in the `homelab-servers` group, retrieve the key with
 `gopass insert netbird/setup-keys/homelab-servers-auto-group`) and run
 `netbird up --setup-key <KEY>` — it is added to the group automatically.
 
+To build the `incus-server1` ISO, retrieve its one-shot key with
+`tofu output -raw setup_key_incus_server1`.
+
 To list existing resources and their IDs (useful for `tofu import`):
 
 ```bash
@@ -200,10 +210,23 @@ Go to:
 
 - [`./nuc-i3-gen5/README.md`](./nuc-i3-gen5/)
 - [`./nuc-i7-gen11/README.md`](./nuc-i7-gen11/)
+- [`./incus-server1/README.md`](./incus-server1/)
+
+## Incus server
+
+`incus-server1` is a Fedora CoreOS host running
+[Incus](https://linuxcontainers.org/incus/), outside the k3s cluster. It provides
+LXC containers and QEMU VMs backed by a thin LVM pool, and exposes its API on
+`https://incus-server1.homelab.stephane-klein.info:8443` over Netbird. The host
+joins the `homelab-servers` Netbird group; the instances it hosts join the
+`incus` group.
+
+See [`incus-server1/README.md`](./incus-server1/README.md) for provisioning,
+Wake-on-LAN and client access.
 
 ## Kubernetes cluster with k3s
 
-> **Prerequisite:** the two servers must be provisioned first (see
+> **Prerequisite:** the two k3s servers must be provisioned first (see
 > [Server provisioning](#server-provisionning) above).
 
 A multi-node [k3s](https://k3s.io/) cluster spans the two servers:

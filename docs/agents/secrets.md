@@ -9,7 +9,7 @@ Delete the local `.secret` file after the validation pass.
 ## Layout
 
 There is one `fnox.toml` at the repository root for infrastructure secrets, and
-one `fnox.toml` per application:
+one `fnox.toml` per application or host provisioning directory:
 
 ```text
 fnox.toml
@@ -20,14 +20,15 @@ apps/crowdsec/fnox.toml
 apps/the-artifact/fnox.toml
 apps/toggl-pg-mirror/fnox.toml
 databases/memex/fnox.toml
+incus-server1/fnox.toml
 playground/fnox.toml
 playground/sveltekit-ssr-skeleton/fnox.toml
 ```
 
-Each app file sets `root = true`. Fnox stops the parent search at the app
-directory, so an app task does not resolve the infrastructure secrets declared
-in the root file. The app file repeats the common header and declares the
-shared secrets it really uses.
+Each app or host file sets `root = true`. Fnox stops the parent search at that
+directory, so the task does not resolve the infrastructure secrets declared in
+the root file. The file repeats the common header and declares the shared
+secrets it really uses.
 
 A shared secret is a reference to the same Gopass entry in several files. The
 values remain in Gopass; rotating an entry is visible to every file that points
@@ -229,7 +230,7 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `FORGEJO_CONTAINER_REGISTRY_TOKEN` | `homelab/forgejo/container-registry-token` |
 | `CROWDSEC_BOUNCER_KEY` | `homelab/crowdsec/bouncer-key` |
 
-### Application files
+### Application and host files
 
 | File | Variables |
 |:---|:---|
@@ -240,8 +241,13 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `apps/the-artifact/fnox.toml` | `ARTIFACT_S3_ACCESS_KEY`, `ARTIFACT_S3_SECRET_KEY`, `ARTIFACT_ENCRYPTION_KEY`, `ARTIFACT_SETUP_CODE`, `ARTIFACT_SMTP_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/toggl-pg-mirror/fnox.toml` | `TOGGL_API_TOKEN`, `TOGGL_ADMIN_TOKEN`, `TOGGL_SMTP_PASSWORD`, `TOGGL_USERS_JSON`, `MCP_READER_POSTGRES_PASSWORD` |
 | `databases/memex/fnox.toml` | `MCP_READER_POSTGRES_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
+| `incus-server1/fnox.toml` | `INCUS_SERVER1_STEPHANE_PASSWORD`, `INCUS_SERVER1_WIFI_PSK`, `INCUS_SERVER1_INCUS_CLIENT_CERT` |
 | `playground/fnox.toml` | `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `playground/sveltekit-ssr-skeleton/fnox.toml` | `SVELTEKIT_AUTHELIA_CLIENT_SECRET`, `SVELTEKIT_ADMIN_TOKEN`, `SVELTEKIT_SMTP_PASSWORD` |
+
+`INCUS_SERVER1_INCUS_CLIENT_KEY` is intentionally not declared in Fnox. It stays
+in Gopass and is used only by the workstation to configure the Incus client, not
+by the ISO build.
 
 ## Troubleshooting
 

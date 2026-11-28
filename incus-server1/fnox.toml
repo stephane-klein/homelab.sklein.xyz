@@ -1,0 +1,20 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at the incus-server1 directory: the ISO build must not inherit the
+# infrastructure secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+INCUS_SERVER1_STEPHANE_PASSWORD = { provider = "gopass", value = "homelab/incus-server1.homelab.stephane-klein.info/stephane/password", description = "CoreOS live installer password for incus-server1" }
+INCUS_SERVER1_WIFI_PSK = { provider = "gopass", value = "homelab/wifi/stephane-klein.info_5G/password", description = "Wi-Fi backup network PSK for incus-server1" }
+INCUS_SERVER1_INCUS_CLIENT_CERT = { provider = "gopass", value = "homelab/incus-server1.homelab.stephane-klein.info/incus/client.crt", description = "Incus client certificate embedded in the preseed" }

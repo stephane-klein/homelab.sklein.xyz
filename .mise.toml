@@ -6,7 +6,8 @@ config_roots = [
     "apps/forgejo/runner",
     "databases/*",
     "playground/*",
-    "playground"
+    "playground",
+    "incus-server1"
 ]
 
 [env]

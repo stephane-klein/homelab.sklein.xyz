@@ -1,0 +1,19 @@
+[connection]
+id=wifi-home
+type=wifi
+autoconnect=true
+
+[wifi]
+ssid=stephane-klein.info_5G
+mode=infrastructure
+
+[wifi-security]
+key-mgmt=wpa-psk
+psk={{ ENV.INCUS_SERVER1_WIFI_PSK }}
+
+[ipv4]
+method=auto
+route-metric=600
+[ipv6]
+method=auto
+route-metric=600

@@ -18,6 +18,16 @@ resource "netbird_setup_key" "nuc_i7_gen11" {
   usage_limit            = 1
 }
 
+resource "netbird_setup_key" "incus_server1" {
+  name                   = "incus-server1.homelab.stephane-klein.info"
+  expiry_seconds         = 604800 # 7 days
+  type                   = "reusable"
+  allow_extra_dns_labels = true
+  auto_groups            = [netbird_group.homelab_servers.id]
+  ephemeral              = false
+  usage_limit            = 1
+}
+
 resource "netbird_setup_key" "dummy1" {
   name                   = "dummy1.dev.sklein.internal"
   expiry_seconds         = 0 # unlimited

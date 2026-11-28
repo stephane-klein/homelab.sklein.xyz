@@ -6,8 +6,8 @@ Forgejo at https://forgejo.sklein.internal.
 
 Unlike the other workloads of this repo, the runner is **not** a k3s pod: it
 lives in an **LXC instance on incus-server1** (`incus1`), the Incus server of
-the homelab (see the [incus-poc](https://github.com/stephane-klein/incus-poc)
-repo). This isolates CI builds from the k3s cluster while sharing incus-server1
+the homelab (see [`incus-server1/`](../../../incus-server1/README.md)). This
+isolates CI builds from the k3s cluster while sharing incus-server1
 RAM/disk — only the **CPU is capped** so builds never starve the other services
 of that host.
 
@@ -50,7 +50,7 @@ of that host.
 ## Prerequisites
 
 - The Incus remote `incus1` configured on this workstation (see
-  `incus-poc/incus-in-coreos-server/README.md`) and the `sklein` simplestreams
+  [`incus-server1/README.md`](../../../incus-server1/README.md)) and the `sklein` simplestreams
   remote pointing at the Scaleway S3 bucket `incus-images`.
 - Gopass entries:
   - `netbird/setup-keys/incus-auto-group` — Netbird setup key (group `incus`)

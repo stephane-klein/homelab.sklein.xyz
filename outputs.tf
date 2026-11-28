@@ -10,6 +10,12 @@ output "setup_key_nuc_i7_gen11" {
   description = "Netbird setup key for nuc-i7-gen11 ISO builds"
 }
 
+output "setup_key_incus_server1" {
+  value       = netbird_setup_key.incus_server1.key
+  sensitive   = true
+  description = "Netbird setup key for incus-server1 ISO builds"
+}
+
 output "cnpg_backups_bucket_name" {
   value       = scaleway_object_bucket.cnpg_backups.name
   description = "Object Storage bucket for CNPG backups"

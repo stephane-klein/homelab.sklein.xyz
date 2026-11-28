@@ -68,6 +68,10 @@ and declares the shared references it uses, such as `CNPG_BACKUPS_*` or
 `HOMELAB_CA_CERT`. The duplication is about references, not values: all files
 point to the same Gopass entries.
 
+Host provisioning directories follow the same pattern. `incus-server1/` has its
+own `fnox.toml` with `root = true` for the ISO build, even though it is a host
+directory rather than an application.
+
 Every file uses:
 
 ```toml

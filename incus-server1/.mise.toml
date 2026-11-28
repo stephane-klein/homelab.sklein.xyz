@@ -1,0 +1,7 @@
+[tasks.create-custom-iso]
+description = "Build the custom Fedora CoreOS ISO for incus-server1"
+run = "fnox exec -- scripts/create-custom-iso.sh"
+
+[tasks.write-to-usb]
+description = "Write the custom CoreOS ISO to a USB stick (interactive)"
+run = "bash scripts/write-to-usb-interactive.sh"
