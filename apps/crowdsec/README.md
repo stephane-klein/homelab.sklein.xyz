@@ -52,20 +52,22 @@ The agent analyses the **access logs** of `traefik-public`. These are enabled by
 written to stdout). Redeploying `traefik-public` restarts the pod and activates
 them.
 
+The deploy consumes credentials that the `create-credentials` task creates in
+Gopass. Run the task once before the first deploy:
+
 ```sh
-$ mise run //apps/crowdsec:deploy
+$ mise run //apps/crowdsec:create-credentials
 ```
 
-This also provisions the **blocklist-import** CronJob (see
-[Blocklist import](#blocklist-import) below), registering the LAPI machine and
-bouncer in gopass on first run.
+The task applies the Helmfile, waits for the LAPI, then registers the
+blocklist machine and bouncer, the alerts exporter machine, and the Traefik
+bouncer. It is idempotent. It also provisions the **blocklist-import** CronJob
+inputs (see [Blocklist import](#blocklist-import) below).
 
-Generate the bouncer key and store it in gopass:
+Then deploy:
 
 ```sh
-$ kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli bouncers add traefik-bouncer
-# -> returns a key; store it in gopass:
-$ gopass insert homelab/crowdsec/bouncer-key
+$ mise run //apps/crowdsec:deploy
 ```
 
 Then deploy/refresh the public Traefik with the bouncer plugin:
@@ -147,9 +149,10 @@ every 6 h. It imports free external threat-intelligence feeds into the LAPI
 bouncer then enforces. This avoids the paid console blocklists.
 
 - **Config** (feeds, decision defaults): `blocklist-import.yaml` (ConfigMap `blocklist-import-config`).
-- **Credentials**: a LAPI machine + bouncer, registered automatically on first
-  deploy and stored in gopass (`homelab/crowdsec/blocklist-import/*`), injected
-  via the `blocklist-import-credentials` Secret (`_FILE` env, never inline).
+- **Credentials**: a LAPI machine + bouncer, registered by
+  `mise run //apps/crowdsec:create-credentials` and stored in Gopass via fnox
+  (`homelab/crowdsec/blocklist-import/*`), injected via the
+  `blocklist-import-credentials` Secret (`_FILE` env, never inline).
 - **Feed subset by default**: all major feeds enabled — Spamhaus DROP, abuse.ch,
   Blocklist.de, Emerging Threats, IPsum and FireHOL. The active set stays
   manageable because `MAX_DECISIONS` caps it and the purge-before-import keeps

@@ -18,17 +18,7 @@ if [ -z "$PUBLIC_IPV6" ]; then
 fi
 export PUBLIC_IPV6
 
-echo "  Reading CrowdSec bouncer key from gopass (homelab/crowdsec/bouncer-key)..."
-CROWDSEC_BOUNCER_KEY=$(gopass show -o homelab/crowdsec/bouncer-key)
-if [ -z "$CROWDSEC_BOUNCER_KEY" ]; then
-  echo "Error: gopass secret homelab/crowdsec/bouncer-key is empty" >&2
-  echo "Deploy CrowdSec first, then generate the key:" >&2
-  echo "  mise run deploy-crowdsec" >&2
-  echo "  kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli bouncers add traefik-bouncer" >&2
-  echo "Then store it in gopass:" >&2
-  echo "  gopass insert homelab/crowdsec/bouncer-key" >&2
-  exit 1
-fi
+: "${CROWDSEC_BOUNCER_KEY:?CROWDSEC_BOUNCER_KEY is missing (run through fnox exec; create it with mise run //apps/crowdsec:create-credentials)}"
 
 echo "  Fetching current Cloudflare proxy ranges (trusted forwarded headers)..."
 

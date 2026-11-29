@@ -10,3 +10,4 @@ decision month and `NNN` is a zero-padded sequence number.
 ## Decisions
 
 - [001 — Per-application Helmfile directories](2026-08_001-per-app-helmfile-directories.md)
+- [002 — Fnox with Gopass for secrets](2026-11_002-fnox-gopass-secrets.md)

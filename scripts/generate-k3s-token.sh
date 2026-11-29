@@ -3,12 +3,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-K3S_TOKEN=$(openssl rand -base64 48)
+echo "=== Generating k3s token ==="
+echo "  WARNING: rotating this token does not update existing nodes."
+echo "  A new token only affects new server or agent installations."
+echo ""
 
-if grep -q "^K3S_TOKEN=" .secret 2>/dev/null; then
-  sed -i "s/^K3S_TOKEN=.*/K3S_TOKEN=\"${K3S_TOKEN}\"/" .secret
-else
-  echo "K3S_TOKEN=\"${K3S_TOKEN}\"" >> .secret
-fi
+openssl rand -base64 48 | fnox set K3S_TOKEN --provider gopass --key-name homelab/k3s_token
 
-echo "K3S_TOKEN written to .secret"
+fnox daemon clear K3S_TOKEN 2>/dev/null || true
+
+echo "K3S_TOKEN written to Gopass (homelab/k3s_token)"

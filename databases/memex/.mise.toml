@@ -1,6 +1,6 @@
 [tasks.deploy]
 description = "Deploy CNPG cluster Memex"
-run = "scripts/deploy.sh"
+run = "fnox exec -- scripts/deploy.sh"
 
 [tasks.destroy]
 description = "Destroy CNPG cluster Memex"

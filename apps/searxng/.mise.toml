@@ -1,6 +1,6 @@
 [tasks.deploy]
 description = "Deploy SearXNG (metasearch engine)"
-run = "scripts/deploy.sh"
+run = "fnox exec -- scripts/deploy.sh"
 
 [tasks.destroy]
 description = "Destroy SearXNG"

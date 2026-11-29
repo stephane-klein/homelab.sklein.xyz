@@ -5,6 +5,14 @@ cd "$(dirname "$0")/../"
 
 NAMESPACE="the-artifact"
 
+: "${ARTIFACT_S3_ACCESS_KEY:?ARTIFACT_S3_ACCESS_KEY is missing (run through fnox exec)}"
+: "${ARTIFACT_S3_SECRET_KEY:?ARTIFACT_S3_SECRET_KEY is missing (run through fnox exec)}"
+: "${ARTIFACT_ENCRYPTION_KEY:?ARTIFACT_ENCRYPTION_KEY is missing (run through fnox exec)}"
+: "${ARTIFACT_SETUP_CODE:?ARTIFACT_SETUP_CODE is missing (run through fnox exec)}"
+: "${ARTIFACT_SMTP_PASSWORD:?ARTIFACT_SMTP_PASSWORD is missing (run through fnox exec)}"
+: "${CNPG_BACKUPS_ACCESS_KEY:?CNPG_BACKUPS_ACCESS_KEY is missing (run through fnox exec)}"
+: "${CNPG_BACKUPS_SECRET_KEY:?CNPG_BACKUPS_SECRET_KEY is missing (run through fnox exec)}"
+
 echo "=== Deploying The Artifact ==="
 
 echo "  Ensuring namespace..."
@@ -16,8 +24,8 @@ kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -
 echo "  Ensuring RustFS credentials secret..."
 kubectl create secret generic rustfs-credentials \
   -n "$NAMESPACE" \
-  --from-literal=RUSTFS_ACCESS_KEY="$(gopass show -o homelab/the-artifact/s3/access-key)" \
-  --from-literal=RUSTFS_SECRET_KEY="$(gopass show -o homelab/the-artifact/s3/secret-key)" \
+  --from-literal=RUSTFS_ACCESS_KEY="$ARTIFACT_S3_ACCESS_KEY" \
+  --from-literal=RUSTFS_SECRET_KEY="$ARTIFACT_S3_SECRET_KEY" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 # Application settings. The chart imports the whole secret with envFrom, so the
@@ -28,17 +36,17 @@ kubectl create secret generic rustfs-credentials \
 echo "  Ensuring application settings secret..."
 kubectl create secret generic the-artifact-settings \
   -n "$NAMESPACE" \
-  --from-literal=ENCRYPTION_KEY="$(gopass show -o homelab/the-artifact/encryption-key)" \
-  --from-literal=SETUP_CODE="$(gopass show -o homelab/the-artifact/setup-code)" \
-  --from-literal=SMTP_PASS="$(gopass show -o homelab/the-artifact/smtp-password)" \
+  --from-literal=ENCRYPTION_KEY="$ARTIFACT_ENCRYPTION_KEY" \
+  --from-literal=SETUP_CODE="$ARTIFACT_SETUP_CODE" \
+  --from-literal=SMTP_PASS="$ARTIFACT_SMTP_PASSWORD" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 # CNPG backups go to the shared Scaleway bucket.
 echo "  Ensuring CNPG backup credentials secret..."
 kubectl create secret generic the-artifact-cluster-backup-s3-creds \
   -n "$NAMESPACE" \
-  --from-literal=ACCESS_KEY_ID="$(gopass show -o homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY)" \
-  --from-literal=ACCESS_SECRET_KEY="$(gopass show -o homelab/scaleway/CNPG_BACKUPS_SECRET_KEY)" \
+  --from-literal=ACCESS_KEY_ID="$CNPG_BACKUPS_ACCESS_KEY" \
+  --from-literal=ACCESS_SECRET_KEY="$CNPG_BACKUPS_SECRET_KEY" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 echo "  Installing the Chromium seccomp profile on the nodes..."
@@ -54,7 +62,7 @@ echo ""
 echo "=== Done ==="
 echo "  App:      https://artifact.stephane-klein.info"
 echo "  Content:  https://artifact-content.stephane-klein.info"
-echo "  Setup code: gopass show -o homelab/the-artifact/setup-code"
+echo "  Setup code: fnox get ARTIFACT_SETUP_CODE"
 echo ""
 echo "  Next: open the app and create the first account with the setup code."
 echo "  It becomes the instance admin. Then, in Server admin, set the sign-up"

@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# Required env: NETBIRD_API_TOKEN (loaded via mise from .secret)
+# Required env: NB_PAT (injected by fnox exec)
 # Optional env with defaults: SERVER, SSH_USER, COCKPIT_DOMAIN
 
 SERVER="${SERVER:-nuc-i7-gen11.homelab.stephane-klein.info}"
@@ -13,9 +13,13 @@ COCKPIT_DOMAIN="${COCKPIT_DOMAIN:-cockpit.nuc-i7-gen11.homelab.stephane-klein.in
 export SERVER SSH_USER COCKPIT_DOMAIN
 
 if [ -z "${NETBIRD_API_TOKEN:-}" ]; then
-  echo "Error: NETBIRD_API_TOKEN is not set" >&2
-  echo "Load it via mise: mise x -- $0" >&2
-  exit 1
+  if [ -n "${NB_PAT:-}" ]; then
+    export NETBIRD_API_TOKEN="$NB_PAT"
+  else
+    echo "Error: NB_PAT is not set" >&2
+    echo "Run this script through fnox exec --only NB_PAT." >&2
+    exit 1
+  fi
 fi
 
 echo "=== Cockpit Installation for $SERVER ==="
@@ -85,7 +89,7 @@ if [ -f "$CA_DIR/ca.crt" ]; then
   echo "  Certificate deployed."
 else
   echo "  No private CA found (certs/ca/)."
-  echo "  Run 'setup-ca.sh' first to create one."
+  echo "  Run 'mise run setup-files' to restore it from Gopass."
 fi
 
 # ============================================================

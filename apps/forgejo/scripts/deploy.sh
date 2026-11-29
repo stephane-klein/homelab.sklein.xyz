@@ -5,24 +5,29 @@ cd "$(dirname "$0")/../"
 
 NAMESPACE="forgejo"
 
+: "${FORGEJO_ADMIN_USERNAME:?FORGEJO_ADMIN_USERNAME is missing (run through fnox exec)}"
+: "${FORGEJO_ADMIN_PASSWORD:?FORGEJO_ADMIN_PASSWORD is missing (run through fnox exec)}"
+: "${CNPG_BACKUPS_ACCESS_KEY:?CNPG_BACKUPS_ACCESS_KEY is missing (run through fnox exec)}"
+: "${CNPG_BACKUPS_SECRET_KEY:?CNPG_BACKUPS_SECRET_KEY is missing (run through fnox exec)}"
+
 echo "=== Deploying Forgejo ==="
 
 echo "  Ensuring namespace and admin secret..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 # Admin credentials (keys: username, password) read by the forgejo-helm chart
-# (gitea.admin.existingSecret). Source of truth: Gopass.
+# (gitea.admin.existingSecret). Injected by fnox.
 kubectl create secret generic forgejo-admin-secret \
   -n "$NAMESPACE" \
-  --from-literal=username="$(gopass show -o homelab/forgejo/admin/username)" \
-  --from-literal=password="$(gopass show -o homelab/forgejo/admin/password)" \
+  --from-literal=username="$FORGEJO_ADMIN_USERNAME" \
+  --from-literal=password="$FORGEJO_ADMIN_PASSWORD" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 echo "  Ensuring S3 backup credentials secret..."
 kubectl create secret generic forgejo-cluster-backup-s3-creds \
   -n "$NAMESPACE" \
-  --from-literal=ACCESS_KEY_ID="$(gopass show -o homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY)" \
-  --from-literal=ACCESS_SECRET_KEY="$(gopass show -o homelab/scaleway/CNPG_BACKUPS_SECRET_KEY)" \
+  --from-literal=ACCESS_KEY_ID="$CNPG_BACKUPS_ACCESS_KEY" \
+  --from-literal=ACCESS_SECRET_KEY="$CNPG_BACKUPS_SECRET_KEY" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 echo "  Deploying CNPG cluster (forgejo-cluster) + Forgejo app..."

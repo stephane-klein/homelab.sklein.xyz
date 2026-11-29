@@ -7,11 +7,13 @@ NAMESPACE="searxng"
 
 echo "=== Deploying SearXNG ==="
 
-echo "  Ensuring namespace and secret from Gopass..."
+: "${SEARXNG_SECRET_KEY:?SEARXNG_SECRET_KEY is missing (run through fnox exec)}"
+
+echo "  Ensuring namespace and secret..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 kubectl create secret generic searxng-secret \
   -n "$NAMESPACE" \
-  --from-literal=secret-key="$(gopass show -o homelab/searxng/secret-key)" \
+  --from-literal=secret-key="$SEARXNG_SECRET_KEY" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 echo "  Applying Helmfile..."

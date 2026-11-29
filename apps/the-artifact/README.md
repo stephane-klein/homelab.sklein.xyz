@@ -54,7 +54,8 @@ The nodes need the Chromium seccomp profile, see below.
 
 ## Secrets
 
-Created by `scripts/deploy.sh` with `kubectl create secret`, from Gopass:
+Created by `scripts/deploy.sh` with `kubectl create secret`, from values injected
+by `fnox exec`:
 
 | Secret | Keys | Gopass entry |
 |:---|:---|:---|
@@ -70,6 +71,7 @@ $ gopass insert homelab/the-artifact/setup-code          # at least 12 character
 $ gopass cp toggl.sklein.internal/fastmail-smtp homelab/the-artifact/smtp-password
 $ gopass insert homelab/the-artifact/s3/access-key
 $ gopass insert homelab/the-artifact/s3/secret-key
+$ mise run secrets-check
 ```
 
 `ENCRYPTION_KEY` must outlive the database: it encrypts the keys the server
@@ -112,7 +114,7 @@ outage shows in the `/readyz` line without changing the exit code.
 The first account becomes the instance admin, and it needs the setup code:
 
 ```sh
-$ gopass show -o homelab/the-artifact/setup-code
+$ fnox -c apps/the-artifact/fnox.toml get ARTIFACT_SETUP_CODE
 ```
 
 Then, in **Server admin**:

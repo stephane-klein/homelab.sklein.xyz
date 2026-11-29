@@ -9,25 +9,18 @@ SSH_USER="${SSH_USER:-stephane}"
 REGISTRY_HOST="forgejo.sklein.internal"
 REGISTRY_USER="${REGISTRY_USER:-stephane-klein}"
 
-CA_SRC="certs/ca/ca.crt"
+: "${HOMELAB_CA_CERT:?HOMELAB_CA_CERT is missing (run through fnox exec)}"
+: "${FORGEJO_CONTAINER_REGISTRY_TOKEN:?FORGEJO_CONTAINER_REGISTRY_TOKEN is missing (run through fnox exec)}"
+
+CA_SRC="$HOMELAB_CA_CERT"
 CA_DST="/etc/rancher/k3s/registry-ca.crt"
 REGISTRIES_YAML="/etc/rancher/k3s/registries.yaml"
-
-if [ ! -f "$CA_SRC" ]; then
-  echo "Error: $CA_SRC not found (run 'mise run setup-secret' first)" >&2
-  exit 1
-fi
 
 # Forgejo container-registry token (scopes: read:package,write:package).
 # Created for REGISTRY_USER with:
 #   kubectl exec -n forgejo deploy/forgejo -- forgejo admin user generate-access-token \
 #     -u "$REGISTRY_USER" -t container-registry --scopes "read:package,write:package" --raw
-REGISTRY_PASSWORD="$(gopass show -o "homelab/forgejo/container-registry-token")"
-if [ -z "$REGISTRY_PASSWORD" ]; then
-  echo "Error: empty gopass entry homelab/forgejo/container-registry-token" >&2
-  echo "Generate the token and store it first (see apps/forgejo/README.md, Container Registry section)." >&2
-  exit 1
-fi
+REGISTRY_PASSWORD="$FORGEJO_CONTAINER_REGISTRY_TOKEN"
 
 echo "=== Configuring containerd registry auth for ${REGISTRY_HOST} ==="
 echo "  Detecting server Netbird IP..."

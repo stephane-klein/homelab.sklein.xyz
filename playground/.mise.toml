@@ -24,7 +24,7 @@ run = "scripts/destroy-authelia-demo.sh"
 
 [tasks.deploy-cnpg-dummy-cluster]
 description = "Deploy dummy CNPG cluster (1 instance, 1Gi, no backup)"
-run = "scripts/deploy-cnpg-dummy-cluster.sh"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/deploy-cnpg-dummy-cluster.sh"
 
 [tasks.destroy-cnpg-dummy-cluster]
 description = "Destroy dummy CNPG cluster"
@@ -44,11 +44,11 @@ run = "podman exec -e PGPASSWORD=app -it pg-dummy-local psql -U app -d app -h 12
 
 [tasks.list-backups-on-scaleway-s3]
 description = "List barman backup timestamps/IDs for the dummy cluster on Scaleway S3"
-run = "scripts/list-barman-backups.sh"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/list-barman-backups.sh"
 
 [tasks.delete-all-barman-backups]
 description = "Delete ALL backups (base + WAL) for the dummy cluster from Scaleway S3"
-run = "scripts/delete-all-barman-backups.sh"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/delete-all-barman-backups.sh"
 
 [tasks.start-local-postgres]
 description = "Start local PostgreSQL via podman-compose"
@@ -72,7 +72,7 @@ run = "scripts/copy-db-from-cnpg-to-local.sh"
 
 [tasks.restore-db-from-scaleway-dummy-cnpg-barman-s3-backup-to-local-podman-postgres]
 description = "Restore CNPG barman S3 backup to local Podman PostgreSQL"
-run = "scripts/restore-db-from-barman-s3-to-local.sh"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/restore-db-from-barman-s3-to-local.sh"
 
 [tasks.restore-dump-to-local-podman-postgres]
 description = "Restore a pg_dump -Fc dump file into the local app database"
@@ -80,7 +80,7 @@ run = "scripts/restore-dump-to-local.sh $@"
 
 [tasks.dump-db-from-scaleway-dummy-cnpg-barman-s3-backup-to-file]
 description = "Dump dummydb database from barman S3 backup to playground/dumps/"
-run = "scripts/dump-db-from-barman-s3-to-file.sh"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/dump-db-from-barman-s3-to-file.sh"
 
 [tasks.force-cnpg-backup]
 description = "Force an immediate backup of the dummy CNPG cluster"

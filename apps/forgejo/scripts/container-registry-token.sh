@@ -14,7 +14,7 @@ set -euo pipefail
 FORGEJO_USERNAME="${FORGEJO_USERNAME:-stephane-klein}"
 
 # Existing token: rotate only if explicitly requested with --force.
-if [ "${1:-}" != "--force" ] && gopass show -o homelab/forgejo/container-registry-token > /dev/null 2>&1; then
+if [ "${1:-}" != "--force" ] && fnox get FORGEJO_CONTAINER_REGISTRY_TOKEN > /dev/null 2>&1; then
   echo "A token already exists in Gopass (homelab/forgejo/container-registry-token)."
   echo "Re-run with --force to rotate it (workloads pulling images will need a"
   echo "re-run of ./scripts/configure-k3s-registry.sh afterwards)."
@@ -33,8 +33,9 @@ if [ -z "${TOKEN}" ]; then
   exit 1
 fi
 
-echo "  Storing in Gopass (homelab/forgejo/container-registry-token)..."
-printf '%s' "${TOKEN}" | gopass insert -f homelab/forgejo/container-registry-token
+echo "  Storing in Gopass via fnox (homelab/forgejo/container-registry-token)..."
+printf '%s' "$TOKEN" | fnox set FORGEJO_CONTAINER_REGISTRY_TOKEN --provider gopass --key-name homelab/forgejo/container-registry-token
+fnox daemon clear FORGEJO_CONTAINER_REGISTRY_TOKEN 2>/dev/null || true
 
 echo ""
 echo "=== Done ==="

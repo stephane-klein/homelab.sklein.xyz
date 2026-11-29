@@ -1,0 +1,20 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: it must not inherit the playground or root
+# infrastructure secrets.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+SVELTEKIT_AUTHELIA_CLIENT_SECRET = { provider = "gopass", value = "homelab/authelia/client-secret-sveltekit-ssr-skeleton", description = "Authelia OIDC client secret for the SvelteKit skeleton" }
+SVELTEKIT_ADMIN_TOKEN = { provider = "gopass", value = "homelab/sveltekit_ssr_skeleton/ADMIN_TOKEN", description = "Admin token for the SvelteKit skeleton" }
+SVELTEKIT_SMTP_PASSWORD = { provider = "gopass", value = "fastmail.com/sveltekit-ssr-skeleton-myapp-test/smtp-password", description = "Fastmail app password for the SvelteKit skeleton" }

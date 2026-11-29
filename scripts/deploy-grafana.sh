@@ -6,12 +6,7 @@ cd "$(dirname "$0")/../"
 NAMESPACE="grafana"
 
 echo "=== Loading Grafana admin password ==="
-GRAFANA_ADMIN_PASSWORD=$(grep '^GRAFANA_ADMIN_PASSWORD=' ".secret" | cut -d'"' -f2)
-
-if [ -z "$GRAFANA_ADMIN_PASSWORD" ]; then
-  echo "ERROR: GRAFANA_ADMIN_PASSWORD not found in .secret"
-  exit 1
-fi
+: "${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is missing (run through fnox exec)}"
 
 echo "=== Ensuring namespace ==="
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null

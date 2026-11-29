@@ -19,7 +19,7 @@ mv "$tmpdir"/* images/fedora-coreos-live-iso.x86_64.iso
 rmdir "$tmpdir"
 
 export NUC_I7_GEN11_STEPHANE_PASSWORD_HASH="$(echo \"${NUC_I7_GEN11_STEPHANE_PASSWORD}\" | mkpasswd --method=yescrypt -s)"
-export NUC_I7_GEN11_NETBIRD_SETUP_KEY="$(tofu output -raw setup_key_nuc_i7_gen5)"
+export NUC_I7_GEN11_NETBIRD_SETUP_KEY="$(tofu -chdir=.. output -raw setup_key_nuc_i7_gen11)"
 
 minijinja-cli --env coreos-custom-iso-config.bu.tmpl > coreos-custom-iso-config.bu
 butane coreos-custom-iso-config.bu > coreos-custom-iso-config.ign

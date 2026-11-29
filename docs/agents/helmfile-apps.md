@@ -10,7 +10,8 @@ Each application lives in its own directory `apps/<app>/`:
 
 - `helmfile.yaml` — the Helm release(s) for the app (chart, namespace, values)
 - `values.yaml` — Helm values
-- `scripts/deploy.sh` — create namespace/secrets from Gopass, then `helmfile apply`
+- `fnox.toml` — the app's Gopass references, with `root = true`
+- `scripts/deploy.sh` — create namespace/secrets from fnox-injected values, then `helmfile apply`
 - `scripts/destroy.sh` — `helmfile destroy`
 - `.mise.toml` — short-named tasks (`deploy`, `destroy`, `diff`, …)
 - `README.md` — deployment instructions and dependencies
@@ -38,8 +39,15 @@ tasks live in each app's `.mise.toml` and are namespaced as
 
 1. `cd "$(dirname "$0")/../"`
 2. Ensure the namespace exists (`kubectl create namespace ... --dry-run=client -o yaml | kubectl apply -f -`)
-3. Create secrets from Gopass with `kubectl create secret generic ... --from-literal=...` (secrets cannot be created declaratively by Helmfile)
+3. Create secrets from the environment injected by `fnox exec` with `kubectl create secret generic ... --from-literal=...` (secrets cannot be created declaratively by Helmfile)
 4. `helmfile -f helmfile.yaml apply`
+
+The app task wraps the script:
+
+```toml
+[tasks.deploy]
+run = "fnox exec -- scripts/deploy.sh"
+```
 
 `scripts/destroy.sh` runs `helmfile -f helmfile.yaml destroy`. Because each
 helmfile contains only its own app, destroy is naturally scoped — no
@@ -49,6 +57,12 @@ helmfile contains only its own app, destroy is naturally scoped — no
 
 - Each app directory generates its own `.helmfile/` state directory (gitignored).
 - The `repositories:` block is declared per app (duplicated across apps).
+- The app `fnox.toml` sets `root = true`. The app task must run from the app
+  directory so Fnox finds that file and does not load the root infrastructure
+  secrets. Shared references such as `CNPG_BACKUPS_*` are duplicated in the app
+  file and point to the same Gopass entry.
+- Run `mise run secrets-check` after adding or moving a secret. See
+  [`secrets.md`](secrets.md).
 - Apps can depend on shared infrastructure deployed elsewhere (e.g.
   toggl-pg-mirror writes to the `memex` CNPG cluster and reads DB credentials
   via external-secrets from the `kubernetes-cnpg-memex` ClusterSecretStore).

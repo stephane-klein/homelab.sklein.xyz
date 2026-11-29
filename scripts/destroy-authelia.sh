@@ -16,4 +16,4 @@ kubectl delete configmap authelia-users --namespace authelia --ignore-not-found 
 
 echo ""
 echo "=== Authelia destroyed ==="
-echo "  Namespace 'authelia' was kept (delete manually with: kubectl delete namespace authelia)")
+echo "  Namespace 'authelia' was kept (delete manually with: kubectl delete namespace authelia)"

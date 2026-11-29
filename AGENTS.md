@@ -29,7 +29,8 @@ Key choices:
   under Linux Foundation governance.
 - **Local state backend** — `terraform.tfstate` at the project root (gitignored).
 - **Provider version pinned** — `~> 0.0.9` in `versions.tf`.
-- **Manual workflow** — `tofu init && tofu apply` is run manually.
+- **Manual workflow** — `tofu init`, then `mise run tofu-plan` and
+  `mise run tofu-apply` are run manually.
 
 ### Resource structure
 
@@ -76,12 +77,21 @@ installed post-OS via the official `get.k3s.io` script, driven by
   `helm upgrade --install` scripts are candidates for migration. See the
   [Helmfile](#helmfile) section below.
 
+### Secrets
+
+Gopass stores the values. Fnox declares the references and injects them into a
+command. The root `fnox.toml` holds infrastructure secrets; each application
+has its own `fnox.toml` with `root = true`. Deploy scripts read environment
+variables and never call Gopass. Credential-creation tasks write with `fnox set`. Run
+`mise run secrets-check` before a deployment session. See
+[`docs/agents/secrets.md`](docs/agents/secrets.md).
+
 ### Public Internet Ingress
 
 The public-facing Traefik (`traefik-public`) binds on the static IPv6
 address `2001:861:8b91:6620::1000` via hostNetwork. Services opt-in with
 `ingressClassName: traefik-public`. TLS is automated via Let's Encrypt
-(DNS-01, Cloudflare API token in `.secret`), and DNS records are managed
+(DNS-01, Cloudflare API token in Gopass, injected by fnox), and DNS records are managed
 by external-dns (watches Ingress resources, creates AAAA records in
 Cloudflare for `*.ipv6.ingress.homelab.public.stephane-klein.info`).
 
@@ -107,8 +117,9 @@ accidentally. It runs as:
 Configuration:
 
 - `.gitleaks.toml` — extends default rules with lower entropy threshold (2.0 vs 3.5)
-  for `generic-api-key`, and allowlists for known safe paths (`.secret`, `certs/`,
-  `*.tfstate*`, `README.md`).
+  for `generic-api-key`, and allowlists for known safe paths (`certs/`,
+  `*.tfstate*`, `README.md`). The temporary `.secret` allowlist is removed once
+  the local `.secret` file is deleted after migration.
 - Gitleaks is installed via `mise` and pinned to version `8.30.1`.
 
 Setup (one-time, after clone):
@@ -151,20 +162,20 @@ protected.
 
 ### Provisioning workflow
 
-1. `mise run setup-secret` — populate `.secret` from Gopass
-2. `tofu init && tofu apply` — apply Netbird configuration
-3. `tofu output -raw setup_key_nuc_i3_gen5 >> .secret` — extract setup keys
-4. `./nuc-*/create-custom-iso.sh` — build Fedora CoreOS ISO
-5. `./scripts/deploy-k3s.sh` — install k3s (server + agent) over SSH
-6. `./scripts/deploy-traefik.sh` — deploy internal Traefik + cert-manager + private CA
-7. `./scripts/deploy-traefik-public.sh` — deploy public Traefik on IPv6
-8. `./scripts/deploy-cert-manager-issuer-public.sh` — deploy Let's Encrypt ClusterIssuer (DNS-01 via Cloudflare)
-9. `./scripts/deploy-external-dns.sh` — deploy external-dns for automatic Cloudflare DNS records
+1. `mise run secrets-check` — verify the Gopass entries; on a fresh install, the entries created by the application credential-creation tasks are reported missing until those tasks run
+2. `mise run tofu-plan` then `mise run tofu-apply` — apply the Netbird and Scaleway configuration
+3. `mise run iso-nuc-i3` and `mise run iso-nuc-i7` — build the Fedora CoreOS ISOs; the setup keys are read from the OpenTofu state
+4. `mise run deploy-k3s` — install k3s (server + agent) over SSH
+5. `mise run deploy-traefik` — deploy internal Traefik + cert-manager + private CA
+6. `mise run deploy-traefik-public` — deploy public Traefik on IPv6
+7. `mise run deploy-cert-manager-issuer-public` — deploy the Let's Encrypt ClusterIssuer (DNS-01 via Cloudflare)
+8. `mise run deploy-external-dns` — deploy external-dns for automatic Cloudflare DNS records
 
 ## Supplementary Documentation
 
 - [`docs/agents/`](docs/agents/) — operational snapshots of subsystems (loaded on demand by the agent)
 - [`docs/agents/helmfile-apps.md`](docs/agents/helmfile-apps.md) — per-application Helmfile deployment pattern
+- [`docs/agents/secrets.md`](docs/agents/secrets.md) — Gopass and Fnox secret management
 - [`docs/decisions/`](docs/decisions/) — architecture decision records
 - [`docs/runbooks/`](docs/runbooks/) — operational runbooks (maintenance, recovery, one-shot procedures)
 - `.opencode/skills/new-decision/` — skill for creating new decision records

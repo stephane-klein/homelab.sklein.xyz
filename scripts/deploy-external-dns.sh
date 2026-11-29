@@ -5,12 +5,7 @@ cd "$(dirname "$0")/../"
 
 echo "=== Deploying external-dns ==="
 
-echo "  Reading Cloudflare API token from gopass (homelab/cloudflare/stephane-klein.info/api-token)..."
-CLOUDFLARE_API_TOKEN=$(gopass show -o homelab/cloudflare/stephane-klein.info/api-token)
-if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-  echo "Error: gopass secret homelab/cloudflare/stephane-klein.info/api-token is empty" >&2
-  exit 1
-fi
+: "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is missing (run through fnox exec)}"
 
 echo "  Creating external-dns namespace..."
 kubectl create namespace external-dns --dry-run=client -o yaml | kubectl apply -f - > /dev/null

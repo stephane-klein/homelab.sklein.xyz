@@ -10,11 +10,12 @@ repository `https://charts.kubito.dev`).
 
 ## Dependencies
 
-- A Gopass entry `homelab/searxng/secret-key`, read by the deploy script to
-  create the `searxng` namespace Secret. Create it with:
+- A Gopass entry `homelab/searxng/secret-key`, injected by `fnox exec` into the
+  deploy script to create the `searxng` namespace Secret. Create it with:
 
   ```sh
   $ gopass insert -m homelab/searxng/secret-key <<< "$(openssl rand -hex 32)"
+  $ mise run secrets-check
   ```
 
 ## Deploy
@@ -23,8 +24,8 @@ repository `https://charts.kubito.dev`).
 $ mise run //apps/searxng:deploy
 ```
 
-The script ensures the namespace, creates the Secret from Gopass, then runs
-`helmfile apply`.
+The task runs the script through `fnox exec`. The script ensures the namespace,
+creates the Secret from the injected values, then runs `helmfile apply`.
 
 ## Destroy
 

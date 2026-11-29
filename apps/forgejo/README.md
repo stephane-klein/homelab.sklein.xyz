@@ -142,7 +142,7 @@ been replaced by it). Images live under an owner namespace:
 
 ```sh
 $ mise run //apps/forgejo:container-registry-token   # create/refresh token
-$ TOKEN=$(gopass show -o homelab/forgejo/container-registry-token)
+$ TOKEN=$(fnox get FORGEJO_CONTAINER_REGISTRY_TOKEN)
 $ echo "$TOKEN" | podman login forgejo.sklein.internal -u stephane-klein --password-stdin
 $ podman build -t forgejo.sklein.internal/stephane-klein/<image>:<tag> .
 $ podman push forgejo.sklein.internal/stephane-klein/<image>:<tag>

@@ -3,8 +3,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../"
 
-export NETBIRD_SETUP_KEY="$(gopass show -o netbird/setup-keys/incus-auto-group)"
-export HOMELAB_CA_B64="$(gopass cat homelab/certs/ca/ca.crt | base64 -w0)"
+: "${NETBIRD_SETUP_KEY:?NETBIRD_SETUP_KEY is missing (run through fnox exec)}"
+: "${HOMELAB_CA_CERT:?HOMELAB_CA_CERT is missing (run through fnox exec)}"
+
+export NETBIRD_SETUP_KEY
+export HOMELAB_CA_B64="$(base64 -w0 < "$HOMELAB_CA_CERT")"
 
 minijinja-cli -a none --env instance.yaml.j2 > instance.yaml
 

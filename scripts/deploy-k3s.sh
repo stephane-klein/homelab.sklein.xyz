@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../"
 
-# Required env: K3S_TOKEN (loaded via mise from .secret)
+# Required env: K3S_TOKEN (injected by fnox exec)
 # Optional env with defaults: SSH_USER, K3S_VERSION
 #
 # Secrets encryption at rest is enabled on the server (secrets-encryption: true
@@ -116,14 +116,16 @@ KUBECONFIG_DEST="k3s.kubeconfig"
 scp "$SSH_USER@$SERVER_HOST:/etc/rancher/k3s/k3s.yaml" "$KUBECONFIG_DEST"
 sed -i "s/127.0.0.1/${K3S_SERVER_IP}/g" "$KUBECONFIG_DEST"
 sed -i "s/localhost/${K3S_SERVER_IP}/g" "$KUBECONFIG_DEST"
-echo "  Kubeconfig written to: $KUBECONFIG_DEST"
+chmod 600 "$KUBECONFIG_DEST"
+echo "  Kubeconfig written to: $KUBECONFIG_DEST (0600)"
 echo ""
 
 # ============================================================
 # Step 7: Save kubeconfig to Gopass
 # ============================================================
 echo "--- Step 7: Saving kubeconfig to Gopass ---"
-gopass insert --multiline homelab/k3s.kubeconfig < "$KUBECONFIG_DEST"
+fnox set K3S_KUBECONFIG --provider gopass --key-name homelab/k3s.kubeconfig --from-file "$KUBECONFIG_DEST"
+fnox daemon clear K3S_KUBECONFIG 2>/dev/null || true
 echo "  Kubeconfig saved to Gopass (homelab/k3s.kubeconfig)"
 echo ""
 

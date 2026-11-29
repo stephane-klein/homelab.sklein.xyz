@@ -5,24 +5,16 @@ cd "$(dirname "$0")/../"
 
 echo "=== Deploying Authelia ==="
 
+: "${AUTHELIA_OIDC_HMAC_SECRET:?AUTHELIA_OIDC_HMAC_SECRET is missing (run through fnox exec)}"
+: "${AUTHELIA_JWKS_PRIVATE_KEY:?AUTHELIA_JWKS_PRIVATE_KEY is missing (run through fnox exec)}"
+
 USERS_FILE="config/authelia/users.yml"
 
 if [ -f "$USERS_FILE" ]; then
   echo "  Using existing users file: $USERS_FILE"
 else
   echo "  $USERS_FILE not found, generating from AUTHELIA_PASSWORD..."
-
-  echo "  Loading AUTHELIA_PASSWORD..."
-  if [ -z "${AUTHELIA_PASSWORD:-}" ]; then
-    if [ -f ".secret" ]; then
-      AUTHELIA_PASSWORD=$(grep '^AUTHELIA_PASSWORD=' ".secret" | cut -d'"' -f2)
-    fi
-  fi
-  if [ -z "${AUTHELIA_PASSWORD:-}" ]; then
-    echo "  ERROR: AUTHELIA_PASSWORD is not set and not found in .secret"
-    echo "  Create $USERS_FILE manually or set AUTHELIA_PASSWORD in .secret"
-    exit 1
-  fi
+  : "${AUTHELIA_PASSWORD:?AUTHELIA_PASSWORD is missing (run through fnox exec)}"
 
   echo "  Hashing password with Argon2..."
   if command -v podman &>/dev/null; then

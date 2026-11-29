@@ -1,0 +1,66 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop the parent search at the repository root. App directories declare their
+# own `root = true` and their own secrets.
+root = true
+
+# A missing Gopass entry must fail the command, not inject an empty value.
+if_missing = "error"
+
+# Keep secrets out of the interactive shell. `fnox exec` is the only path that
+# injects them. This matters because the devbox `.zshrc` runs `fnox activate`.
+env = "exec"
+
+# Redact secret values from piped `fnox exec` output (logs, tee, CI).
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+# --- Hosts ---------------------------------------------------------------
+NUC_I3_GEN5_STEPHANE_PASSWORD = { provider = "gopass", value = "nuc-i3-gen5.homelab.stephane-klein.info/stephane/password", description = "CoreOS live installer password for nuc-i3-gen5" }
+NUC_I7_GEN11_STEPHANE_PASSWORD = { provider = "gopass", value = "nuc-i7-gen11.homelab.stephane-klein.info/stephane/password", description = "CoreOS live installer password for nuc-i7-gen11" }
+NUC_I7_GEN11_LUKS_PASSPHRASE = { provider = "gopass", value = "nuc-i7-gen11.homelab.stephane-klein.info/luks/passphrase", description = "LUKS passphrase for nuc-i7-gen11" }
+
+# --- Netbird / OpenTofu --------------------------------------------------
+NB_PAT = { provider = "gopass", value = "netbird/apikey", description = "Netbird personal access token for the OpenTofu provider" }
+SCW_ACCESS_KEY = { provider = "gopass", value = "homelab/scaleway/SCW_ACCESS_KEY", description = "Scaleway access key for OpenTofu" }
+SCW_SECRET_KEY = { provider = "gopass", value = "homelab/scaleway/SCW_SECRET_KEY", description = "Scaleway secret key for OpenTofu" }
+SCW_DEFAULT_ORGANIZATION_ID = { provider = "gopass", value = "homelab/scaleway/SCW_DEFAULT_ORGANIZATION_ID", description = "Scaleway organization id for OpenTofu" }
+SCW_DEFAULT_PROJECT_ID = { provider = "gopass", value = "homelab/scaleway/SCW_DEFAULT_PROJECT_ID", description = "Scaleway project id for OpenTofu" }
+
+# --- k3s -----------------------------------------------------------------
+K3S_TOKEN = { provider = "gopass", value = "homelab/k3s_token", description = "k3s cluster join token" }
+K3S_KUBECONFIG = { provider = "gopass", value = "homelab/k3s.kubeconfig", env = false, description = "k3s kubeconfig backup, read with fnox get" }
+
+# --- Private CA ----------------------------------------------------------
+# `as_file` gives the command a private temporary path, deleted on exit.
+HOMELAB_CA_CERT = { provider = "gopass", value = "homelab/certs/ca/ca.crt", as_file = true, description = "Homelab private CA certificate" }
+HOMELAB_CA_KEY = { provider = "gopass", value = "homelab/certs/ca/ca.key", as_file = true, description = "Homelab private CA private key" }
+
+# --- Authelia ------------------------------------------------------------
+AUTHELIA_PASSWORD = { provider = "gopass", value = "auth.sklein.internal/stephane/password", description = "Authelia password for stephane" }
+AUTHELIA_OIDC_HMAC_SECRET = { provider = "gopass", value = "homelab/authelia/oidc/hmac-secret", description = "Authelia OIDC HMAC secret" }
+AUTHELIA_JWKS_PRIVATE_KEY = { provider = "gopass", value = "homelab/authelia/oidc/jwks-key", description = "Authelia OIDC JWKS private key, base64 encoded" }
+
+# --- Cloudflare / Grafana ------------------------------------------------
+CLOUDFLARE_API_TOKEN = { provider = "gopass", value = "homelab/cloudflare/stephane-klein.info/api-token", description = "Cloudflare API token for cert-manager DNS-01 and external-dns" }
+GRAFANA_ADMIN_PASSWORD = { provider = "gopass", value = "homelab/grafana/admin/password", description = "Grafana admin password" }
+
+# --- Hindsight -----------------------------------------------------------
+HINDSIGHT_LLM_API_KEY = { provider = "gopass", value = "hindsight/llm_api_key", description = "Hindsight LLM API key" }
+HINDSIGHT_MCP_TOKEN = { provider = "gopass", value = "hindsight/mcp_token", description = "Hindsight MCP authentication token" }
+HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY = { provider = "gopass", value = "hindsight/deepinfra/apikey", description = "Hindsight embeddings API key (DeepInfra, OpenAI-compatible)" }
+HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY = { provider = "gopass", value = "hindsight/openrouter", line = 1, description = "Hindsight reranker OpenRouter API key" }
+
+# --- CNPG backups --------------------------------------------------------
+CNPG_BACKUPS_ACCESS_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY", description = "Scaleway object storage access key for CNPG backups" }
+CNPG_BACKUPS_SECRET_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_SECRET_KEY", description = "Scaleway object storage secret key for CNPG backups" }
+
+# --- Cross-cutting service credentials -----------------------------------
+FORGEJO_CONTAINER_REGISTRY_TOKEN = { provider = "gopass", value = "homelab/forgejo/container-registry-token", description = "Forgejo container registry token for the k3s nodes" }
+CROWDSEC_BOUNCER_KEY = { provider = "gopass", value = "homelab/crowdsec/bouncer-key", description = "CrowdSec bouncer key for the public Traefik" }

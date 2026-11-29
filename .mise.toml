@@ -11,15 +11,14 @@ config_roots = [
 
 [env]
 _.file = [
-  ".secret",
   "config/cnpg/env"
 ]
-KUBECONFIG = "{{config_root}}/k3s.kubeconfig"
 
 [plugins]
 krew = "https://github.com/soupglasses/mise-krew"
 
 [tools]
+fnox = "1.50.0"
 "github:mitsuhiko/minijinja" = "2.20.0"
 opentofu = "1.12.3"
 kubectl = "1.36.2"
@@ -56,35 +55,49 @@ run = "scripts/gitleaks-check-push.sh"
 description = "Run gitleaks on the full project directory"
 run = "gitleaks dir --no-banner -v {{config_root}}"
 
+[tasks.list-netbird-resources]
+description = "List Netbird groups, peers and policies (requires NB_PAT)"
+run = "fnox exec --only NB_PAT -- scripts/list-netbird-resources.sh"
+
 [tasks.generate-k3s-token]
-description = "Generate K3S_TOKEN and append it to .secret"
+description = "Generate K3S_TOKEN and store it in Gopass via fnox"
 run = "scripts/generate-k3s-token.sh"
+
+[tasks.deploy-k3s]
+description = "Install k3s server on nuc-i7-gen11 and agent on nuc-i3-gen5"
+run = "fnox exec --only K3S_TOKEN -- scripts/deploy-k3s.sh"
+
+[tasks.configure-k3s-registry]
+description = "Configure containerd registry auth on both k3s nodes"
+run = "fnox exec --only 'HOMELAB_CA_CERT,FORGEJO_CONTAINER_REGISTRY_TOKEN' -- scripts/configure-k3s-registry.sh"
 
 [tasks.k3s-health]
 description = "Check k3s cluster health (nodes, pods, events, resources)"
 run = "scripts/k3s-health.sh"
 
 [tasks.install-local-kubeconfig]
-description = "Restore k3s.kubeconfig from Gopass (homelab/k3s.kubeconfig)"
+description = "Restore k3s.kubeconfig from Gopass via fnox (homelab/k3s.kubeconfig)"
 run = "scripts/install-local-kubeconfig.sh"
 
-[tasks.setup-secret]
-description = "Generate .secret from .secret.tpl via gopass"
-run = """
-gopass process .secret.tpl > .secret
-gopass process .opencode/vibeguard.config.json.tpl > .opencode/vibeguard.config.json
-mkdir -p certs/ca
-gopass cat homelab/certs/ca/ca.crt > certs/ca/ca.crt
-gopass cat homelab/certs/ca/ca.key > certs/ca/ca.key
-"""
+[tasks.secrets-check]
+description = "Check all fnox.toml files and resolve every Gopass entry"
+run = "scripts/check-secrets.sh"
+
+[tasks.setup-files]
+description = "Materialize the private CA files from Gopass via fnox"
+run = "fnox exec --only 'HOMELAB_CA_*' -- scripts/setup-files.sh"
+
+[tasks.render-vibeguard]
+description = "Regenerate .opencode/vibeguard.config.json from fnox"
+run = "scripts/render-vibeguard.sh"
 
 [tasks.deploy-traefik]
 description = "Deploy cert-manager + internal Traefik (Netbird-only)"
-run = "scripts/deploy-traefik.sh"
+run = "fnox exec --only 'HOMELAB_CA_*' -- scripts/deploy-traefik.sh"
 
 [tasks.deploy-traefik-public]
 description = "Deploy public-facing Traefik on IPv6 ::1000"
-run = "scripts/deploy-traefik-public.sh"
+run = "fnox exec --only CROWDSEC_BOUNCER_KEY -- scripts/deploy-traefik-public.sh"
 
 [tasks.destroy-traefik-public]
 description = "Destroy public-facing Traefik"
@@ -108,7 +121,7 @@ run = "scripts/destroy-victoria-metrics.sh"
 
 [tasks.deploy-authelia]
 description = "Deploy Authelia at https://auth.sklein.internal"
-run = "scripts/deploy-authelia.sh"
+run = "fnox exec --only 'AUTHELIA_*' -- scripts/deploy-authelia.sh"
 
 [tasks.destroy-authelia]
 description = "Destroy Authelia"
@@ -132,7 +145,7 @@ run = "scripts/destroy-cnpg.sh"
 
 [tasks.list-hindsight-backups]
 description = "List Hindsight logical backups (S3 + jobs)"
-run = "scripts/list-hindsight-backups.sh"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/list-hindsight-backups.sh"
 
 [tasks.backup-hindsight-now]
 description = "Trigger immediate Hindsight logical backup"
@@ -143,14 +156,14 @@ description = "Verify a Hindsight logical backup (default: latest)"
 usage = '''
 arg "<file>" help="Backup filename (default: latest)" default=""
 '''
-run = "scripts/verify-hindsight-backup.sh"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/verify-hindsight-backup.sh"
 
 [tasks.try-restore-hindsight-backup]
 description = "Restore a Hindsight backup into a temporary local ParadeDB container and open psql"
 usage = '''
 arg "<file>" help="Backup filename (default: latest)" default=""
 '''
-run = "scripts/try-restore-hindsight-backup.sh"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/try-restore-hindsight-backup.sh"
 
 [tasks.backup-k3s-control-plane]
 description = "Backup k3s control-plane state (state.db + cred/ + tls/) to backups/"
@@ -158,7 +171,7 @@ run = "scripts/backup-k3s-control-plane.sh"
 
 [tasks.restore-k3s-control-plane]
 description = "Restore k3s control-plane state from the latest backup (requires K3S_TOKEN, destructive)"
-run = "scripts/restore-k3s-control-plane.sh"
+run = "fnox exec --only K3S_TOKEN -- scripts/restore-k3s-control-plane.sh"
 
 [tasks.deploy-homepage]
 description = "Deploy Homepage at https://homepage.sklein.internal"
@@ -172,6 +185,22 @@ run = "scripts/destroy-homepage.sh"
 description = "Add static IPv6 address ::1000 to nuc-i7-gen11 via nmcli"
 run = "nuc-i7-gen11/scripts/assign-static-ipv6.sh"
 
+[tasks.iso-nuc-i3]
+description = "Build the Fedora CoreOS ISO for nuc-i3-gen5"
+run = "fnox exec --only 'NUC_I3_GEN5_*' -- ./nuc-i3-gen5/create-custom-iso.sh"
+
+[tasks.iso-nuc-i7]
+description = "Build the Fedora CoreOS ISO for nuc-i7-gen11"
+run = "fnox exec --only 'NUC_I7_GEN11_*' -- ./nuc-i7-gen11/create-custom-iso.sh"
+
+[tasks.install-cockpit-i3]
+description = "Install Cockpit on nuc-i3-gen5 with a private-CA certificate"
+run = "fnox exec --only NB_PAT -- ./nuc-i3-gen5/scripts/install-cockpit.sh"
+
+[tasks.install-cockpit-i7]
+description = "Install Cockpit on nuc-i7-gen11 with a private-CA certificate"
+run = "fnox exec --only NB_PAT -- ./nuc-i7-gen11/scripts/install-cockpit.sh"
+
 [tasks.deploy-exporters]
 description = "Deploy kube-state-metrics, node-exporter, vmagent"
 run = "scripts/deploy-exporters.sh"
@@ -181,12 +210,20 @@ description = "Destroy exporters"
 run = "scripts/destroy-exporters.sh"
 
 [tasks.test-cnpg-backups]
-description = "Test CNPG backups bucket access (requires CNPG_BACKUPS_* in .secret)"
-run = "scripts/test-cnpg-backups.sh"
+description = "Test CNPG backups bucket access (requires CNPG_BACKUPS_* in Gopass)"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/test-cnpg-backups.sh"
 
 [tasks.test-scaleway-auth]
 description = "Test that Scaleway API credentials are valid"
-run = "scw object bucket list 1>/dev/null 2>&1 && echo 'ok'"
+run = "fnox exec --only 'SCW_*' -- scw object bucket list 1>/dev/null 2>&1 && echo 'ok'"
+
+[tasks.tofu-plan]
+description = "Run tofu plan for the Netbird and Scaleway configuration"
+run = "fnox exec --only 'NB_PAT,SCW_*' -- tofu plan"
+
+[tasks.tofu-apply]
+description = "Run tofu apply for the Netbird and Scaleway configuration"
+run = "fnox exec --only 'NB_PAT,SCW_*' -- tofu apply"
 
 [tasks.deploy-external-secrets]
 description = "Deploy external-secrets operator"
@@ -194,11 +231,11 @@ run = "scripts/deploy-external-secrets.sh"
 
 [tasks.deploy-cert-manager-issuer-public]
 description = "Deploy Let's Encrypt ClusterIssuer (DNS-01) for public services"
-run = "scripts/deploy-cert-manager-issuer-public.sh"
+run = "fnox exec --only CLOUDFLARE_API_TOKEN -- scripts/deploy-cert-manager-issuer-public.sh"
 
 [tasks.deploy-external-dns]
 description = "Deploy external-dns to auto-create Cloudflare DNS records for public Ingresses"
-run = "scripts/deploy-external-dns.sh"
+run = "fnox exec --only CLOUDFLARE_API_TOKEN -- scripts/deploy-external-dns.sh"
 
 [tasks.destroy-external-dns]
 description = "Destroy external-dns"
@@ -226,7 +263,7 @@ run = "scripts/list-ingresses.sh"
 
 [tasks.deploy-hindsight]
 description = "Deploy Hindsight agent memory system at https://hindsight.sklein.internal"
-run = "scripts/deploy-hindsight.sh"
+run = "fnox exec --only 'HINDSIGHT_*,CNPG_BACKUPS_*' -- scripts/deploy-hindsight.sh"
 
 [tasks.destroy-hindsight]
 description = "Destroy Hindsight"
@@ -242,7 +279,7 @@ run = "scripts/destroy-coredns-custom.sh"
 
 [tasks.deploy-grafana]
 description = "Deploy Grafana at https://grafana.sklein.internal"
-run = "scripts/deploy-grafana.sh"
+run = "fnox exec --only GRAFANA_ADMIN_PASSWORD -- scripts/deploy-grafana.sh"
 
 [tasks.destroy-grafana]
 description = "Destroy Grafana"

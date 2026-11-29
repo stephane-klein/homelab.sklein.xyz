@@ -6,21 +6,10 @@ cd "$(dirname "$0")/../"
 NAMESPACE="hindsight"
 
 echo "=== Loading secrets ==="
-if [ -z "${HINDSIGHT_LLM_API_KEY:-}" ]; then
-  HINDSIGHT_LLM_API_KEY=$(grep '^HINDSIGHT_LLM_API_KEY=' ".secret" | cut -d'"' -f2)
-fi
-if [ -z "${HINDSIGHT_MCP_TOKEN:-}" ]; then
-  HINDSIGHT_MCP_TOKEN=$(grep '^HINDSIGHT_MCP_TOKEN=' ".secret" | cut -d'"' -f2)
-fi
-if [ -z "${HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY:-}" ]; then
-  HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY=$(grep '^HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY=' ".secret" | cut -d'"' -f2)
-fi
-if [ -z "${HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY:-}" ]; then
-  HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY="${HINDSIGHT_API_EMBEDDINGS_DEEPSEEK_API_KEY:-}"
-fi
-if [ -z "${HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY:-}" ]; then
-  HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=$(grep '^HINDSIGHT_API_EMBEDDINGS_DEEPSEEK_API_KEY=' ".secret" | cut -d'"' -f2)
-fi
+: "${HINDSIGHT_LLM_API_KEY:?HINDSIGHT_LLM_API_KEY is missing (run through fnox exec)}"
+: "${HINDSIGHT_MCP_TOKEN:?HINDSIGHT_MCP_TOKEN is missing (run through fnox exec)}"
+: "${HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY:?HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY is missing (run through fnox exec)}"
+: "${HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY:?HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY is missing (run through fnox exec)}"
 
 echo "=== Extracting CNPG app password ==="
 POSTGRES_PASSWORD=$(kubectl get secret hindsight-cnpg-cluster-app \
@@ -51,8 +40,8 @@ kubectl rollout status deployment hindsight-control-plane \
   -n "$NAMESPACE" --timeout=180s > /dev/null
 
 echo "=== Creating S3 backup credentials ==="
-CNPG_BACKUPS_ACCESS_KEY=$(grep '^CNPG_BACKUPS_ACCESS_KEY=' ".secret" | cut -d'"' -f2)
-CNPG_BACKUPS_SECRET_KEY=$(grep '^CNPG_BACKUPS_SECRET_KEY=' ".secret" | cut -d'"' -f2)
+: "${CNPG_BACKUPS_ACCESS_KEY:?CNPG_BACKUPS_ACCESS_KEY is missing (run through fnox exec)}"
+: "${CNPG_BACKUPS_SECRET_KEY:?CNPG_BACKUPS_SECRET_KEY is missing (run through fnox exec)}"
 
 kubectl create secret generic hindsight-backup-credentials \
   -n "$NAMESPACE" \

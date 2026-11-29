@@ -3,19 +3,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-SECRET_FILE=".secret"
-
-if [ -f "$SECRET_FILE" ]; then
-  set -a
-  source "$SECRET_FILE"
-  set +a
-fi
-
 TOKEN="${NB_PAT:-${NETBIRD_API_TOKEN:-}}"
 
 if [ -z "$TOKEN" ]; then
   echo "Error: NB_PAT or NETBIRD_API_TOKEN is not set" >&2
-  echo "Set it in .secret or export it as an environment variable." >&2
+  echo "Run this script through fnox exec." >&2
   exit 1
 fi
 

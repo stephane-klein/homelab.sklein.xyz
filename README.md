@@ -132,17 +132,22 @@ To install it, I follow instructions: <https://github.com/oils-for-unix/oils/wik
 $ mise install
 ```
 
-### Set secret file
+### Secrets
 
-```sh
-$ cp .secret.tpl .secret
-```
+Gopass stores the secret values. Fnox declares the Gopass references in
+`fnox.toml` files and injects the values into the command that needs them. The
+repository no longer uses a plaintext `.secret` file.
 
-For Stéphane Klein (gopass user), generate `.secret` directly from the Gopass store:
+Check that every entry resolves:
 
 ```bash
-$ mise run setup-secret
+$ mise run secrets-check
 ```
+
+The root `fnox.toml` covers the infrastructure scripts. Each application has
+its own `fnox.toml` with `root = true`, next to its `helmfile.yaml`. See
+[`docs/agents/secrets.md`](docs/agents/secrets.md) for the inventory, the
+rotation procedure, and the credential-creation order.
 
 ### Netbird VPN configuration with OpenTofu
 
@@ -151,13 +156,14 @@ via the [`terraform-provider-netbird`](https://github.com/netbirdio/terraform-pr
 
 Prerequisites:
 
-- `NB_PAT` must be present in `.secret` (Netbird Personal Access Token — generate one in
-  Settings → API Keys)
+- `NB_PAT` must be present in Gopass at `netbird/apikey` (Netbird Personal Access
+  Token — generate one in Settings → API Keys). Fnox injects it.
 - OpenTofu is automatically installed by `mise` (defined in `.mise.toml`)
 
 ```bash
 $ tofu init
-$ tofu apply
+$ mise run tofu-plan
+$ mise run tofu-apply
 ```
 
 This manages the following resources:
@@ -222,13 +228,13 @@ A multi-node [k3s](https://k3s.io/) cluster spans the two servers:
 $ mise run generate-k3s-token
 ```
 
-This generates a random token via `openssl rand -base64 48` and writes
-`K3S_TOKEN` to `.secret`.
+This generates a random token via `openssl rand -base64 48` and stores it in
+Gopass at `homelab/k3s_token` through `fnox set`.
 
 ### Deploy the cluster
 
 ```sh
-$ ./scripts/deploy-k3s.sh
+$ mise run deploy-k3s
 ```
 
 What the script does:
@@ -488,7 +494,7 @@ traefik-forwardauth-authelia@kubernetescrd` to any Ingress to protect it.
 $ mise run deploy-authelia
 ```
 
-Users (credentials in `.secret`) authenticate via `https://auth.sklein.internal`.
+Users (credentials in Gopass, injected by fnox) authenticate via `https://auth.sklein.internal`.
 The user database lives in `config/authelia/users.yml` (gitignored). After
 manual edits, push changes to the running pod:
 
@@ -513,8 +519,8 @@ everything else.
 ### Prerequisites
 
 The Cloudflare API token (with DNS edit permission for `stephane-klein.info`)
-is stored in gopass at `homelab/cloudflare/stephane-klein.info/api-token` and
-read directly by the deploy scripts. This token is used by:
+is stored in Gopass at `homelab/cloudflare/stephane-klein.info/api-token` and
+injected by `fnox exec` when the deploy tasks run. This token is used by:
 
 - **cert-manager** — DNS-01 challenge for Let's Encrypt
 - **external-dns** — automatic creation of AAAA records
@@ -609,8 +615,9 @@ This installs:
 
 - **CloudNativePG operator** in the `cnpg-system` namespace, pinned to `nuc-i7-gen11`
 - Webhook TLS certificates managed by the operator (self-signed CA)
-- Requires `CNPG_BACKUPS_ACCESS_KEY` and `CNPG_BACKUPS_SECRET_KEY` in `.secret`,
-  and `CNPG_BACKUPS_BUCKET` + `CNPG_BACKUPS_REGION` in `config/cnpg/env`
+- Requires `CNPG_BACKUPS_ACCESS_KEY` and `CNPG_BACKUPS_SECRET_KEY` in Gopass
+  (injected by fnox), and `CNPG_BACKUPS_BUCKET` + `CNPG_BACKUPS_REGION` in
+  `config/cnpg/env`
 
 > See [`playground/README.md`](./playground/README.md) for CloudNativePG admin operations.
 
@@ -679,9 +686,9 @@ Helm chart. Configuration lives in `helmfile/values/grafana.yaml`.
 $ mise run deploy-grafana
 ```
 
-This creates the `grafana-admin` secret (admin password from `.secret`), deploys
-Grafana in the `grafana` namespace, and provisions the Prometheus datasource
-pointing to VictoriaMetrics.
+This creates the `grafana-admin` secret (admin password from Gopass via fnox),
+deploys Grafana in the `grafana` namespace, and provisions the Prometheus
+datasource pointing to VictoriaMetrics.
 
 **Destroy:**
 
@@ -965,9 +972,10 @@ reach the remote repository. It runs at two points:
 - **`jj publish`** — local alias that runs `mise run gitleaks-check-push` before
   `jj git push`.
 
-Both scans skip known safe paths (`.secret`, `certs/`, `*.tfstate*`,
-`k3s.kubeconfig`, `README.md`) and use a lowered entropy threshold (2.0 vs 3.5)
-for the `generic-api-key` rule.
+Both scans skip known safe paths (`certs/`, `*.tfstate*`, `k3s.kubeconfig`,
+`README.md`) and use a lowered entropy threshold (2.0 vs 3.5) for the
+`generic-api-key` rule. The temporary `.secret` allowlist is removed once the
+local `.secret` file is deleted after migration.
 
 Configuration is in `.gitleaks.toml`.
 

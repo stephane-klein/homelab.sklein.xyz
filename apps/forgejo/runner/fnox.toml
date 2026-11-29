@@ -1,0 +1,23 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory. The runner does not inherit either the root
+# infrastructure secrets or `apps/forgejo/fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+FORGEJO_RUNNER_SECRET = { provider = "gopass", value = "homelab/forgejo/actions/runner-secret", description = "Forgejo Actions runner registration secret" }
+FORGEJO_RUNNER_UUID = { provider = "gopass", value = "homelab/forgejo/actions/runner-uuid", description = "Forgejo Actions runner UUID" }
+NETBIRD_SETUP_KEY = { provider = "gopass", value = "netbird/setup-keys/incus-auto-group", description = "Netbird reusable setup key for the incus group" }
+HOMELAB_CA_CERT = { provider = "gopass", value = "homelab/certs/ca/ca.crt", as_file = true, description = "Homelab private CA certificate" }
+INCUS_IMAGES_SCW_ACCESS_KEY = { provider = "gopass", value = "homelab/incus-images/SCW_ACCESS_KEY", description = "Scaleway access key for the incus-images bucket" }
+INCUS_IMAGES_SCW_SECRET_KEY = { provider = "gopass", value = "homelab/incus-images/SCW_SECRET_KEY", description = "Scaleway secret key for the incus-images bucket" }

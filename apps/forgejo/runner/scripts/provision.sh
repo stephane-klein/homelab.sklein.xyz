@@ -5,41 +5,20 @@ cd "$(dirname "$0")/../"
 
 INSTANCE="forgejo-runner1"
 REMOTE="incus1"
-NAMESPACE="forgejo"
 FORGEJO_URL="https://forgejo.sklein.internal/"
-SECRET_PATH="homelab/forgejo/actions/runner-secret"
-UUID_PATH="homelab/forgejo/actions/runner-uuid"
 
 TMP_CONFIG="$(mktemp)"
 trap 'rm -f "${TMP_CONFIG}"' EXIT
 
 echo "=== Provisioning forgejo-runner in ${REMOTE}:${INSTANCE} ==="
 
-# Offline registration secret (40 hex chars, stable across re-provisioning).
-if ! SECRET="$(gopass show -o "${SECRET_PATH}" 2>/dev/null)"; then
-  echo "  Generating runner secret (40 hex)..."
-  SECRET="$(openssl rand -hex 20)"
-  printf '%s' "${SECRET}" | gopass insert -f "${SECRET_PATH}"
-else
-  echo "  Using existing runner secret from Gopass"
-fi
+: "${FORGEJO_RUNNER_SECRET:?FORGEJO_RUNNER_SECRET is missing (run mise run //apps/forgejo/runner:register-runner)}"
+: "${FORGEJO_RUNNER_UUID:?FORGEJO_RUNNER_UUID is missing (run mise run //apps/forgejo/runner:register-runner)}"
 
-# Runner UUID, obtained once via Forgejo's offline registration CLI. Stored in
-# Gopass so later provisions reuse it (idempotent).
-if ! UUID="$(gopass show -o "${UUID_PATH}" 2>/dev/null)"; then
-  echo "  Registering runner offline with Forgejo..."
-  UUID="$(kubectl exec -n "${NAMESPACE}" deploy/forgejo -- \
-    forgejo forgejo-cli actions register \
-    --name "${INSTANCE}" \
-    --secret "${SECRET}" 2>/dev/null | tail -1)"
-  if [ -z "${UUID}" ]; then
-    echo "ERROR: forgejo-cli actions register returned no UUID" >&2
-    exit 1
-  fi
-  printf '%s' "${UUID}" | gopass insert -f "${UUID_PATH}"
-else
-  echo "  Using existing runner UUID from Gopass"
-fi
+SECRET="$FORGEJO_RUNNER_SECRET"
+UUID="$FORGEJO_RUNNER_UUID"
+
+echo "  Using runner secret and UUID from fnox"
 
 echo "  Rendering runner-config.yml..."
 export FORGEJO_URL RUNNER_UUID="${UUID}" RUNNER_TOKEN="${SECRET}"

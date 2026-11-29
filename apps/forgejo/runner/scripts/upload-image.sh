@@ -19,8 +19,11 @@ rm -rf .simplestreams && mkdir -p .simplestreams
   incus-simplestreams add --alias "${ALIAS}" ../dist-fedora-lxc/incus.tar.xz ../dist-fedora-lxc/rootfs.squashfs
 )
 
-export RCLONE_S3_ACCESS_KEY_ID="$(gopass show -o homelab/incus-images/SCW_ACCESS_KEY)"
-export RCLONE_S3_SECRET_ACCESS_KEY="$(gopass show -o homelab/incus-images/SCW_SECRET_KEY)"
+: "${INCUS_IMAGES_SCW_ACCESS_KEY:?INCUS_IMAGES_SCW_ACCESS_KEY is missing (run through fnox exec)}"
+: "${INCUS_IMAGES_SCW_SECRET_KEY:?INCUS_IMAGES_SCW_SECRET_KEY is missing (run through fnox exec)}"
+
+export RCLONE_S3_ACCESS_KEY_ID="$INCUS_IMAGES_SCW_ACCESS_KEY"
+export RCLONE_S3_SECRET_ACCESS_KEY="$INCUS_IMAGES_SCW_SECRET_KEY"
 
 rclone sync .simplestreams/ :s3:incus-images \
   --s3-provider Scaleway \

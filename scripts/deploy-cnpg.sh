@@ -22,6 +22,6 @@ echo "  CloudNativePG operator v1.29.1 deployed on nuc-i7-gen11"
 echo "  Webhook certificates managed by the operator (self-signed CA)"
 echo "  Ready for PostgreSQL clusters (CRD: Cluster)"
 echo ""
-echo "  Backup credentials are in .secret and config/cnpg/env"
+echo "  Backup credentials are in Gopass, injected by fnox; bucket settings are in config/cnpg/env"
 echo "  Example cluster creation: see https://cloudnative-pg.io/documentation/1.29/"
 

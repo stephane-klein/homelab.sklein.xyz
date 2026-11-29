@@ -9,11 +9,14 @@ helm upgrade --install cert-manager jetstack/cert-manager \
   --namespace cert-manager --create-namespace \
   --set crds.enabled=true > /dev/null
 
+: "${HOMELAB_CA_CERT:?HOMELAB_CA_CERT is missing (run through fnox exec)}"
+: "${HOMELAB_CA_KEY:?HOMELAB_CA_KEY is missing (run through fnox exec)}"
+
 echo "  Creating CA secret..."
 kubectl create secret tls ca-key-pair \
   --namespace cert-manager \
-  --cert=certs/ca/ca.crt \
-  --key=certs/ca/ca.key \
+  --cert="$HOMELAB_CA_CERT" \
+  --key="$HOMELAB_CA_KEY" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 echo "  Creating ClusterIssuer..."

@@ -1,0 +1,24 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+ARTIFACT_S3_ACCESS_KEY = { provider = "gopass", value = "homelab/the-artifact/s3/access-key", description = "RustFS root access key" }
+ARTIFACT_S3_SECRET_KEY = { provider = "gopass", value = "homelab/the-artifact/s3/secret-key", description = "RustFS root secret key" }
+ARTIFACT_ENCRYPTION_KEY = { provider = "gopass", value = "homelab/the-artifact/encryption-key", description = "The Artifact encryption key for database-stored keys" }
+ARTIFACT_SETUP_CODE = { provider = "gopass", value = "homelab/the-artifact/setup-code", description = "The Artifact first-account setup code" }
+ARTIFACT_SMTP_PASSWORD = { provider = "gopass", value = "homelab/the-artifact/smtp-password", description = "Fastmail app password for The Artifact" }
+CNPG_BACKUPS_ACCESS_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY", description = "Scaleway object storage access key for CNPG backups" }
+CNPG_BACKUPS_SECRET_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_SECRET_KEY", description = "Scaleway object storage secret key for CNPG backups" }

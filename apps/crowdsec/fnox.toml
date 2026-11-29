@@ -1,0 +1,21 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+CROWDSEC_BLOCKLIST_BOUNCER_KEY = { provider = "gopass", value = "homelab/crowdsec/blocklist-import/bouncer-key", description = "CrowdSec bouncer key for the blocklist importer" }
+CROWDSEC_BLOCKLIST_MACHINE_PASSWORD = { provider = "gopass", value = "homelab/crowdsec/blocklist-import/machine-password", description = "CrowdSec machine password for the blocklist importer" }
+CROWDSEC_EXPORTER_MACHINE_PASSWORD = { provider = "gopass", value = "homelab/crowdsec/alerts-exporter/machine-password", description = "CrowdSec machine password for the alerts exporter" }
+CROWDSEC_BOUNCER_KEY = { provider = "gopass", value = "homelab/crowdsec/bouncer-key", description = "CrowdSec bouncer key for the public Traefik" }

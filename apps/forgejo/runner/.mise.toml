@@ -12,8 +12,12 @@ matching = "incus-simplestreams"
 bin = "incus-simplestreams"
 
 [tasks.render]
-description = "Render instance.yaml from instance.yaml.j2, injecting secrets from gopass"
-run = "scripts/render.sh"
+description = "Render instance.yaml from instance.yaml.j2 with secrets from fnox"
+run = "fnox exec --only 'NETBIRD_SETUP_KEY,HOMELAB_CA_CERT' -- scripts/render.sh"
+
+[tasks.register-runner]
+description = "Register the Forgejo runner and store its secret and UUID in Gopass via fnox"
+run = "scripts/register-runner.sh"
 
 [tasks.ensure-image]
 description = "Copy the forgejo-runner LXC image from the sklein remote onto incus1"
@@ -25,8 +29,8 @@ depends = ["render", "ensure-image"]
 run = "scripts/apply.sh"
 
 [tasks.provision]
-description = "Provision forgejo-runner inside the LXC instance (binary, podman socket, registration, systemd)"
-run = "scripts/provision.sh"
+description = "Provision forgejo-runner inside the LXC instance (binary, podman socket, config, systemd)"
+run = "fnox exec --only 'FORGEJO_RUNNER_*' -- scripts/provision.sh"
 
 [tasks.delete]
 description = "Delete the Forgejo Actions runner LXC instance from incus1 (destructive)"
@@ -46,4 +50,4 @@ run = "scripts/build-image.sh"
 
 [tasks.upload-image]
 description = "Generate the simplestreams index and publish the forgejo-runner LXC image to the Scaleway S3 incus-images bucket"
-run = "scripts/upload-image.sh"
+run = "fnox exec --only 'INCUS_IMAGES_*' -- scripts/upload-image.sh"

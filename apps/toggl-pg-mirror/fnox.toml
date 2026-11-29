@@ -1,0 +1,22 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+TOGGL_API_TOKEN = { provider = "gopass", value = "toggl/stephane-klein/api-token", description = "Toggl API token" }
+TOGGL_ADMIN_TOKEN = { provider = "gopass", value = "toggl.sklein.internal/admin-token", description = "toggl-pg-mirror admin token" }
+TOGGL_SMTP_PASSWORD = { provider = "gopass", value = "toggl.sklein.internal/fastmail-smtp", description = "Fastmail app password for toggl-pg-mirror" }
+TOGGL_USERS_JSON = { provider = "gopass", value = "toggl.sklein.internal/users.json", description = "Desired users payload for toggl-pg-mirror" }
+MCP_READER_POSTGRES_PASSWORD = { provider = "gopass", value = "toggl.sklein.internal/mcp-reader-postgres-password", description = "Password for the toggl_mcp_reader PostgreSQL role" }

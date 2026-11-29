@@ -1,6 +1,6 @@
 [tasks.deploy]
 description = "Deploy The Artifact + its CNPG database + RustFS (https://artifact.stephane-klein.info)"
-run = "scripts/deploy.sh"
+run = "fnox exec -- scripts/deploy.sh"
 
 [tasks.destroy]
 description = "Destroy The Artifact, its RustFS storage and its CNPG database (destructive)"

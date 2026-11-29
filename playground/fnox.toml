@@ -1,0 +1,19 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at the playground directory. The SvelteKit skeleton below has its own
+# `root = true` and its own secrets.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+CNPG_BACKUPS_ACCESS_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY", description = "Scaleway object storage access key for the dummy CNPG cluster" }
+CNPG_BACKUPS_SECRET_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_SECRET_KEY", description = "Scaleway object storage secret key for the dummy CNPG cluster" }

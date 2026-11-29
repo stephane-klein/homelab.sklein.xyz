@@ -4,20 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/../"
 
 NAMESPACE="crowdsec"
-LAPI="deploy/crowdsec-lapi"
-EXP_PWD="homelab/crowdsec/alerts-exporter/machine-password"
 
 echo "=== Ensuring LAPI machine crowdsec-exporter ==="
-if ! gopass show -o "$EXP_PWD" >/dev/null 2>&1; then
-  echo "  Registering machine and storing credentials in gopass..."
-  EXP_MACHINE_PASSWORD=$(openssl rand -hex 24)
-  kubectl -n "$NAMESPACE" exec "$LAPI" -- cscli machines add crowdsec-exporter --password "$EXP_MACHINE_PASSWORD" --force
-  printf '%s' "$EXP_MACHINE_PASSWORD" | gopass insert -f "$EXP_PWD"
-else
-  echo "  crowdsec-exporter credentials already present in gopass: OK"
-fi
+: "${CROWDSEC_EXPORTER_MACHINE_PASSWORD:?CROWDSEC_EXPORTER_MACHINE_PASSWORD is missing (run mise run //apps/crowdsec:create-credentials)}"
 
-MACHINE_PWD=$(gopass show -o "$EXP_PWD")
+MACHINE_PWD="$CROWDSEC_EXPORTER_MACHINE_PASSWORD"
 
 echo "  Ensuring credentials secret..."
 kubectl create secret generic crowdsec-exporter-credentials \

@@ -1,6 +1,6 @@
 [tasks.deploy]
 description = "Deploy Forgejo + its CNPG database (https://forgejo.sklein.internal)"
-run = "scripts/deploy.sh"
+run = "fnox exec --only 'FORGEJO_ADMIN_*,CNPG_BACKUPS_*' -- scripts/deploy.sh"
 
 [tasks.destroy]
 description = "Destroy Forgejo and its CNPG database"
@@ -31,5 +31,5 @@ description = "Enter an interactive psql session in the Forgejo database"
 run = "scripts/enter-in-postgres.sh"
 
 [tasks.container-registry-token]
-description = "Create/refresh the Forgejo container-registry token and store it in Gopass"
+description = "Create/refresh the Forgejo container-registry token in Gopass via fnox"
 run = "scripts/container-registry-token.sh"

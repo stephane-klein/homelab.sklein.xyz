@@ -1,6 +1,10 @@
 [tasks.deploy]
 description = "Deploy CrowdSec LAPI + agent + blocklist-import CronJob"
-run = "scripts/deploy.sh"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.create-credentials]
+description = "Create CrowdSec machine and bouncer credentials in Gopass via fnox"
+run = "scripts/create-credentials.sh"
 
 [tasks.destroy]
 description = "Destroy CrowdSec (destructive: wipes LAPI decisions)"

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../"
 
 if [ -z "${CNPG_BACKUPS_BUCKET:-}" ] || [ -z "${CNPG_BACKUPS_ACCESS_KEY:-}" ]; then
   echo "  ERROR: CNPG backup credentials not found."
-  echo "  Set CNPG_BACKUPS_* variables or ensure config/cnpg/env and .secret exist."
+  echo "  Run this script through fnox exec (CNPG_BACKUPS_*)."
   exit 1
 fi
 

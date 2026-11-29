@@ -11,7 +11,7 @@ PREFIX="hindsight-logical"
 
 if [ -z "${CNPG_BACKUPS_ACCESS_KEY:-}" ] || [ -z "${CNPG_BACKUPS_SECRET_KEY:-}" ]; then
   echo "  CNPG_BACKUPS_ACCESS_KEY or CNPG_BACKUPS_SECRET_KEY not set"
-  echo "  Source .secret first: source <(grep '^CNPG_BACKUPS_' .secret)"
+  echo "  Run this script through fnox exec."
   exit 1
 fi
 
