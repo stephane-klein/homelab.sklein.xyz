@@ -64,7 +64,7 @@ Each `apps/<app>/` directory contains:
 - `values.yaml` — Helm values
 - `scripts/deploy.sh` — creates namespace/secrets from Gopass, then `helmfile apply`
 - `scripts/destroy.sh` — `helmfile destroy` (naturally scoped)
-- `.mise.toml` — deploy/destroy tasks
+- `mise.toml` — deploy/destroy tasks
 - `README.md` — deployment instructions and dependencies
 
 ### Consequences

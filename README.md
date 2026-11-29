@@ -164,7 +164,7 @@ Prerequisites:
 
 - `NB_PAT` must be present in Gopass at `netbird/apikey` (Netbird Personal Access
   Token — generate one in Settings → API Keys). Fnox injects it.
-- OpenTofu is automatically installed by `mise` (defined in `.mise.toml`)
+- OpenTofu is automatically installed by `mise` (defined in `mise.toml`)
 
 ```bash
 $ tofu init

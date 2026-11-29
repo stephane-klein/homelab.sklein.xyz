@@ -13,7 +13,7 @@ Each application lives in its own directory `apps/<app>/`:
 - `fnox.toml` — the app's Gopass references, with `root = true`
 - `scripts/deploy.sh` — create namespace/secrets from fnox-injected values, then `helmfile apply`
 - `scripts/destroy.sh` — `helmfile destroy`
-- `.mise.toml` — short-named tasks (`deploy`, `destroy`, `diff`, …)
+- `mise.toml` — short-named tasks (`deploy`, `destroy`, `diff`, …)
 - `README.md` — deployment instructions and dependencies
 
 Most apps declare a single release, but an app may bundle several releases in
@@ -31,8 +31,8 @@ Helm does not delete them on upgrade).
 
 ## Deploy workflow
 
-The root `.mise.toml` enables mise monorepo mode (`monorepo_root = true`), so app
-tasks live in each app's `.mise.toml` and are namespaced as
+The root `mise.toml` enables mise monorepo mode (`monorepo_root = true`), so app
+tasks live in each app's `mise.toml` and are namespaced as
 `//apps/<app>:<task>`. `scripts/deploy.sh` is run via `mise run //apps/<app>:deploy`
 (e.g. `mise run //apps/toggl-pg-mirror:deploy`, or from inside the app with
 `mise :deploy`):

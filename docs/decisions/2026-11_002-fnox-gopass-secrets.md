@@ -104,7 +104,7 @@ each directory.
 - Good, because an application task only resolves the secrets declared in its
   own directory.
 - Good, because each application remains self-contained: `fnox.toml` sits next
-  to `helmfile.yaml`, `values.yaml`, `scripts/`, and `.mise.toml`.
+  to `helmfile.yaml`, `values.yaml`, `scripts/`, and `mise.toml`.
 - Bad, because the common header is repeated in every application file.
 - Bad, because some shared references are declared in several files.
 - Bad, because the daemon caches values; a rotation requires `fnox daemon
