@@ -1,0 +1,35 @@
+# Helmfile for Invidious: its CloudNativePG database and the application
+# (Invidious + Invidious Companion) rendered by bjw-s/app-template.
+#
+# Two releases, applied in order:
+#   1. `invidious-cluster` — CNPG PostgreSQL 18 cluster (chart `cnpg/cluster`).
+#      The release name gives the Cluster resource its name, so the generated
+#      app secret is `invidious-cluster-app`.
+#   2. `invidious` — app-template (chart `bjw-s/app-template`) with two
+#      controllers, `invidious` and `invidious-companion`.
+#
+# Secrets are created by scripts/deploy.sh from Gopass, never by Helm:
+#   - invidious-secrets   (hmac-key, companion-key)
+
+repositories:
+  - name: cnpg
+    url: https://cloudnative-pg.github.io/charts
+  - name: bjw-s
+    url: https://bjw-s-labs.github.io/helm-charts
+
+releases:
+  - name: invidious-cluster
+    namespace: invidious
+    createNamespace: true
+    chart: cnpg/cluster
+    version: 0.7.0
+    values:
+      - values-cnpg.yaml
+
+  - name: invidious
+    namespace: invidious
+    createNamespace: true
+    chart: bjw-s/app-template
+    version: 5.3.0
+    values:
+      - values.yaml

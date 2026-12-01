@@ -1,0 +1,38 @@
+# Helm values for the CloudNativePG cluster backing Invidious
+# (release `invidious-cluster`, chart `cnpg/cluster` 0.7.0).
+#
+# The chart names the Cluster resource after the release, so the operator
+# generates the application secret `invidious-cluster-app`. Invidious reads its
+# `uri` key as INVIDIOUS_DATABASE_URL (see `values.yaml`), and opens the
+# database and the owner named below through `initdb`.
+#
+# No backups: the database only holds the local accounts, their subscriptions
+# and the video metadata cache. Losing it means recreating the account with
+# `mise run //apps/invidious:create-user`.
+
+type: postgresql
+mode: standalone
+version:
+  postgresql: "18"
+
+cluster:
+  instances: 1
+  storage:
+    # local-path has no volume expansion: pick a size with headroom.
+    size: 10Gi
+  # The vmagent `cnpg-cluster` scrape job picks up the pod labelled
+  # `cnpg.io/cluster`, on port 9187.
+  monitoring:
+    enabled: true
+    podMonitor:
+      enabled: false
+    prometheusRule:
+      enabled: false
+  # local-path binds the volume to the node, so pin the cluster to the same node
+  # as Invidious.
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  initdb:
+    database: invidious
+    owner: invidious

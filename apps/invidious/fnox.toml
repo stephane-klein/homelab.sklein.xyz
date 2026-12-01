@@ -1,0 +1,20 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+INVIDIOUS_HMAC_KEY = { provider = "gopass", value = "homelab/invidious/hmac-key", description = "Invidious HMAC key (CSRF tokens, cookies, pubsub signing)" }
+INVIDIOUS_COMPANION_KEY = { provider = "gopass", value = "homelab/invidious/companion-key", description = "Invidious companion shared key (exactly 16 characters)" }
+INVIDIOUS_USER_PASSWORD = { provider = "gopass", value = "homelab/invidious/user-password", description = "Password of the Invidious account created by create-user" }

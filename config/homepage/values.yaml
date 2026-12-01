@@ -72,6 +72,10 @@ config:
             icon: si-searxng
             href: https://searxng.sklein.internal
             description: Private Metasearch Engine
+        - Invidious:
+            icon: si-invidious
+            href: https://invidious.sklein.internal
+            description: Private YouTube Front-End
         - Zigbee2MQTT:
             href: https://zigbee2mqtt.sklein.internal
             description: Zigbee Coordinator

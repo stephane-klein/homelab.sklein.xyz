@@ -17,6 +17,7 @@ apps/searxng/fnox.toml
 apps/forgejo/fnox.toml
 apps/forgejo/runner/fnox.toml
 apps/crowdsec/fnox.toml
+apps/invidious/fnox.toml
 apps/the-artifact/fnox.toml
 apps/toggl-pg-mirror/fnox.toml
 databases/memex/fnox.toml
@@ -238,6 +239,7 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `apps/forgejo/fnox.toml` | `FORGEJO_ADMIN_USERNAME`, `FORGEJO_ADMIN_PASSWORD`, `FORGEJO_CONTAINER_REGISTRY_TOKEN`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/forgejo/runner/fnox.toml` | `FORGEJO_RUNNER_SECRET`, `FORGEJO_RUNNER_UUID`, `NETBIRD_SETUP_KEY`, `HOMELAB_CA_CERT`, `INCUS_IMAGES_SCW_ACCESS_KEY`, `INCUS_IMAGES_SCW_SECRET_KEY` |
 | `apps/crowdsec/fnox.toml` | `CROWDSEC_BLOCKLIST_BOUNCER_KEY`, `CROWDSEC_BLOCKLIST_MACHINE_PASSWORD`, `CROWDSEC_EXPORTER_MACHINE_PASSWORD`, `CROWDSEC_BOUNCER_KEY` |
+| `apps/invidious/fnox.toml` | `INVIDIOUS_HMAC_KEY`, `INVIDIOUS_COMPANION_KEY`, `INVIDIOUS_USER_PASSWORD` |
 | `apps/the-artifact/fnox.toml` | `ARTIFACT_S3_ACCESS_KEY`, `ARTIFACT_S3_SECRET_KEY`, `ARTIFACT_ENCRYPTION_KEY`, `ARTIFACT_SETUP_CODE`, `ARTIFACT_SMTP_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/toggl-pg-mirror/fnox.toml` | `TOGGL_API_TOKEN`, `TOGGL_ADMIN_TOKEN`, `TOGGL_SMTP_PASSWORD`, `TOGGL_USERS_JSON`, `MCP_READER_POSTGRES_PASSWORD` |
 | `databases/memex/fnox.toml` | `MCP_READER_POSTGRES_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |

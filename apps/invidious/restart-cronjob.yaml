@@ -1,0 +1,101 @@
+# Invidious restarts itself once a day. The upstream documentation asks for a
+# restart "at least once a day, ideally every hour" because the process leaks
+# memory over time.
+#
+# Deleting the pod (instead of `kubectl rollout restart`) keeps the Deployment
+# spec untouched, so `mise run //apps/invidious:diff` reports no drift. The
+# ReplicaSet recreates the pod right away; the init container replays the
+# migrations and exits quickly.
+#
+# Applied by scripts/deploy.sh and removed by scripts/destroy.sh, not by Helm.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: invidious-restart
+  namespace: invidious
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: invidious-restart
+  namespace: invidious
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: invidious-restart
+  namespace: invidious
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: invidious-restart
+subjects:
+  - kind: ServiceAccount
+    name: invidious-restart
+    namespace: invidious
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: invidious-restart
+  namespace: invidious
+spec:
+  schedule: "30 4 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 3600
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          serviceAccountName: invidious-restart
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: restart
+              # Pin matches the cluster minor version; the image ships only the
+              # kubectl binary and runs as uid 1000.
+              image: docker.io/rancher/kubectl:v1.36.2
+              command:
+                - kubectl
+              args:
+                - delete
+                - pods
+                - --namespace=invidious
+                - --selector=app.kubernetes.io/name=invidious,app.kubernetes.io/controller=invidious
+                - --ignore-not-found
+              env:
+                # The scratch-based image has no HOME; kubectl only needs a
+                # writable directory for its discovery cache.
+                - name: HOME
+                  value: /tmp
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+          volumes:
+            - name: tmp
+              emptyDir: {}

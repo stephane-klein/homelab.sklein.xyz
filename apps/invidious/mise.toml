@@ -1,0 +1,24 @@
+[env]
+# Login of the single Invidious account. The password stays in Gopass
+# (homelab/invidious/user-password).
+INVIDIOUS_USER_EMAIL = "contact@stephane-klein.info"
+
+[tasks.deploy]
+description = "Deploy Invidious + Invidious Companion + its PostgreSQL cluster"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Invidious (destructive: deletes the database volume)"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Invidious and report drift"
+run = "scripts/diff.sh"
+
+[tasks.create-user]
+description = "Create the Invidious account in PostgreSQL if it does not exist"
+run = "fnox exec --only INVIDIOUS_USER_PASSWORD -- scripts/user.sh create"
+
+[tasks.set-user-password]
+description = "Reset the Invidious account password from Gopass"
+run = "fnox exec --only INVIDIOUS_USER_PASSWORD -- scripts/user.sh set-password"
