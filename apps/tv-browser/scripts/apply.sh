@@ -13,6 +13,12 @@ incus exec "${INSTANCE}" -- cloud-init status --wait </dev/null
 
 echo "=== Pushing runtime files ==="
 incus file push files/tvctl "${INSTANCE}/usr/local/bin/tvctl" --mode 0755
+incus file push files/tv-browser-ui "${INSTANCE}/usr/local/bin/tv-browser-ui" --mode 0755
+incus file push files/tv-browser.service \
+  "${INSTANCE}/etc/systemd/system/tv-browser.service" --mode 0644
+incus exec "${INSTANCE}" -- mkdir -p /var/lib/tv-browser/profile </dev/null
+incus file push files/librewolf-user.js \
+  "${INSTANCE}/var/lib/tv-browser/profile/user.js" --mode 0644
 incus file push files/tv-audio "${INSTANCE}/usr/local/bin/tv-audio" --mode 0755
 incus file push files/tv-audio.service \
   "${INSTANCE}/etc/systemd/system/tv-audio.service" --mode 0644
@@ -33,5 +39,7 @@ incus exec "${INSTANCE}" -- systemctl enable tv-audio.service </dev/null
 incus exec "${INSTANCE}" -- systemctl restart tv-audio.service </dev/null
 incus exec "${INSTANCE}" -- systemctl enable tv-session.service </dev/null
 incus exec "${INSTANCE}" -- systemctl restart tv-session.service </dev/null
+incus exec "${INSTANCE}" -- systemctl enable tv-browser.service </dev/null
+incus exec "${INSTANCE}" -- systemctl restart tv-browser.service </dev/null
 
 echo "Done. The TV should switch to HDMI 3 within a few seconds."

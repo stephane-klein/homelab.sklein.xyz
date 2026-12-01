@@ -1,0 +1,28 @@
+#!/bin/sh
+# Wait for the sway Wayland socket, then start LibreWolf with the TV profile.
+#
+# The unit that runs this script restarts it when LibreWolf exits, so closing
+# the window or a crash brings the browser back instead of leaving the TV on an
+# empty desktop.
+set -u
+
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/tv-session}
+
+display=""
+for _ in $(seq 1 50); do
+    for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+        if [ -S "$socket" ]; then
+            display=$(basename "$socket")
+            break 2
+        fi
+    done
+    sleep 0.2
+done
+
+if [ -z "$display" ]; then
+    echo "tv-browser-ui: no Wayland socket in $XDG_RUNTIME_DIR" >&2
+    exit 1
+fi
+
+export WAYLAND_DISPLAY="$display"
+exec librewolf --profile /var/lib/tv-browser/profile

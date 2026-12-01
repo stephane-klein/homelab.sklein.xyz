@@ -1,0 +1,15 @@
+[Unit]
+Description=TV browser (LibreWolf)
+After=tv-session.service
+Requires=tv-session.service
+PartOf=tv-session.service
+
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=/run/tv-session
+ExecStart=/usr/local/bin/tv-browser-ui
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

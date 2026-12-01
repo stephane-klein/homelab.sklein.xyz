@@ -37,6 +37,11 @@ wayvnc over Netbird, and Wake-on-LAN from the host all work.
 The host text console (`kmsconvt@tty1.service`) holds DRM master. It must be
 stopped before a compositor inside the container can take the display.
 
+`tv-browser.service` supervises the browser: it waits for sway's Wayland
+socket, starts LibreWolf with the TV profile, and restarts it when it exits.
+The profile sets `browser.tabs.closeWindowWithLastTab=false`, so closing the
+last tab leaves an empty tab instead of closing the window.
+
 ## What the proof of concept established
 
 | Topic | Finding |
@@ -99,6 +104,9 @@ service to host, back up and keep updated.
 apps/tv-browser/
 ├── instance.yaml.j2          # instance and cloud-init, rendered with secrets
 ├── files/tvctl               # control CLI, installed in the instance venv
+├── files/tv-browser-ui       # waits for the Wayland socket, starts LibreWolf
+├── files/tv-browser.service  # restarts the browser when it exits
+├── files/librewolf-user.js   # keeps the window open when the last tab closes
 ├── files/tv-audio            # starts PipeWire, WirePlumber and pipewire-pulse
 ├── files/tv-audio.service
 ├── files/pipewire-hdmi.conf  # static ALSA sink on the TV's HDMI PCM
