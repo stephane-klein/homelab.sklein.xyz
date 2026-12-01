@@ -1,0 +1,16 @@
+#!/bin/sh
+# Start the PipeWire stack for the TV session as root.
+#
+# udev cannot run inside the container (/sys is read-only), so WirePlumber
+# never enumerates the HDA card. The HDMI sink is therefore declared
+# statically in /etc/pipewire/pipewire.conf.d/50-hdmi.conf.
+set -u
+
+mkdir -p /run/tv-session
+chmod 700 /run/tv-session
+
+pipewire &
+sleep 1
+wireplumber &
+pipewire-pulse &
+wait

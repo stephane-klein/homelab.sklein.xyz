@@ -73,6 +73,7 @@ Each application is a self-contained directory under
 - [`apps/searxng/`](./apps/searxng/) — private metasearch engine (SearXNG) at `https://searxng.sklein.internal`
 - [`apps/forgejo/`](./apps/forgejo/) — self-hosted Git forge (Forgejo) + its private CloudNativePG database at `https://forgejo.sklein.internal`
   - [`apps/forgejo/runner/`](./apps/forgejo/runner/) — Forgejo Actions CI runner (LXC instance on incus-server1) + build of its Fedora image
+- [`apps/tv-browser/`](./apps/tv-browser/) — web browser on the living-room Samsung The Frame (LXC instance on incus-server1, sway + LibreWolf, phone control over VNC)
 - [`apps/the-artifact/`](./apps/the-artifact/) — self-hosted hosting for the HTML pages coding agents publish over MCP, at `https://artifact.stephane-klein.info` (with its own CloudNativePG database and RustFS bucket)
 
 My databases (see [`databases/README.md`](databases/README.md)):

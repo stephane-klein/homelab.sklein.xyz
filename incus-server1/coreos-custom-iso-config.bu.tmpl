@@ -8,6 +8,13 @@ kernel_arguments:
     - mem_sleep_default=deep
 systemd:
   units:
+    # The TV browser container (apps/tv-browser) takes DRM master on the iGPU
+    # and drives HDMI. kmscon, the KMS text console, also takes master at boot
+    # and makes any userspace compositor fail with EBUSY. Mask it: the machine
+    # is administered over SSH, and the TV is the display.
+    - name: kmsconvt@tty1.service
+      mask: true
+
     - name: getty@tty1.service
       dropins:
       - name: autologin-core.conf

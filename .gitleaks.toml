@@ -42,3 +42,11 @@ description = "Allow gitignored kubeconfig (local-only, never committed)"
 paths = [
     "k3s.kubeconfig"
 ]
+
+[[allowlists]]
+description = "Allow gitignored tv-browser rendered files (secrets rendered from Gopass)"
+paths = [
+    "apps/tv-browser/instance\\.yaml$",
+    "apps/tv-browser/wayvnc\\.conf$",
+    "apps/tv-browser/ip-token$"
+]

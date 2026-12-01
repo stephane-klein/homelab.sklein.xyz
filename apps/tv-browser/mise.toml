@@ -1,0 +1,43 @@
+[tools]
+"github:stephane-klein/incus-apply" = { version = "v0.1.2-sklein-draft", bin = "incus-apply" }
+
+[tasks.render]
+description = "Render instance.yaml and wayvnc.conf from fnox secrets"
+run = "fnox exec --only 'TV_TOKEN,TV_IP_TOKEN,NETBIRD_SETUP_KEY,WAYVNC_PASSWORD' -- scripts/render.sh"
+
+[tasks.apply]
+description = "Apply the TV browser instance on incus1 and push its runtime files"
+depends = ["render"]
+run = "scripts/apply.sh"
+
+[tasks.ssh]
+description = "Open a shell in the TV browser instance"
+run = "scripts/ssh.sh"
+
+[tasks.logs]
+description = "Tail the sway session journal"
+run = "scripts/logs.sh"
+
+[tasks.input]
+description = "Switch the TV to HDMI 3 (IP Control)"
+run = "incus exec incus1:tv-browser1 -- tvctl input hdmi3"
+
+[tasks.state]
+description = "Read the TV state (input, volume, mute) over IP Control"
+run = "incus exec incus1:tv-browser1 -- tvctl state"
+
+[tasks.wake]
+description = "Wake the TV with a magic packet sent from incus-server1"
+run = "scripts/wake.sh"
+
+[tasks.art-on]
+description = "Switch the TV to Art Mode"
+run = "incus exec incus1:tv-browser1 -- tvctl art on"
+
+[tasks.art-off]
+description = "Leave Art Mode"
+run = "incus exec incus1:tv-browser1 -- tvctl art off"
+
+[tasks.delete]
+description = "Delete the TV browser instance from incus1 (destructive)"
+run = "scripts/delete.sh"

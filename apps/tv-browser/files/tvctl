@@ -1,0 +1,175 @@
+#!/opt/tvctl/venv/bin/python3
+"""tvctl — control the living-room Samsung Frame.
+
+Two local channels are used:
+
+- IP Control (HTTPS JSON-RPC on port 1516) selects an input by name and reads
+  the TV state. It needs the access token obtained once with
+  `createAccessToken` (the TV prompts on screen), stored in
+  /etc/tvctl/ip-token.
+- The remote-control WebSocket (port 8002) sends keys and drives Art Mode. Its
+  token is stored in /etc/tvctl/token.
+
+Input selection goes through IP Control when it answers. The fallback opens
+the source list on the WebSocket and walks to the tile; the numbered keys
+(KEY_HDMI1..4) are not handled by this 2022 Frame.
+"""
+
+import argparse
+import http.client
+import json
+import os
+import ssl
+import sys
+import time
+
+from samsungtvws import SamsungTVWS
+from samsungtvws.remote import SendRemoteKey
+
+HOST = os.environ.get("TV_HOST", "192.168.1.174")
+WS_PORT = int(os.environ.get("TV_PORT", "8002"))
+IP_PORT = int(os.environ.get("TV_IP_PORT", "1516"))
+TOKEN_FILE = os.environ.get("TV_TOKEN_FILE", "/etc/tvctl/token")
+IP_TOKEN_FILE = os.environ.get("TV_IP_TOKEN_FILE", "/etc/tvctl/ip-token")
+
+SOURCES = {
+    "tv": "TV",
+    "hdmi1": "HDMI1",
+    "hdmi2": "HDMI2",
+    "hdmi3": "HDMI3",
+    "hdmi4": "HDMI4",
+}
+TILE_OFFSET = {"tv": 0, "hdmi1": 1, "hdmi2": 2, "hdmi3": 3, "hdmi4": 4}
+CLAMP_STEPS = 10
+
+
+def read_token(path: str) -> str | None:
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return handle.read().strip() or None
+    except FileNotFoundError:
+        return None
+
+
+def ip_call(method: str, params: dict | None = None, timeout: int = 10) -> dict:
+    token = read_token(IP_TOKEN_FILE)
+    if not token:
+        raise RuntimeError("no IP Control token")
+    payload = dict(params or {})
+    payload["AccessToken"] = token
+    body = json.dumps(
+        {"jsonrpc": "2.0", "id": 1, "method": method, "params": payload}
+    ).encode()
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    conn = http.client.HTTPSConnection(HOST, IP_PORT, timeout=timeout, context=context)
+    conn.putrequest("POST", "/", skip_accept_encoding=True)
+    conn.putheader("Accept", "application/json")
+    conn.putheader("Content-Type", "application/json")
+    conn.putheader("Content-Length", str(len(body)))
+    conn.endheaders()
+    conn.send(body)
+    response = json.loads(conn.getresponse().read().decode("utf-8"))
+    if "error" in response:
+        raise RuntimeError(response["error"])
+    return response.get("result", {})
+
+
+def remote() -> SamsungTVWS:
+    return SamsungTVWS(
+        host=HOST,
+        port=WS_PORT,
+        token=read_token(TOKEN_FILE),
+        name="tv-browser",
+        timeout=10,
+    )
+
+
+def click(tv: SamsungTVWS, key: str, pause: float = 0.4) -> None:
+    tv.send_command(SendRemoteKey.click(key), key_press_delay=pause)
+
+
+def input_via_ip(source: str) -> bool:
+    try:
+        result = ip_call("inputSourceControl", {"inputSource": SOURCES[source]})
+    except Exception:
+        return False
+    return result.get("inputSource") == SOURCES[source]
+
+
+def input_via_keys(tv: SamsungTVWS, source: str) -> None:
+    click(tv, "KEY_SOURCE")
+    time.sleep(2.0)
+    for _ in range(CLAMP_STEPS):
+        click(tv, "KEY_LEFT", pause=0.2)
+    for _ in range(TILE_OFFSET[source]):
+        click(tv, "KEY_RIGHT", pause=0.3)
+    click(tv, "KEY_ENTER")
+
+
+def select_input(tv: SamsungTVWS, source: str) -> None:
+    if input_via_ip(source):
+        return
+    input_via_keys(tv, source)
+
+
+def art(tv: SamsungTVWS, action: str, path: str | None) -> None:
+    channel = tv.art()
+    if action == "on":
+        channel.set_artmode(True)
+    elif action == "off":
+        channel.set_artmode(False)
+    elif action == "status":
+        print(channel.get_artmode())
+    elif action == "upload":
+        if not path:
+            sys.exit("art upload needs an image path")
+        content_id = channel.upload(path, file_type=os.path.splitext(path)[1].lstrip("."))
+        channel.select_image(content_id)
+        channel.set_artmode(True)
+        print(content_id)
+
+
+def state() -> None:
+    result = ip_call("getTVStates")
+    print(
+        "input={input} volume={volume} mute={mute}".format(
+            input=result.get("inputSource"),
+            volume=result.get("volume"),
+            mute=result.get("mute"),
+        )
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_input = sub.add_parser("input", help="select a TV input")
+    p_input.add_argument("source", choices=SOURCES)
+
+    p_art = sub.add_parser("art", help="Art Mode")
+    p_art.add_argument("action", choices=["on", "off", "status", "upload"])
+    p_art.add_argument("path", nargs="?")
+
+    sub.add_parser("state", help="read the TV state over IP Control")
+
+    args = parser.parse_args()
+
+    if args.command == "state":
+        state()
+        return
+
+    tv = remote()
+    try:
+        if args.command == "input":
+            select_input(tv, args.source)
+        else:
+            art(tv, args.action, args.path)
+    finally:
+        tv.close()
+
+
+if __name__ == "__main__":
+    main()

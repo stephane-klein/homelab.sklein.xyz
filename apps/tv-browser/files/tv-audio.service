@@ -1,0 +1,15 @@
+[Unit]
+Description=TV audio (PipeWire, WirePlumber, PulseAudio server)
+After=network.target
+
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=/run/tv-session
+ExecStartPre=/bin/mkdir -p /run/tv-session
+ExecStartPre=/bin/chmod 700 /run/tv-session
+ExecStart=/usr/local/bin/tv-audio
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

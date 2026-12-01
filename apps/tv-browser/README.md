@@ -1,0 +1,212 @@
+# TV browser
+
+A web browser on the living-room television: the Samsung The Frame 43"
+connected by HDMI to `incus-server1`, driven by an LXC instance.
+
+Status: deployed and validated on 2026-12-01. Video at 1920x1080@60,
+LibreWolf full screen, HDMI audio, IP Control input selection and state,
+wayvnc over Netbird, and Wake-on-LAN from the host all work.
+
+## Hardware
+
+- TV: Samsung The Frame 43" (TQ43LS03BGUXXC, 2022), 4K panel, wired network,
+  `192.168.1.174`. HDMI 3 carries the laptop; HDMI 2 carries a Google
+  Chromecast.
+- Host: `incus-server1` (Tuxedo InfinityFlex 14 Gen1, Core i5-1335U, Iris Xe,
+  Fedora CoreOS 45, Incus 6.23). Its text console is `kmscon`.
+- Display mode: 1920x1080@60. The TV advertises 3840x2160@30 as its preferred
+  mode; 4K30 displays but produces no sound on this link.
+
+## Architecture
+
+```text
+   phone (AVNC)                     TV (192.168.1.174)
+        │                                 ▲  HDMI 3, 1080p60
+        │ Netbird (incus group)           │  + HDMI audio
+        ▼                                 │
+  ┌─────────────────────────────────────┴────────────┐
+  │ tv-browser1 (LXC on incus1)                      │
+  │  sway ────────── DRM master ── /dev/dri/card1    │
+  │   └── LibreWolf                                  │
+  │  wayvnc :5900                                    │
+  │  PipeWire ────── /dev/snd ── HDA HDMI PCM        │
+  │  tvctl ── wss://192.168.1.174:8002 ── TV keys    │
+  └──────────────────────────────────────────────────┘
+```
+
+The host text console (`kmsconvt@tty1.service`) holds DRM master. It must be
+stopped before a compositor inside the container can take the display.
+
+## What the proof of concept established
+
+| Topic | Finding |
+|---|---|
+| Container | `security.privileged` + `security.nesting`; a `gpu` device for `/dev/dri` and one `unix-char` per `/dev/snd` node |
+| Disk binds | a `disk` bind of `/dev/dri` or `/dev/snd` fails with `EPERM` at open: the device cgroup only allows what `gpu` and `unix-char` declare |
+| DRM master | `kmsconvt@tty1.service` holds it; `drmSetMaster` answers `EBUSY` until it stops |
+| Mode | 1920x1080@60 works for video and audio; 3840x2160@30 showed video but no sound |
+| Audio PCM | the HDMI PCM index moves between device 3 and 7 depending on the active pipe; pick the PCM whose ELD is the TV (`aplay -l` prints `[SAMSUNG]`) |
+| Audio server | udev cannot run in the container (`/sys` is read-only, `systemd-udevd` stays inactive), so WirePlumber enumerates no card; a static PipeWire sink on `hw:0,3` is declared in `/etc/pipewire/pipewire.conf.d/50-hdmi.conf`, and `tv-audio.service` runs PipeWire, WirePlumber and `pipewire-pulse` as root in `/run/tv-session` |
+| TV input | `KEY_HDMI` and `KEY_HDMI3` are ignored by this set; IP Control's `inputSourceControl` switches to `HDMI3` directly and `getTVStates` reads the active input |
+| Session | Fedora's `libseat` has no `builtin` backend; sway runs with `seatd`, which needs `/dev/tty0` and `/dev/tty1` passed to the container |
+| Browser | the LibreWolf COPR no longer publishes a Fedora repository (404), so the AppImage is extracted into `/opt/librewolf` |
+| Chromecast | Anynet+ (HDMI-CEC) lets the Chromecast retake HDMI 2 when it wakes, so the browser must select HDMI 3 again |
+| Input Signal Plus | off on HDMI 3; harmless at 1080p, required for 4K60 and HDR |
+| Widevine | LibreWolf disables DRM by default; streaming services need it enabled |
+
+## TV control
+
+`samsungtvws` is the single control library. `tvctl` wraps it for the actions
+this app needs, with two local channels: IP Control (HTTPS JSON-RPC, port 1516)
+for input selection and state, and the WebSocket (port 8002) for keys and Art
+Mode.
+
+```text
+tvctl input hdmi3       # IP Control inputSourceControl, keys as fallback
+tvctl state             # input, volume and mute over IP Control
+tvctl art on|off        # Art Mode
+tvctl art upload FILE   # upload an image, select it and show it
+tvctl art status
+```
+
+Two tokens are stored in Gopass: `homelab/samsung-frame/remote-token` for the
+WebSocket (cloud-init writes it to `/etc/tvctl/token`) and
+`homelab/samsung-frame/ip-control-token` for IP Control (written to
+`/etc/tvctl/ip-token`). The IP Control token comes from one
+`createAccessToken` pairing, accepted on screen; it survives power cycles.
+
+IP Control works on this 2022 Frame: `inputSourceControl` switches to `HDMI3`
+and `getTVStates` reports the active input, volume and mute. The 2024 Frames do
+not implement `inputSourceControl`, which is why the key sequence remains as a
+fallback. It opens the source list and walks tiles; that list mixes the tuner,
+channels and apps, so the offsets are a last resort, not the normal path.
+
+IP Control (Samsung's local JSON-RPC on port 1516) is the next experiment. If
+this set implements `inputSourceControl`, `tvctl` can select an input directly
+and read the current one. The 2024 Frames do not implement it; the 2022 is
+unknown.
+
+A USB-CEC adapter (Pulse-Eight, or an `impulse-cec` dongle) is the fallback if
+the Chromecast keeps stealing the input: the laptop would then behave like a
+native CEC source.
+
+Home Assistant is deliberately not used: one television does not justify a
+service to host, back up and keep updated.
+
+## Files
+
+```text
+apps/tv-browser/
+├── instance.yaml.j2          # instance and cloud-init, rendered with secrets
+├── files/tvctl               # control CLI, installed in the instance venv
+├── files/tv-audio            # starts PipeWire, WirePlumber and pipewire-pulse
+├── files/tv-audio.service
+├── files/pipewire-hdmi.conf  # static ALSA sink on the TV's HDMI PCM
+├── files/sway.conf
+├── files/tv-session.service
+├── files/wayvnc.conf.j2
+├── scripts/render.sh
+├── scripts/apply.sh
+├── scripts/ssh.sh
+├── scripts/logs.sh
+├── scripts/delete.sh
+├── mise.toml
+└── fnox.toml
+```
+
+## Deployment
+
+Prerequisites: the `incus1` remote configured on the workstation, and the
+Gopass entries `homelab/samsung-frame/remote-token`,
+`homelab/samsung-frame/ip-control-token`,
+`homelab/tv-browser/wayvnc/password` and
+`netbird/setup-keys/incus-auto-group`.
+
+The IP Control token requires `IP Remote` enabled on the TV (Settings → All
+Settings → Connection → Network → Expert Settings) and one accepted
+`createAccessToken` prompt; see the pairing script described in the source of
+`tvctl`.
+
+One host change is required before the first start: the text console must
+release the GPU.
+
+```sh
+ssh stephane@incus-server1.homelab.stephane-klein.info \
+  'sudo systemctl mask --now kmsconvt@tty1.service'
+```
+
+The mask is also in `incus-server1/coreos-custom-iso-config.bu.tmpl`, so a
+reinstall keeps it.
+
+Then:
+
+```sh
+mise run //apps/tv-browser:apply
+```
+
+The first boot takes a few minutes: cloud-init installs sway, wayvnc and
+PipeWire, enables seatd, downloads the LibreWolf AppImage into `/opt/librewolf`
+and creates the `samsungtvws` virtualenv.
+
+## Operations
+
+```sh
+mise run //apps/tv-browser:ssh       # shell in the instance
+mise run //apps/tv-browser:logs      # sway and wayvnc journal
+mise run //apps/tv-browser:wake      # magic packet from incus-server1
+mise run //apps/tv-browser:input     # switch the TV to HDMI 3 (IP Control)
+mise run //apps/tv-browser:state     # input, volume and mute
+mise run //apps/tv-browser:art-on
+mise run //apps/tv-browser:art-off
+```
+
+## Phone remote
+
+The recommended client is **AVNC**
+([F-Droid](https://f-droid.org/packages/com.gaurav.avnc/), GPL-3.0), an
+open-source VNC viewer with a virtual trackpad, an on-screen keyboard and an
+SSH tunnel built in. `MultiVNC` (F-Droid) is an equivalent fallback; `bVNC` is
+distributed through IzzyOnDroid and its own APKs.
+
+| Field | Value |
+|---|---|
+| Host | `tv-browser1.homelab.stephane-klein.info` (Netbird) or `100.91.58.21` |
+| Port | `5900` |
+| User | `stephane` |
+| Password | `gopass show -o homelab/tv-browser/wayvnc/password` |
+| Security | VeNCrypt (TLS), accept the self-signed certificate |
+
+The phone mirrors the TV. In AVNC, switch to the virtual trackpad so the
+pointer moves on the TV and not on the phone, and use the on-screen keyboard
+for URLs. Picture quality can stay low: the TV is the display, the phone is
+the remote.
+
+TLS is required here. wayvnc 0.9, through neatvnc, no longer offers plain VNC
+authentication: with TLS off it advertises only RSA-AES and Apple DH
+(security types 5, 129 and 30), which AVNC does not negotiate. Enabling TLS
+makes it offer VeNCrypt (type 19), which AVNC supports. The self-signed
+certificate is generated at deploy time in `/etc/wayvnc/tls`, so AVNC asks to
+accept it on the first connection; the username and password are then checked
+by wayvnc.
+
+## Known limitations
+
+- The TV drops the HDMI signal when it switches to another input; the output
+  comes back when the input returns, but `kmscon` must not have taken the GPU
+  back in the meantime.
+- The key fallback for input selection walks a list that mixes the tuner,
+  channels and apps; it is model- and content-dependent. IP Control is the
+  reliable path on this set.
+- The static PipeWire sink targets `hw:0,3`. That is the PCM that carries the
+  TV's ELD at 1080p60; if the mode or the pipe changes and the ELD moves to
+  another PCM, the sink must be updated.
+- Without the IP Control token, `input` falls back to the key sequence and
+  there is no state read at all.
+- 4K is out of scope; 1080p is the validated mode.
+- LibreWolf is a pinned AppImage (161.0-1) extracted in `/opt/librewolf`;
+  updating it means changing the URL in `instance.yaml.j2` and re-running the
+  extraction.
+- The TV drops off the network when it goes to standby, so the input switch at
+  session start fails; wake it first with `wake` (the magic packet works from
+  the host, not from a container), or rely on the next `input` call.
+

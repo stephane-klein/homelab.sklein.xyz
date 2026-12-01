@@ -1,0 +1,21 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: the TV browser does not inherit the root
+# infrastructure secrets.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+TV_TOKEN = { provider = "gopass", value = "homelab/samsung-frame/remote-token", description = "Samsung Frame remote-control token" }
+TV_IP_TOKEN = { provider = "gopass", value = "homelab/samsung-frame/ip-control-token", description = "Samsung Frame IP Control access token (port 1516)" }
+WAYVNC_PASSWORD = { provider = "gopass", value = "homelab/tv-browser/wayvnc/password", description = "wayvnc password for the TV browser" }
+NETBIRD_SETUP_KEY = { provider = "gopass", value = "netbird/setup-keys/incus-auto-group", description = "Netbird reusable setup key for the incus group" }

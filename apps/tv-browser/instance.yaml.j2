@@ -1,0 +1,122 @@
+# Declarative definition of the living-room TV browser.
+#
+# Rendered by scripts/render.sh (secrets from fnox) into instance.yaml, then
+# applied with incus-apply on the incus1 remote.
+#
+# The instance is privileged because sway needs the DRM master and the HDMI
+# audio PCM. The device cgroup only allows what `gpu` and `unix-char` declare:
+# a `disk` bind of /dev/dri or /dev/snd opens with EPERM.
+kind: instance
+name: tv-browser1
+image: images:fedora/43/cloud
+profiles:
+  - default
+description: Samsung The Frame browser (sway + LibreWolf)
+config:
+  limits.cpu: "4"
+  limits.memory: 4GiB
+  security.nesting: "true"
+  security.privileged: "true"
+  boot.autostart: "true"
+  cloud-init.user-data: |
+    #cloud-config
+    hostname: tv-browser1
+    fqdn: tv-browser1.homelab.stephane-klein.info
+    prefer_fqdn_over_hostname: true
+    create_hostname_file: true
+    package_update: true
+    packages:
+      - alsa-plugins-pulseaudio
+      - alsa-utils
+      - dnf-plugins-core
+      - google-noto-sans-fonts
+      - mesa-dri-drivers
+      - mesa-libEGL
+      - pipewire
+      - pipewire-pulseaudio
+      - python3
+      - python3-pip
+      - seatd
+      - sway
+      - wayvnc
+      - wireplumber
+    write_files:
+      - path: /etc/tvctl/token
+        content: "{{ ENV.TV_TOKEN }}"
+        permissions: "0600"
+      - path: /etc/tvctl/ip-token
+        content: "{{ ENV.TV_IP_TOKEN }}"
+        permissions: "0600"
+      - path: /tmp/netbird-setup-key
+        content: "{{ ENV.NETBIRD_SETUP_KEY }}"
+        permissions: "0600"
+      - path: /etc/yum.repos.d/netbird.repo
+        content: |
+          [NetBird]
+          name=NetBird
+          baseurl=https://pkgs.netbird.io/yum/
+          enabled=1
+          gpgcheck=1
+          gpgkey=https://pkgs.netbird.io/yum/repodata/repomd.xml.key
+          repo_gpgcheck=1
+        permissions: "0644"
+    runcmd:
+      - [dnf, -y, install, netbird]
+      - [systemctl, enable, --now, netbird]
+      - [netbird, up, --setup-key, "{{ ENV.NETBIRD_SETUP_KEY }}"]
+      - [bash, -c, 'cd /tmp && curl -fsSL -o lw.AppImage "https://dl.librewolf.net/librewolf/161.0-1/librewolf-161.0-1-linux-x86_64-appimage.AppImage" && chmod +x lw.AppImage && ./lw.AppImage --appimage-extract >/dev/null && mkdir -p /opt/librewolf && cp -a squashfs-root/. /opt/librewolf/ && ln -sf /opt/librewolf/AppRun /usr/local/bin/librewolf && rm -rf squashfs-root lw.AppImage']
+      - [python3, -m, venv, /opt/tvctl/venv]
+      - [/opt/tvctl/venv/bin/pip, install, --quiet, samsungtvws]
+      - [systemctl, enable, --now, seatd]
+      - [bash, -c, 'mkdir -p /etc/wayvnc/tls && (test -f /etc/wayvnc/tls/cert.pem || openssl req -x509 -newkey rsa:2048 -nodes -keyout /etc/wayvnc/tls/key.pem -out /etc/wayvnc/tls/cert.pem -days 3650 -subj "/CN=tv-browser1") && chmod 600 /etc/wayvnc/tls/key.pem']
+devices:
+  gpu:
+    type: gpu
+  snd-control:
+    type: unix-char
+    source: /dev/snd/controlC0
+    path: /dev/snd/controlC0
+  snd-timer:
+    type: unix-char
+    source: /dev/snd/timer
+    path: /dev/snd/timer
+  snd-seq:
+    type: unix-char
+    source: /dev/snd/seq
+    path: /dev/snd/seq
+  snd-pcm3:
+    type: unix-char
+    source: /dev/snd/pcmC0D3p
+    path: /dev/snd/pcmC0D3p
+  snd-pcm7:
+    type: unix-char
+    source: /dev/snd/pcmC0D7p
+    path: /dev/snd/pcmC0D7p
+  snd-pcm8:
+    type: unix-char
+    source: /dev/snd/pcmC0D8p
+    path: /dev/snd/pcmC0D8p
+  snd-pcm9:
+    type: unix-char
+    source: /dev/snd/pcmC0D9p
+    path: /dev/snd/pcmC0D9p
+  snd-hdmi:
+    type: unix-char
+    source: /dev/snd/hwC0D2
+    path: /dev/snd/hwC0D2
+  input-keyboard:
+    type: unix-char
+    source: /dev/input/by-path/platform-i8042-serio-0-event-kbd
+    path: /dev/input/by-path/platform-i8042-serio-0-event-kbd
+  input-touchpad:
+    type: unix-char
+    source: /dev/input/by-path/pci-0000:00:15.0-platform-i2c_designware.0-event-mouse
+    path: /dev/input/by-path/pci-0000:00:15.0-platform-i2c_designware.0-event-mouse
+  tty0:
+    type: unix-char
+    source: /dev/tty0
+    path: /dev/tty0
+  tty1:
+    type: unix-char
+    source: /dev/tty1
+    path: /dev/tty1
