@@ -28,8 +28,9 @@ incus file push files/pipewire-hdmi.conf \
 incus file push files/sway.conf "${INSTANCE}/etc/sway/config" --mode 0644
 incus file push files/tv-session.service \
   "${INSTANCE}/etc/systemd/system/tv-session.service" --mode 0644
-incus exec "${INSTANCE}" -- mkdir -p /etc/wayvnc </dev/null
-incus exec "${INSTANCE}" -- bash -c 'mkdir -p /etc/wayvnc/tls && (test -f /etc/wayvnc/tls/cert.pem || openssl req -x509 -newkey rsa:2048 -nodes -keyout /etc/wayvnc/tls/key.pem -out /etc/wayvnc/tls/cert.pem -days 3650 -subj "/CN=tv-browser1") && chmod 600 /etc/wayvnc/tls/key.pem' </dev/null
+incus exec "${INSTANCE}" -- mkdir -p /etc/wayvnc/tls </dev/null
+incus file push wayvnc-cert.pem "${INSTANCE}/etc/wayvnc/tls/cert.pem" --mode 0644
+incus file push wayvnc-key.pem "${INSTANCE}/etc/wayvnc/tls/key.pem" --mode 0600
 incus file push wayvnc.conf "${INSTANCE}/etc/wayvnc/config" --mode 0600
 incus file push ip-token "${INSTANCE}/etc/tvctl/ip-token" --mode 0600
 

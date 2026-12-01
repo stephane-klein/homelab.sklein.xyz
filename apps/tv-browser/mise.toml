@@ -3,7 +3,7 @@
 
 [tasks.render]
 description = "Render instance.yaml and wayvnc.conf from fnox secrets"
-run = "fnox exec --only 'TV_TOKEN,TV_IP_TOKEN,NETBIRD_SETUP_KEY,WAYVNC_PASSWORD' -- scripts/render.sh"
+run = "fnox exec --only 'TV_TOKEN,TV_IP_TOKEN,NETBIRD_SETUP_KEY,WAYVNC_PASSWORD,HOMELAB_CA_CERT,HOMELAB_CA_KEY' -- scripts/render.sh"
 
 [tasks.apply]
 description = "Apply the TV browser instance on incus1 and push its runtime files"

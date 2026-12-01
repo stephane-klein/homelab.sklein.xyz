@@ -68,7 +68,6 @@ config:
       - [python3, -m, venv, /opt/tvctl/venv]
       - [/opt/tvctl/venv/bin/pip, install, --quiet, samsungtvws]
       - [systemctl, enable, --now, seatd]
-      - [bash, -c, 'mkdir -p /etc/wayvnc/tls && (test -f /etc/wayvnc/tls/cert.pem || openssl req -x509 -newkey rsa:2048 -nodes -keyout /etc/wayvnc/tls/key.pem -out /etc/wayvnc/tls/cert.pem -days 3650 -subj "/CN=tv-browser1") && chmod 600 /etc/wayvnc/tls/key.pem']
 devices:
   gpu:
     type: gpu

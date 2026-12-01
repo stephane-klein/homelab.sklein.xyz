@@ -114,6 +114,7 @@ apps/tv-browser/
 ├── files/tv-session.service
 ├── files/wayvnc.conf.j2
 ├── scripts/render.sh
+├── scripts/issue-wayvnc-cert.sh
 ├── scripts/apply.sh
 ├── scripts/ssh.sh
 ├── scripts/logs.sh
@@ -127,7 +128,9 @@ apps/tv-browser/
 Prerequisites: the `incus1` remote configured on the workstation, and the
 Gopass entries `homelab/samsung-frame/remote-token`,
 `homelab/samsung-frame/ip-control-token`,
-`homelab/tv-browser/wayvnc/password` and
+`homelab/tv-browser/wayvnc/password`,
+`homelab/certs/ca/ca.crt` and `homelab/certs/ca/ca.key` (the homelab CA that
+signs the wayvnc certificate) and
 `netbird/setup-keys/incus-auto-group`.
 
 The IP Control token requires `IP Remote` enabled on the TV (Settings → All
@@ -182,7 +185,7 @@ distributed through IzzyOnDroid and its own APKs.
 | Port | `5900` |
 | User | `stephane` |
 | Password | `gopass show -o homelab/tv-browser/wayvnc/password` |
-| Security | VeNCrypt (TLS), accept the self-signed certificate |
+| Security | VeNCrypt (TLS), certificate signed by the homelab CA |
 
 The phone mirrors the TV. In AVNC, switch to the virtual trackpad so the
 pointer moves on the TV and not on the phone, and use the on-screen keyboard
@@ -192,10 +195,20 @@ the remote.
 TLS is required here. wayvnc 0.9, through neatvnc, no longer offers plain VNC
 authentication: with TLS off it advertises only RSA-AES and Apple DH
 (security types 5, 129 and 30), which AVNC does not negotiate. Enabling TLS
-makes it offer VeNCrypt (type 19), which AVNC supports. The self-signed
-certificate is generated at deploy time in `/etc/wayvnc/tls`, so AVNC asks to
-accept it on the first connection; the username and password are then checked
-by wayvnc.
+makes it offer VeNCrypt (type 19), which AVNC supports.
+
+The server certificate is issued from the homelab CA at deploy time
+(`scripts/issue-wayvnc-cert.sh`) with the SAN
+`tv-browser1.homelab.stephane-klein.info`. Clients verify it against
+`certs/ca/ca.crt`, which the workstation already trusts. Connect by that name,
+not by the Netbird IP, or the hostname check fails:
+
+```sh
+vncviewer -X509CA certs/ca/ca.crt \
+  tv-browser1.homelab.stephane-klein.info::5900
+```
+
+In Remmina, set the CA certificate field to `certs/ca/ca.crt`.
 
 ## Known limitations
 

@@ -48,5 +48,6 @@ description = "Allow gitignored tv-browser rendered files (secrets rendered from
 paths = [
     "apps/tv-browser/instance\\.yaml$",
     "apps/tv-browser/wayvnc\\.conf$",
-    "apps/tv-browser/ip-token$"
+    "apps/tv-browser/ip-token$",
+    "apps/tv-browser/wayvnc-key\\.pem$"
 ]

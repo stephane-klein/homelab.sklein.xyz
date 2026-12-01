@@ -17,5 +17,7 @@ type = "gopass"
 [secrets]
 TV_TOKEN = { provider = "gopass", value = "homelab/samsung-frame/remote-token", description = "Samsung Frame remote-control token" }
 TV_IP_TOKEN = { provider = "gopass", value = "homelab/samsung-frame/ip-control-token", description = "Samsung Frame IP Control access token (port 1516)" }
+HOMELAB_CA_CERT = { provider = "gopass", value = "homelab/certs/ca/ca.crt", as_file = true, description = "Homelab private CA certificate, signs the wayvnc certificate" }
+HOMELAB_CA_KEY = { provider = "gopass", value = "homelab/certs/ca/ca.key", as_file = true, description = "Homelab private CA private key, signs the wayvnc certificate" }
 WAYVNC_PASSWORD = { provider = "gopass", value = "homelab/tv-browser/wayvnc/password", description = "wayvnc password for the TV browser" }
 NETBIRD_SETUP_KEY = { provider = "gopass", value = "netbird/setup-keys/incus-auto-group", description = "Netbird reusable setup key for the incus group" }
