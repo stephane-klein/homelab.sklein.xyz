@@ -5,3 +5,7 @@ run = "fnox exec -- scripts/create-custom-iso.sh"
 [tasks.write-to-usb]
 description = "Write the custom CoreOS ISO to a USB stick (interactive)"
 run = "bash scripts/write-to-usb-interactive.sh"
+
+[tasks.install-node-exporter]
+description = "Install node_exporter and the battery metrics on the running incus-server1"
+run = "scripts/install-node-exporter-remote.sh"

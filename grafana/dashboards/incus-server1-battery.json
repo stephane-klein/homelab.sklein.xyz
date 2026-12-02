@@ -1,0 +1,281 @@
+{
+  "title": "incus-server1 Battery",
+  "uid": "incus-server1-battery",
+  "tags": ["node", "hardware", "battery", "incus-server1"],
+  "schemaVersion": 39,
+  "version": 0,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "refresh": "5m",
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Battery",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Health",
+      "description": "Full charge capacity divided by design capacity. This is the wear indicator: it drops slowly over the years.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 0.8 },
+              { "color": "green", "value": 0.9 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_battery_health_ratio{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "health",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Charge cycles",
+      "description": "Number of full charge cycles reported by the battery controller.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_battery_cycle_count{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "cycles",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Charge level",
+      "description": "Current charge level in percent.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "decimals": 0, "min": 0, "max": 100 },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_battery_charge_percent{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "charge",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Status",
+      "description": "Battery state reported by the controller.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "text": "Unknown", "color": "text", "index": 0 },
+                "1": { "text": "Charging", "color": "green", "index": 1 },
+                "2": { "text": "Discharging", "color": "orange", "index": 2 },
+                "3": { "text": "Full", "color": "blue", "index": 3 },
+                "4": { "text": "Not charging", "color": "purple", "index": 4 }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_battery_status{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "status",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Charge level",
+      "description": "Charge level over time.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "never",
+            "lineWidth": 1,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": ["last"]
+        },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "expr": "homelab_battery_charge_percent{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "charge",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Voltage",
+      "description": "Battery terminal voltage. The design minimum is 11.55 V for the 3-cell pack.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "decimals": 2,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "never",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": ["last", "min", "max"]
+        },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "expr": "homelab_battery_voltage_volts{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "voltage",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "homelab_battery_voltage_min_design_volts{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "design minimum",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Wear",
+      "description": "Health ratio on a long window. The falling line is the battery losing capacity.",
+      "datasource": "Prometheus",
+      "timeFrom": "365d",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0.5,
+          "max": 1,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": true,
+            "showPoints": "never",
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": ["min", "last"]
+        },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "expr": "min(homelab_battery_health_ratio{job=\"node-exporter-static\", instance=\"incus-server1\"})",
+          "legendFormat": "health",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 13 }
+    }
+  ]
+}

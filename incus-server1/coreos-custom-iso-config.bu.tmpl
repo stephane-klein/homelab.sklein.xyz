@@ -97,6 +97,28 @@ systemd:
         [Install]
         WantedBy=multi-user.target
 
+    # node_exporter serves the battery wear metrics; vmagent scrapes it over
+    # NetBird. The installer is idempotent and is also run by
+    # `mise run //incus-server1:install-node-exporter` on a live host.
+    - name: node-exporter-setup.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Install node_exporter and the battery metrics
+        Wants=network-online.target
+        After=network-online.target
+        Before=zincati.service
+        ConditionPathExists=!/var/lib/node-exporter-setup.stamp
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/local/sbin/install-node-exporter.sh
+        ExecStart=/bin/touch /var/lib/node-exporter-setup.stamp
+
+        [Install]
+        WantedBy=multi-user.target
+
     - name: console-blanking@.service
       contents: |
         [Unit]
@@ -329,6 +351,14 @@ storage:
                   dir="$parent"
               done
           fi
+
+    # Single source of truth: incus-server1/scripts/install-node-exporter.sh.
+    # create-custom-iso.sh injects its content through minijinja.
+    - path: /usr/local/sbin/install-node-exporter.sh
+      mode: 0755
+      contents:
+        inline: |
+{{ ENV.INCUS_SERVER1_NODE_EXPORTER_INSTALLER | indent(10, true) }}
 
     - path: /etc/yum.repos.d/netbird.repo
       mode: 0644

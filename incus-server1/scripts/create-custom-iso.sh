@@ -26,6 +26,11 @@ export INCUS_SERVER1_NETBIRD_SETUP_KEY="$(tofu -chdir=.. output -raw setup_key_i
 : "${INCUS_SERVER1_NETBIRD_SETUP_KEY:?setup_key_incus_server1 is empty (check the OpenTofu state)}"
 export INCUS_SERVER1_STEPHANE_PASSWORD_HASH="$(echo "${INCUS_SERVER1_STEPHANE_PASSWORD}" | mkpasswd --method=yescrypt -s)"
 
+# The node_exporter installer is the same file used by
+# `mise run //incus-server1:install-node-exporter` on a live host. The template
+# injects it with a 10-space indent to fit the YAML block scalar.
+export INCUS_SERVER1_NODE_EXPORTER_INSTALLER="$(cat scripts/install-node-exporter.sh)"
+
 # Indent every PEM line after the first one by 14 spaces to match the
 # `certificate: |` block indentation in coreos-custom-iso-config.bu.tmpl.
 export INCUS_SERVER1_INCUS_CLIENT_CERT="$(printf '%s' "$INCUS_SERVER1_INCUS_CLIENT_CERT" | sed '1!s/^/              /')"

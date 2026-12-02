@@ -165,3 +165,89 @@ $ chmod 600 ~/.config/incus/client.key
 $ incus remote add incus1 https://incus-server1.homelab.stephane-klein.info:8443 --accept-certificate
 $ incus remote switch incus1
 ```
+
+## Monitoring
+
+`incus-server1` is not part of the k3s cluster, so it is not discovered by the
+vmagent Kubernetes service discovery. A standalone `node_exporter` runs on the
+host instead, and vmagent scrapes it over NetBird.
+
+Install it on a running host with the mise task. The task is idempotent: it
+pushes `scripts/install-node-exporter.sh`, installs it as
+`/usr/local/sbin/install-node-exporter.sh` on the host, and runs it.
+
+```sh
+$ mise run //incus-server1:install-node-exporter
+```
+
+A freshly installed machine gets it automatically. The ISO build injects
+`scripts/install-node-exporter.sh` into the butane configuration, and the
+one-shot `node-exporter-setup.service` runs it on the first boot. The two paths
+share the same script, so there is only one place to change.
+
+The script installs `node_exporter` in `/opt/node_exporter`, listens on `:9100`,
+and enables a timer that publishes battery metrics through the textfile
+collector every 5 minutes:
+
+- `homelab_battery_health_ratio` — full charge capacity divided by design
+  capacity. This is the wear indicator.
+- `homelab_battery_charge_full_ah`, `homelab_battery_charge_full_design_ah`
+- `homelab_battery_charge_now_ah`, `homelab_battery_charge_percent`
+- `homelab_battery_cycle_count`, `homelab_battery_status`
+- `homelab_battery_temperature_celsius` — only published when the battery
+  exposes a temperature sensor. This host has none.
+- `homelab_battery_voltage_volts`, `homelab_battery_voltage_min_design_volts`
+
+The scrape target is declared in [`config/exporters/values.yaml`](../config/exporters/values.yaml)
+under the `node-exporter-static` job. The name must differ from the Kubernetes
+`node-exporter` job: vmagent rejects duplicate job names. Apply it with:
+
+```sh
+$ mise run deploy-exporters
+$ mise run push-grafana-dashboards
+```
+
+The dashboard is `incus-server1 Battery` (`grafana/dashboards/incus-server1-battery.json`).
+The battery has no temperature sensor, so the dashboard shows the voltage
+instead.
+
+### Battery charge limit
+
+The laptop always runs on AC, so battery wear matters. TUXEDO calls the charge
+limit function *Flexicharger*. On models newer than the InfinityBook S Gen8 and
+the Gemini Gen2, the limit is only available in TUXEDO Control Center, not in
+the BIOS. TUXEDO Control Center needs `tuxedo-drivers`, which builds
+out-of-tree kernel modules with DKMS. Fedora CoreOS does not ship kernel
+headers, so the limit cannot be set from this host.
+
+The limit is already active. The charge controller holds the battery around
+90 % and does not charge it up to 100 %:
+
+- `charge_now` stayed at 4 195 000 µAh over several minutes, and the percentage
+  stayed at 89 %.
+- `status` stayed `Charging`, but the battery current was 0.
+- `voltage_now` was 12.752 V, about 4.25 V per cell for the 3-cell pack.
+
+These values are live, not a stale cache. Setting
+`/sys/module/battery/parameters/cache_time` to 0 and reading again gives the
+same numbers.
+
+Linux cannot read or change this limit:
+
+- The ACPI tables contain no `_BTP` method, so the kernel exposes neither
+  `charge_control_end_threshold` nor `charge_behaviour`.
+- No TUXEDO module is loaded, and `/dev/tuxedo_io` does not exist.
+
+The setting lives in the embedded controller, so it survives OS reinstalls. It
+was probably set by TUXEDO Control Center while the machine still ran TUXEDO OS.
+Only TUXEDO Control Center can read or change it, for example from a live USB
+stick.
+
+Keeping the battery around 90 % is good for its lifetime. There is nothing to
+fix here. The monitoring above is the fallback: watch
+`homelab_battery_health_ratio` and replace the battery when it drops too low.
+
+The battery exposes no temperature sensor. Its `hwmon` device only provides
+`in0_input` for the voltage and `curr1_input` for the current, which always
+reads 0. The `homelab_battery_temperature_celsius` metric is therefore absent
+on this host.

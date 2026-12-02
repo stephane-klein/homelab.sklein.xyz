@@ -86,6 +86,19 @@ extraScrapeConfigs:
         action: keep
         regex: metrics
 
+  # incus-server1 is not a k3s node, so it cannot be discovered by the
+  # Kubernetes service discovery above. vmagent reaches it over NetBird.
+  # The job name must differ from the Kubernetes one: vmagent rejects
+  # duplicate job_name values in scrape_configs.
+  - job_name: node-exporter-static
+    static_configs:
+      - targets: ['100.91.222.52:9100']
+    relabel_configs:
+      - target_label: instance
+        replacement: incus-server1
+      - target_label: nodename
+        replacement: incus-server1
+
 service:
   enabled: true
 
