@@ -31,6 +31,7 @@ kubectl rollout status daemonset/process-exporter -n "$NAMESPACE" --timeout=120s
 
 echo ""
 echo "=== Deploying vmagent ==="
+helm repo add vm https://victoriametrics.github.io/helm-charts/ --force-update > /dev/null
 helm upgrade --install vmagent vm/victoria-metrics-agent \
   --namespace "$NAMESPACE" \
   --set 'remoteWrite[0].url=http://victoria-metrics-victoria-metrics-single-server.victoria-metrics.svc:8428/api/v1/write' \
