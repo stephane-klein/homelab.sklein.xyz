@@ -1,9 +1,17 @@
 server:
   service:
     clusterIP: ""
-  retentionPeriod: 30d
+  # One year of history. The control plane series dropped in vmagent and the
+  # 30 second scrape interval keep the volume small.
+  retentionPeriod: 365d
   persistentVolume:
-    size: 10Gi
+    # The local-path provisioner ignores this size: it only appears in the
+    # StatefulSet volumeClaimTemplate. The live PVC and PV were raised to 50Gi
+    # by hand, by patching the PV capacity and then the PVC request and status.
+    # Changing this value changes the StatefulSet template, which Kubernetes
+    # refuses to update, so the StatefulSet must be recreated with
+    # --cascade=orphan.
+    size: 50Gi
   resources:
     requests:
       cpu: 200m
