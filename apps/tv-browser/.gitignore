@@ -3,4 +3,5 @@ wayvnc.conf
 ip-token
 wayvnc-cert.pem
 wayvnc-key.pem
+.screensaver/
 __pycache__/

@@ -98,6 +98,40 @@ native CEC source.
 Home Assistant is deliberately not used: one television does not justify a
 service to host, back up and keep updated.
 
+## Screensaver
+
+When the session is idle for three minutes, the TV shows a Chromecast-like
+slideshow of landscape pictures on HDMI 3. A new picture fades in every minute,
+with its place and the photographer's credit in the bottom-right corner, and a
+small clock in the top-right corner.
+
+The pictures are featured landscapes from Wikimedia Commons, downloaded by
+`scripts/screensaver-fetch.py`. The pictures live in `/var/lib/tv-screensaver`
+in the instance, not in this repository. Each one is CC licensed, and the
+credit line names the photographer and the licence.
+
+The screensaver is a second LibreWolf profile, started in kiosk mode by
+`tv-screensaver.service`. A local Python web server serves the page and the
+pictures on `127.0.0.1:8099`.
+
+`swayidle` starts it after 180 seconds without input. The guard checks three
+things before it starts:
+
+- the TV is on HDMI 3, not on the Chromecast input;
+- the TV is not in Art Mode;
+- no sound is playing on the HDMI card.
+
+The first key press or VNC gesture stops the kiosk and brings HDMI 3 back.
+
+```sh
+mise run //apps/tv-browser:screensaver-publish   # fetch and copy the pictures
+mise run //apps/tv-browser:screensaver-on        # show it now
+mise run //apps/tv-browser:screensaver-off       # stop it
+mise run //apps/tv-browser:screensaver-status    # service state
+```
+
+The fetch is manual. Run `screensaver-publish` again to refresh the set.
+
 ## Files
 
 ```text
@@ -113,12 +147,23 @@ apps/tv-browser/
 ├── files/sway.conf
 ├── files/tv-session.service
 ├── files/wayvnc.conf.j2
+├── files/tv-screensaver      # guard, resume, start and stop
+├── files/tv-screensaver-ui   # starts the kiosk browser
+├── files/tv-screensaver.service
+├── files/tv-screensaver-web.service
+├── screensaver/index.html    # Chromecast-like slideshow page
+├── screensaver/style.css
+├── screensaver/app.js
+├── screensaver/user.js       # kiosk profile preferences
 ├── scripts/render.sh
 ├── scripts/issue-wayvnc-cert.sh
 ├── scripts/apply.sh
 ├── scripts/ssh.sh
 ├── scripts/logs.sh
 ├── scripts/delete.sh
+├── scripts/screensaver-fetch.py
+├── scripts/screensaver-install.sh
+├── scripts/screensaver-publish.sh
 ├── mise.toml
 └── fnox.toml
 ```
@@ -169,6 +214,10 @@ mise run //apps/tv-browser:input     # switch the TV to HDMI 3 (IP Control)
 mise run //apps/tv-browser:state     # input, volume and mute
 mise run //apps/tv-browser:art-on
 mise run //apps/tv-browser:art-off
+mise run //apps/tv-browser:screensaver-publish   # fetch and copy the pictures
+mise run //apps/tv-browser:screensaver-on        # show the screensaver now
+mise run //apps/tv-browser:screensaver-off       # stop it
+mise run //apps/tv-browser:screensaver-status    # service state
 ```
 
 ## Phone remote
@@ -230,4 +279,13 @@ In Remmina, set the CA certificate field to `certs/ca/ca.crt`.
 - The TV drops off the network when it goes to standby, so the input switch at
   session start fails; wake it first with `wake` (the magic packet works from
   the host, not from a container), or rely on the next `input` call.
+- The screensaver pictures come from Wikimedia Commons. The fetch needs
+  internet and runs by hand; the instance keeps the last published set.
+- The screensaver runs a second LibreWolf profile. It uses memory while it is
+  on screen, and it stops on the first input.
+- The place and credit lines come from the file metadata. A few descriptions
+  are long or odd; edit `.screensaver/manifest.json` before publishing to fix
+  one.
+- The audio guard reads `pcm3p`. If the HDMI sink moves to another PCM, update
+  the path in `files/tv-screensaver`.
 

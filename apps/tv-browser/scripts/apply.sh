@@ -34,6 +34,9 @@ incus file push wayvnc-key.pem "${INSTANCE}/etc/wayvnc/tls/key.pem" --mode 0600
 incus file push wayvnc.conf "${INSTANCE}/etc/wayvnc/config" --mode 0600
 incus file push ip-token "${INSTANCE}/etc/tvctl/ip-token" --mode 0600
 
+echo "=== Installing the screensaver ==="
+scripts/screensaver-install.sh
+
 echo "=== Starting the session ==="
 incus exec "${INSTANCE}" -- systemctl daemon-reload </dev/null
 incus exec "${INSTANCE}" -- systemctl enable tv-audio.service </dev/null

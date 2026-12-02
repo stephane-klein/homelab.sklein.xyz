@@ -1,0 +1,15 @@
+[Unit]
+Description=TV screensaver (kiosk browser)
+After=tv-session.service tv-screensaver-web.service
+Requires=tv-session.service
+Wants=tv-screensaver-web.service
+PartOf=tv-session.service
+
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=/run/tv-session
+ExecStart=/usr/local/bin/tv-screensaver-ui
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

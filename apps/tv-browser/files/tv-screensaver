@@ -1,0 +1,55 @@
+#!/bin/sh
+# Control the Chromecast-like screensaver on the TV browser.
+#
+#   guard   start it when the session is idle (called by swayidle)
+#   resume  stop it and bring the browser back (called by swayidle)
+#   start   show it now
+#   stop    stop it now
+#   status  print the service state
+set -u
+
+SERVICE="tv-screensaver.service"
+
+case "${1:-}" in
+    guard)
+        # Do not take the screen from another input.
+        state=$(tvctl state 2>/dev/null || true)
+        case "$state" in
+            input=HDMI3*) ;;
+            *) exit 0 ;;
+        esac
+
+        # Do not cover Art Mode.
+        art=$(tvctl art status 2>/dev/null || true)
+        [ "$art" = "off" ] || exit 0
+
+        # Do not cover a video that is playing.
+        status=$(cat /proc/asound/card0/pcm3p/sub0/status 2>/dev/null || true)
+        case "$status" in
+            *RUNNING*) exit 0 ;;
+        esac
+
+        # Nothing to show before the first publish.
+        [ -f /var/lib/tv-screensaver/manifest.json ] || exit 0
+
+        systemctl start "$SERVICE"
+        ;;
+    resume)
+        systemctl stop "$SERVICE" 2>/dev/null || true
+        tvctl input hdmi3 >/dev/null 2>&1 || true
+        ;;
+    start)
+        tvctl input hdmi3 >/dev/null 2>&1 || true
+        systemctl start "$SERVICE"
+        ;;
+    stop)
+        systemctl stop "$SERVICE"
+        ;;
+    status)
+        systemctl is-active "$SERVICE"
+        ;;
+    *)
+        echo "usage: tv-screensaver guard|resume|start|stop|status" >&2
+        exit 2
+        ;;
+esac

@@ -38,6 +38,34 @@ run = "incus exec incus1:tv-browser1 -- tvctl art on"
 description = "Leave Art Mode"
 run = "incus exec incus1:tv-browser1 -- tvctl art off"
 
+[tasks.screensaver-publish]
+description = "Fetch landscape pictures and publish them to the screensaver"
+run = "scripts/screensaver-publish.sh"
+
+[tasks.screensaver-publish-france]
+description = "Fetch French landscapes and publish them to the screensaver"
+run = "scripts/screensaver-publish.sh france"
+
+[tasks.screensaver-publish-openverse]
+description = "Search Openverse for French landscapes and publish them"
+run = "scripts/screensaver-publish.sh openverse"
+
+[tasks.screensaver-install]
+description = "Install the screensaver units and page in the instance"
+run = "scripts/screensaver-install.sh"
+
+[tasks.screensaver-on]
+description = "Show the screensaver now"
+run = "incus exec incus1:tv-browser1 -- tv-screensaver start"
+
+[tasks.screensaver-off]
+description = "Stop the screensaver and return to the browser"
+run = "incus exec incus1:tv-browser1 -- tv-screensaver stop"
+
+[tasks.screensaver-status]
+description = "Show the screensaver service state"
+run = "incus exec incus1:tv-browser1 -- tv-screensaver status"
+
 [tasks.delete]
 description = "Delete the TV browser instance from incus1 (destructive)"
 run = "scripts/delete.sh"
