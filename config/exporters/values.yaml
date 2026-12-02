@@ -1,3 +1,18 @@
+# The chart default scrapes every 10 s. 30 s keeps enough resolution for a
+# homelab and divides the samples written by three.
+config:
+  global:
+    scrape_interval: 30s
+
+# Drop the k3s control plane metrics before remote write. They make up more
+# than half of the series (apiserver, etcd, scheduler) and no dashboard uses
+# them.
+remoteWrite:
+  - urlRelabelConfig:
+      - action: drop
+        source_labels: [__name__]
+        regex: 'apiserver_.*|etcd_.*|scheduler_.*'
+
 extraScrapeConfigs:
   - job_name: process-exporter
     kubernetes_sd_configs:
