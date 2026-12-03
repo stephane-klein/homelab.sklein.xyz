@@ -129,7 +129,13 @@ fnox daemon clear K3S_KUBECONFIG 2>/dev/null || true
 echo "  Kubeconfig saved to Gopass (homelab/k3s.kubeconfig)"
 echo ""
 
+# ============================================================
+# Step 8: Apply node configuration
+# ============================================================
+echo "--- Step 8: Applying kubelet and logind configuration ---"
+scripts/apply-k3s-node-config.sh
 echo ""
+
 echo "=== Done ==="
 echo "  Cluster is ready."
 echo "  kubectl --kubeconfig k3s.kubeconfig get nodes"

@@ -72,6 +72,10 @@ run = "fnox exec --only K3S_TOKEN -- scripts/deploy-k3s.sh"
 description = "Configure containerd registry auth on both k3s nodes"
 run = "fnox exec --only 'HOMELAB_CA_CERT,FORGEJO_CONTAINER_REGISTRY_TOKEN' -- scripts/configure-k3s-registry.sh"
 
+[tasks.apply-k3s-node-config]
+description = "Write the kubelet and logind config on both k3s nodes (no restart)"
+run = "scripts/apply-k3s-node-config.sh"
+
 [tasks.k3s-health]
 description = "Check k3s cluster health (nodes, pods, events, resources)"
 run = "scripts/k3s-health.sh"
