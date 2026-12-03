@@ -30,6 +30,17 @@ kubectl apply -f config/process-exporter/process-exporter.yaml > /dev/null
 kubectl rollout status daemonset/process-exporter -n "$NAMESPACE" --timeout=120s > /dev/null
 
 echo ""
+echo "=== Deploying blackbox-exporter ==="
+helm upgrade --install blackbox prometheus-community/prometheus-blackbox-exporter \
+  --namespace "$NAMESPACE" \
+  -f config/blackbox/values.yaml > /dev/null
+
+echo "  Waiting for blackbox-exporter to be ready..."
+kubectl wait --for=condition=Available deployment \
+  -n "$NAMESPACE" blackbox-exporter \
+  --timeout=120s > /dev/null
+
+echo ""
 echo "=== Deploying vmagent ==="
 helm repo add vm https://victoriametrics.github.io/helm-charts/ --force-update > /dev/null
 helm upgrade --install vmagent vm/victoria-metrics-agent \

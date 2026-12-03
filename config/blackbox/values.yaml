@@ -1,0 +1,64 @@
+# Blackbox probes run from nuc-i7, the always-on node with a static IPv6
+# address. hostNetwork gives them the host network stack: pods on the cluster
+# network have no IPv6, and these probes must force the protocol family
+# instead of falling back to IPv4.
+fullnameOverride: blackbox-exporter
+
+hostNetwork: true
+dnsPolicy: ClusterFirstWithHostNet
+
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+service:
+  type: ClusterIP
+
+# The chart keeps the container non-root and drops all capabilities. ICMP
+# still works because nuc-i7 has net.ipv4.ping_group_range = 0 2147483647,
+# and hostNetwork shares that network namespace.
+config:
+  modules:
+    icmp_v4:
+      prober: icmp
+      timeout: 5s
+      icmp:
+        preferred_ip_protocol: ip4
+        ip_protocol_fallback: false
+    icmp_v6:
+      prober: icmp
+      timeout: 5s
+      icmp:
+        preferred_ip_protocol: ip6
+        ip_protocol_fallback: false
+    http_v4:
+      prober: http
+      timeout: 10s
+      http:
+        preferred_ip_protocol: ip4
+        ip_protocol_fallback: false
+        valid_status_codes: [200]
+        follow_redirects: true
+    http_v6:
+      prober: http
+      timeout: 10s
+      http:
+        preferred_ip_protocol: ip6
+        ip_protocol_fallback: false
+        valid_status_codes: [200]
+        follow_redirects: true
+    dns_v4:
+      prober: dns
+      timeout: 5s
+      dns:
+        preferred_ip_protocol: ip4
+        ip_protocol_fallback: false
+        query_name: www.google.com
+        query_type: A
+    dns_v6:
+      prober: dns
+      timeout: 5s
+      dns:
+        preferred_ip_protocol: ip6
+        ip_protocol_fallback: false
+        query_name: www.google.com
+        query_type: AAAA

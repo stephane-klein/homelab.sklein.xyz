@@ -9,3 +9,7 @@ run = "bash scripts/write-to-usb-interactive.sh"
 [tasks.install-node-exporter]
 description = "Install node_exporter and the battery metrics on the running incus-server1"
 run = "scripts/install-node-exporter-remote.sh"
+
+[tasks.speedtest]
+description = "Run the network speed test on incus-server1 now"
+run = "scripts/run-speedtest.sh"

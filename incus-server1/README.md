@@ -186,8 +186,12 @@ one-shot `node-exporter-setup.service` runs it on the first boot. The two paths
 share the same script, so there is only one place to change.
 
 The script installs `node_exporter` in `/opt/node_exporter`, listens on `:9100`,
-and enables a timer that publishes battery metrics through the textfile
-collector every 5 minutes:
+and enables four systemd timers that publish metrics through the textfile
+collector.
+
+### Battery
+
+Every 5 minutes:
 
 - `homelab_battery_health_ratio` — full charge capacity divided by design
   capacity. This is the wear indicator.
@@ -197,6 +201,47 @@ collector every 5 minutes:
 - `homelab_battery_temperature_celsius` — only published when the battery
   exposes a temperature sensor. This host has none.
 - `homelab_battery_voltage_volts`, `homelab_battery_voltage_min_design_volts`
+
+### Network
+
+Every minute:
+
+- `homelab_network_default_route{ip_version="4|6"}` — a default route exists.
+- `homelab_network_egress_ok{ip_version="4|6"}` — a TCP connection to a public
+  resolver succeeds.
+- `homelab_network_egress_seconds{ip_version="4|6"}` — the TCP connect time.
+
+These metrics catch the case where IPv6 disappears. Such an outage once lasted
+eleven days before anyone noticed.
+
+### NetBird
+
+Every minute, from `netbird status --json`:
+
+- `homelab_netbird_daemon_up`, `homelab_netbird_management_up`,
+  `homelab_netbird_signal_up`
+- `homelab_netbird_peers_connected`, `homelab_netbird_peers_total`
+- per peer: `homelab_netbird_peer_up`, `_relayed`, `_latency_seconds`,
+  `_last_handshake_age_seconds`, `_receive_bytes_total`, `_transmit_bytes_total`
+
+The script runs as root, because `netbird status` requires it.
+
+### Speed test
+
+Every Sunday at 04:00, with `librespeed-cli` and `--duration 10`. Ten seconds
+already reaches a stable rate and transfers about 2 GB. The default duration of
+15 seconds transfers about 3 GB.
+
+- `homelab_speedtest_success`
+- `homelab_speedtest_download_mbps`, `homelab_speedtest_upload_mbps`
+- `homelab_speedtest_ping_ms`, `homelab_speedtest_jitter_ms`
+- `homelab_speedtest_info{ip_version, server}`
+
+Run it on demand, outside the weekly schedule:
+
+```sh
+$ mise run //incus-server1:speedtest
+```
 
 The scrape target is declared in [`config/exporters/values.yaml`](../config/exporters/values.yaml)
 under the `node-exporter-static` job. The name must differ from the Kubernetes

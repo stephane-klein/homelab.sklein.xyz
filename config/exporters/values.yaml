@@ -114,6 +114,74 @@ extraScrapeConfigs:
       - target_label: nodename
         replacement: incus-server1
 
+  # Blackbox probes. The exporter runs on nuc-i7 with hostNetwork, so each
+  # probe uses the host stack and tests one protocol family, with no IPv4
+  # fallback. Probe names become the instance label; the probed address stays
+  # in the target label.
+  - job_name: blackbox
+    scrape_interval: 60s
+    metrics_path: /probe
+    static_configs:
+      - targets: ['1.1.1.1']
+        labels:
+          probe_module: icmp_v4
+          probe_name: cloudflare-dns-v4
+      - targets: ['9.9.9.9']
+        labels:
+          probe_module: icmp_v4
+          probe_name: quad9-dns-v4
+      - targets: ['192.168.1.1']
+        labels:
+          probe_module: icmp_v4
+          probe_name: box-bouygues
+      - targets: ['2606:4700:4700::1111']
+        labels:
+          probe_module: icmp_v6
+          probe_name: cloudflare-dns-v6
+      - targets: ['2001:4860:4860::8888']
+        labels:
+          probe_module: icmp_v6
+          probe_name: google-dns-v6
+      - targets: ['https://www.cloudflare.com/cdn-cgi/trace']
+        labels:
+          probe_module: http_v4
+          probe_name: http-cloudflare-v4
+      - targets: ['https://www.cloudflare.com/cdn-cgi/trace']
+        labels:
+          probe_module: http_v6
+          probe_name: http-cloudflare-v6
+      - targets: ['1.1.1.1']
+        labels:
+          probe_module: dns_v4
+          probe_name: resolve-v4
+      - targets: ['2606:4700:4700::1111']
+        labels:
+          probe_module: dns_v6
+          probe_name: resolve-v6
+      - targets: ['100.91.182.98']
+        labels:
+          probe_module: icmp_v4
+          probe_name: netbird-nuc-i3
+      - targets: ['100.91.222.52']
+        labels:
+          probe_module: icmp_v4
+          probe_name: netbird-incus-server1
+      - targets: ['100.91.32.198']
+        labels:
+          probe_module: icmp_v4
+          probe_name: netbird-forgejo-runner1
+    relabel_configs:
+      - source_labels: [probe_module]
+        target_label: __param_module
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [probe_name]
+        target_label: instance
+      - source_labels: [__address__]
+        target_label: target
+      - target_label: __address__
+        replacement: blackbox-exporter.monitoring.svc:9115
+
 service:
   enabled: true
 
