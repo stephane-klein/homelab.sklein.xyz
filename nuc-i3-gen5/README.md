@@ -74,26 +74,3 @@ Deployments:
                    Digest: sha256:1693b47dfccebdde19e81c3d0a0392010f0ec67e827f096d1b3f8aec662eb5cf
                   Version: 42.20251012.3.0 (2025-10-25T02:24:05Z)
 ```
-
-## Post-installation: Cockpit web console
-
-Install [Cockpit](https://cockpit-project.org/) on the server (accessible only via the Netbird VPN):
-
-```sh
-$ ./scripts/install-cockpit.sh
-=== Cockpit Installation for nuc-i3-gen5.homelab.stephane-klein.info ===
-
---- Phase 1: Installation and configuration ---
---- Phase 2: Post-reboot configuration ---
-  Waiting for host to come back up...
-  Host is back online.
-  Configuring firewall...
---- Phase 3: Netbird DNS configuration ---
-  Looking up peer...
-  Zone found: <zone-id>
-  Creating DNS A record...
-  Record created: <record-id>
-
-=== Done ===
-  Access Cockpit at: https://cockpit.nuc-i3-gen5.homelab.stephane-klein.info:9090
-```

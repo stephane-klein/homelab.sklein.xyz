@@ -194,14 +194,6 @@ run = "fnox exec --only 'NUC_I3_GEN5_*' -- ./nuc-i3-gen5/create-custom-iso.sh"
 description = "Build the Fedora CoreOS ISO for nuc-i7-gen11"
 run = "fnox exec --only 'NUC_I7_GEN11_*' -- ./nuc-i7-gen11/create-custom-iso.sh"
 
-[tasks.install-cockpit-i3]
-description = "Install Cockpit on nuc-i3-gen5 with a private-CA certificate"
-run = "fnox exec --only NB_PAT -- ./nuc-i3-gen5/scripts/install-cockpit.sh"
-
-[tasks.install-cockpit-i7]
-description = "Install Cockpit on nuc-i7-gen11 with a private-CA certificate"
-run = "fnox exec --only NB_PAT -- ./nuc-i7-gen11/scripts/install-cockpit.sh"
-
 [tasks.deploy-exporters]
 description = "Deploy kube-state-metrics, node-exporter, vmagent"
 run = "scripts/deploy-exporters.sh"
