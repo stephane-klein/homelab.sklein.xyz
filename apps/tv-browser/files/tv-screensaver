@@ -29,6 +29,13 @@ case "${1:-}" in
             *RUNNING*) exit 0 ;;
         esac
 
+        # Do not cover LocalSend: it shows transfer prompts that need an
+        # answer.
+        focused_app=$(swaymsg -t get_tree 2>/dev/null | jq -r '.. | objects | select(.focused == true and .app_id != null) | .app_id' 2>/dev/null || true)
+        case "$focused_app" in
+            localsend_app|org.localsend.localsend_app) exit 0 ;;
+        esac
+
         # Nothing to show before the first publish.
         [ -f /var/lib/tv-screensaver/manifest.json ] || exit 0
 

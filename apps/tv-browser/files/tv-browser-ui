@@ -25,4 +25,4 @@ if [ -z "$display" ]; then
 fi
 
 export WAYLAND_DISPLAY="$display"
-exec librewolf --profile /var/lib/tv-browser/profile
+exec librewolf --kiosk --profile /var/lib/tv-browser/profile

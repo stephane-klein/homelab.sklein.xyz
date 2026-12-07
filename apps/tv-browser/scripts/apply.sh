@@ -37,6 +37,9 @@ incus file push ip-token "${INSTANCE}/etc/tvctl/ip-token" --mode 0600
 echo "=== Installing the screensaver ==="
 scripts/screensaver-install.sh
 
+echo "=== Installing the dock and LocalSend ==="
+scripts/dock-install.sh
+
 echo "=== Starting the session ==="
 incus exec "${INSTANCE}" -- systemctl daemon-reload </dev/null
 incus exec "${INSTANCE}" -- systemctl enable tv-audio.service </dev/null

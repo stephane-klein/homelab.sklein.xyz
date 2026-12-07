@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LocalSend
+Comment=Share files with nearby devices
+Exec=/usr/local/bin/tv-localsend
+Icon=/usr/share/pixmaps/localsend_app.png
+Terminal=false
+Categories=FileTransfer;Utility;
+StartupWMClass=org.localsend.localsend_app

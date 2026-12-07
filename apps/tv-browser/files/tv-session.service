@@ -12,8 +12,15 @@ Environment=XDG_RUNTIME_DIR=/run/tv-session
 Environment=LIBSEAT_BACKEND=seatd
 Environment=SEATD_SOCK=/run/seatd.sock
 Environment=WLR_BACKENDS=drm
+
+# The dock and LocalSend keep their settings under this home. Do not set
+# XDG_CONFIG_HOME or XDG_CACHE_HOME: nwg-dock 0.4.1 reads the wrong variable
+# in cacheDir().
+Environment=HOME=/var/lib/tv-browser
+
 ExecStartPre=/bin/mkdir -p /run/tv-session
 ExecStartPre=/bin/chmod 700 /run/tv-session
+ExecStartPre=/bin/mkdir -p /var/lib/tv-browser/.cache /var/lib/tv-browser/.config/nwg-dock
 
 ExecStart=/usr/bin/sway --config /etc/sway/config
 Restart=always

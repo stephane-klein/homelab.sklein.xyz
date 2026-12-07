@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LibreWolf
+Comment=Web browser for the TV
+Exec=/usr/local/bin/tv-browser-focus
+Icon=/opt/librewolf/librewolf.png
+Terminal=false
+Categories=Network;WebBrowser;
+StartupWMClass=librewolf

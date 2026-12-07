@@ -9,7 +9,7 @@ DIR="/var/lib/tv-screensaver"
 
 echo "=== Installing the TV screensaver ==="
 
-incus exec "$INSTANCE" -- dnf -y install google-noto-serif-fonts swayidle </dev/null
+incus exec "$INSTANCE" -- dnf -y install google-noto-serif-fonts swayidle jq </dev/null
 incus exec "$INSTANCE" -- mkdir -p "$DIR/profile" </dev/null
 
 incus file push screensaver/index.html "$INSTANCE$DIR/index.html" --mode 0644

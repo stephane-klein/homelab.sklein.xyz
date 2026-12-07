@@ -1,0 +1,6 @@
+#!/bin/sh
+# Bring the browser back, and start its unit if it is not running.
+set -u
+
+systemctl start tv-browser.service
+swaymsg '[app_id="librewolf"] focus' >/dev/null 2>&1 || true

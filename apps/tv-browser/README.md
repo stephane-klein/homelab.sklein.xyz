@@ -132,6 +132,64 @@ mise run //apps/tv-browser:screensaver-status    # service state
 
 The fetch is manual. Run `screensaver-publish` again to refresh the set.
 
+## Dock
+
+A small dock sits at the bottom of the screen. It stays hidden and appears
+when the pointer touches the bottom edge. Press `Super+D` to show or hide it
+from the keyboard.
+
+The dock uses the overlay layer, so it stays above the fullscreen browser.
+An invisible strip along the bottom edge uses the same layer, so the pointer
+can show the dock even when the browser or LocalSend is fullscreen. It has
+two pinned icons:
+
+| Icon | Action |
+|---|---|
+| LibreWolf | Bring the browser back to the screen |
+| LocalSend | Open LocalSend on workspace 2 |
+
+LocalSend runs on workspace 2 and fills the screen. When you close it, the
+wrapper brings the browser back on workspace 1.
+
+The dock is `nwg-dock` from Fedora. Its style and pinned icons live in
+`/var/lib/tv-browser/.config/nwg-dock/style.css` and
+`/var/lib/tv-browser/.cache/nwg-dock-pinned`.
+
+### LocalSend
+
+LocalSend shares files between the phone and the TV. It runs on the TV and
+listens on port `53317`.
+
+Automatic discovery uses multicast, and Netbird does not carry multicast
+between the phone and the container. Add the TV as a favorite on the phone
+instead:
+
+| Field | Value |
+|---|---|
+| Address | `100.91.58.21` (the TV's Netbird address) |
+| Port | `53317` |
+
+The phone must be connected to Netbird. The Netbird policy already allows all
+traffic between `user-devices` and `incus`.
+
+Set the receive folder to `/var/lib/tv-browser/Downloads` and the device name
+to `TV salon` in LocalSend's settings on the TV. To open a received file,
+browse to `file:///var/lib/tv-browser/Downloads/` in LibreWolf, or use
+LocalSend's open button.
+
+The dock and LocalSend are installed by `mise run //apps/tv-browser:apply`.
+To update only the dock files and restart the session:
+
+```sh
+mise run //apps/tv-browser:dock-install
+```
+
+To show or hide the dock without restarting:
+
+```sh
+mise run //apps/tv-browser:dock-toggle
+```
+
 ## Files
 
 ```text
@@ -140,7 +198,14 @@ apps/tv-browser/
 ├── files/tvctl               # control CLI, installed in the instance venv
 ├── files/tv-browser-ui       # waits for the Wayland socket, starts LibreWolf
 ├── files/tv-browser.service  # restarts the browser when it exits
+├── files/tv-browser-focus    # focus or start the browser from the dock
+├── files/tv-dock-hotspot     # overlay strip that shows the dock at the bottom
+├── files/tv-localsend        # launch LocalSend on workspace 2
 ├── files/librewolf-user.js   # keeps the window open when the last tab closes
+├── files/librewolf.desktop   # dock entry for LibreWolf
+├── files/org.localsend.localsend_app.desktop  # dock entry for LocalSend
+├── files/nwg-dock.css        # dock style
+├── files/nwg-dock-pinned     # dock pinned icons
 ├── files/tv-audio            # starts PipeWire, WirePlumber and pipewire-pulse
 ├── files/tv-audio.service
 ├── files/pipewire-hdmi.conf  # static ALSA sink on the TV's HDMI PCM
@@ -158,6 +223,7 @@ apps/tv-browser/
 ├── scripts/render.sh
 ├── scripts/issue-wayvnc-cert.sh
 ├── scripts/apply.sh
+├── scripts/dock-install.sh   # install the dock and LocalSend
 ├── scripts/ssh.sh
 ├── scripts/logs.sh
 ├── scripts/delete.sh
@@ -214,6 +280,8 @@ mise run //apps/tv-browser:input     # switch the TV to HDMI 3 (IP Control)
 mise run //apps/tv-browser:state     # input, volume and mute
 mise run //apps/tv-browser:art-on
 mise run //apps/tv-browser:art-off
+mise run //apps/tv-browser:dock-install          # update the dock, restart the session
+mise run //apps/tv-browser:dock-toggle           # show or hide the dock
 mise run //apps/tv-browser:screensaver-publish   # fetch and copy the pictures
 mise run //apps/tv-browser:screensaver-on        # show the screensaver now
 mise run //apps/tv-browser:screensaver-off       # stop it
@@ -288,4 +356,13 @@ In Remmina, set the CA certificate field to `certs/ca/ca.crt`.
   one.
 - The audio guard reads `pcm3p`. If the HDMI sink moves to another PCM, update
   the path in `files/tv-screensaver`.
+- LocalSend is a desktop application. Its text is small from the sofa. The
+  dock works with the laptop touchpad or the phone's VNC trackpad, not with
+  the Samsung remote, which only controls the TV.
+- LocalSend discovery uses multicast, and Netbird does not forward it. Add the
+  TV as a favorite by IP.
+- The screensaver does not start while LocalSend has focus. Close LocalSend
+  to let the slideshow return.
+- The bottom 10 pixels are an invisible hotspot. A click there shows the dock
+  instead of reaching the page.
 

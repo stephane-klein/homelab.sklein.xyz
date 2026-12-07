@@ -1,0 +1,9 @@
+#!/bin/sh
+# Start LocalSend on workspace 2, then return to the browser when it exits.
+set -u
+
+swaymsg 'workspace 2' >/dev/null 2>&1 || true
+localsend_app
+swaymsg '[app_id="librewolf"] focus' >/dev/null 2>&1 \
+    || swaymsg 'workspace 1' >/dev/null 2>&1 \
+    || true

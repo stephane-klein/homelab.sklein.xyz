@@ -10,6 +10,14 @@ description = "Apply the TV browser instance on incus1 and push its runtime file
 depends = ["render"]
 run = "scripts/apply.sh"
 
+[tasks.dock-install]
+description = "Install the dock and LocalSend, then restart the sway session"
+run = "scripts/dock-install.sh --restart"
+
+[tasks.dock-toggle]
+description = "Show or hide the TV dock"
+run = "incus exec incus1:tv-browser1 -- pkill -USR1 -x nwg-dock"
+
 [tasks.ssh]
 description = "Open a shell in the TV browser instance"
 run = "scripts/ssh.sh"

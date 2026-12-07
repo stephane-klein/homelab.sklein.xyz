@@ -1,0 +1,29 @@
+/* Dock style for the living-room TV. */
+
+window {
+    background: rgba(18, 18, 22, 0.82);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+#box {
+    padding: 12px;
+}
+
+button {
+    background: none;
+    border-style: none;
+    box-shadow: none;
+    padding: 8px;
+    margin: 0 6px;
+    border-radius: 14px;
+    color: #eee;
+}
+
+button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+button:focus {
+    box-shadow: 0 0 2px;
+}
