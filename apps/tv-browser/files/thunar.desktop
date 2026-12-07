@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Thunar
+Comment=File manager for the TV
+Exec=/usr/local/bin/tv-files
+Icon=org.xfce.thunar
+Terminal=false
+Categories=System;FileTools;FileManager;
+StartupWMClass=thunar

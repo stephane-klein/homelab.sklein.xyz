@@ -166,16 +166,26 @@ from the keyboard.
 
 The dock uses the overlay layer, so it stays above the fullscreen browser.
 An invisible strip along the bottom edge uses the same layer, so the pointer
-can show the dock even when the browser or LocalSend is fullscreen. It has
-two pinned icons:
+can show the dock even when the browser, LocalSend or Thunar is fullscreen.
+It has three pinned icons:
 
 | Icon | Action |
 |---|---|
 | LibreWolf | Bring the browser back to the screen |
 | LocalSend | Open LocalSend on workspace 2 |
+| Thunar | Open the file manager on workspace 3 |
 
-LocalSend runs on workspace 2 and fills the screen. When you close it, the
-wrapper brings the browser back on workspace 1.
+LocalSend runs on workspace 2 and fills the screen. Thunar opens on
+workspace 3, in `/var/lib/tv-browser/Downloads`, the folder where LocalSend
+saves received files. Both wrappers return to the previous workspace when
+you close the application.
+
+### File manager
+
+Thunar is lighter than Nautilus and uses GTK3, like the rest of the session.
+It shows image thumbnails through Tumbler. The sway session runs under
+`dbus-run-session`, so Tumbler and LocalSend have the session bus they
+expect.
 
 The dock is `nwg-dock` from Fedora. Its style and pinned icons live in
 `/var/lib/tv-browser/.config/nwg-dock/style.css` and
@@ -200,8 +210,9 @@ traffic between `user-devices` and `incus`.
 
 Set the receive folder to `/var/lib/tv-browser/Downloads` and the device name
 to `TV salon` in LocalSend's settings on the TV. To open a received file,
-browse to `file:///var/lib/tv-browser/Downloads/` in LibreWolf, or use
-LocalSend's open button.
+open the Thunar dock icon, browse to
+`file:///var/lib/tv-browser/Downloads/` in LibreWolf, or use LocalSend's open
+button.
 
 The dock and LocalSend are installed by `mise run //apps/tv-browser:apply`.
 To update only the dock files and restart the session:
@@ -226,10 +237,12 @@ apps/tv-browser/
 ├── files/tv-browser.service  # restarts the browser when it exits
 ├── files/tv-browser-focus    # focus or start the browser from the dock
 ├── files/tv-dock-hotspot     # overlay strip that shows the dock at the bottom
+├── files/tv-files            # open Thunar on workspace 3
 ├── files/tv-localsend        # launch LocalSend on workspace 2
 ├── files/librewolf-user.js   # keeps the window open when the last tab closes
 ├── files/librewolf.desktop   # dock entry for LibreWolf
 ├── files/org.localsend.localsend_app.desktop  # dock entry for LocalSend
+├── files/thunar.desktop      # dock entry for Thunar
 ├── files/nwg-dock.css        # dock style
 ├── files/nwg-dock-pinned     # dock pinned icons
 ├── files/tv-audio            # starts PipeWire, WirePlumber and pipewire-pulse
@@ -391,4 +404,10 @@ In Remmina, set the CA certificate field to `certs/ca/ca.crt`.
   to let the slideshow return.
 - The bottom 10 pixels are an invisible hotspot. A click there shows the dock
   instead of reaching the page.
+- Thunar is a desktop application, so its text is small from the sofa. It
+  shows image thumbnails, but video thumbnails need `tumbler-extras` and the
+  GStreamer codecs.
+- Thunar displays a warning because the session runs as root. The session
+  needs root for the DRM and audio devices, so the bar stays. It does not
+  block navigation.
 

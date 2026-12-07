@@ -12,8 +12,12 @@ echo "=== Installing the TV dock and LocalSend ==="
 
 # nwg-dock comes from Fedora. It uses the overlay layer, so it stays above
 # the fullscreen browser. python3-gobject runs the overlay hotspot, and
-# xdg-utils lets LocalSend open a received file.
-incus exec "$INSTANCE" -- dnf -y install nwg-dock python3-gobject xdg-utils </dev/null
+# xdg-utils lets LocalSend or Thunar open a received file. Thunar is lighter
+# than Nautilus; Tumbler provides the thumbnails, and dbus-daemon provides
+# dbus-run-session for the sway session.
+incus exec "$INSTANCE" -- dnf -y install \
+    nwg-dock python3-gobject xdg-utils \
+    thunar tumbler dbus-daemon </dev/null
 
 # LocalSend is not in the Fedora repositories. Install the pinned RPM once.
 if ! incus exec "$INSTANCE" -- rpm -q localsend_app >/dev/null 2>&1; then
@@ -40,6 +44,10 @@ incus file push files/tv-localsend \
     "$INSTANCE/usr/local/bin/tv-localsend" --mode 0755
 incus file push files/tv-dock-hotspot \
     "$INSTANCE/usr/local/bin/tv-dock-hotspot" --mode 0755
+incus file push files/tv-files \
+    "$INSTANCE/usr/local/bin/tv-files" --mode 0755
+incus file push files/thunar.desktop \
+    "$INSTANCE/usr/local/share/applications/thunar.desktop" --mode 0644
 incus file push files/librewolf.desktop \
     "$INSTANCE/usr/local/share/applications/librewolf.desktop" --mode 0644
 incus file push files/org.localsend.localsend_app.desktop \
