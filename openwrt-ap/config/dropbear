@@ -1,0 +1,9 @@
+# SSH root password authentication is off.
+# The workstation uses the key in /etc/dropbear/authorized_keys.
+# The root password is for LuCI and for recovery.
+
+config dropbear
+	option PasswordAuth 'on'
+	option Port '22'
+	option RootPasswordAuth 'off'
+

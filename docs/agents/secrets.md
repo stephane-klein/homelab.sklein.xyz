@@ -22,6 +22,7 @@ apps/the-artifact/fnox.toml
 apps/toggl-pg-mirror/fnox.toml
 databases/memex/fnox.toml
 incus-server1/fnox.toml
+openwrt-ap/fnox.toml
 playground/fnox.toml
 playground/sveltekit-ssr-skeleton/fnox.toml
 ```
@@ -244,8 +245,13 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `apps/toggl-pg-mirror/fnox.toml` | `TOGGL_API_TOKEN`, `TOGGL_ADMIN_TOKEN`, `TOGGL_SMTP_PASSWORD`, `TOGGL_USERS_JSON`, `MCP_READER_POSTGRES_PASSWORD` |
 | `databases/memex/fnox.toml` | `MCP_READER_POSTGRES_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `incus-server1/fnox.toml` | `INCUS_SERVER1_STEPHANE_PASSWORD`, `INCUS_SERVER1_WIFI_PSK`, `INCUS_SERVER1_INCUS_CLIENT_CERT` |
+| `openwrt-ap/fnox.toml` | `OPENWRT_ROOT_PASSWORD`, `OPENWRT_WIFI_PSK`, `OPENWRT_WIFI_PSK_2G` |
 | `playground/fnox.toml` | `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `playground/sveltekit-ssr-skeleton/fnox.toml` | `SVELTEKIT_AUTHELIA_CLIENT_SECRET`, `SVELTEKIT_ADMIN_TOKEN`, `SVELTEKIT_SMTP_PASSWORD` |
+
+`OPENWRT_WIFI_PSK` and `OPENWRT_WIFI_PSK_2G` read the same Gopass entry
+(`homelab/wifi/stephane-klein.info_5G/password`), because both SSIDs use the
+same passphrase.
 
 `INCUS_SERVER1_INCUS_CLIENT_KEY` is intentionally not declared in Fnox. It stays
 in Gopass and is used only by the workstation to configure the Incus client, not

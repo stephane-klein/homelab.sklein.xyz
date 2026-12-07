@@ -7,7 +7,8 @@ config_roots = [
     "databases/*",
     "playground/*",
     "playground",
-    "incus-server1"
+    "incus-server1",
+    "openwrt-ap"
 ]
 
 [env]

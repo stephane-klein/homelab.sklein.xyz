@@ -1,0 +1,20 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this directory: the AP secrets do not belong to the root
+# infrastructure file.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+OPENWRT_ROOT_PASSWORD = { provider = "gopass", value = "homelab/xiaomi-mi-router-4a-gigabit-edition-openwrt/root", description = "Root password for LuCI and recovery (SSH root password auth is disabled on the AP)" }
+OPENWRT_WIFI_PSK = { provider = "gopass", value = "homelab/wifi/stephane-klein.info_5G/password", description = "WPA3 SAE passphrase for the 5 GHz SSID stephane-klein.info_5G" }
+OPENWRT_WIFI_PSK_2G = { provider = "gopass", value = "homelab/wifi/stephane-klein.info_5G/password", description = "WPA2 passphrase for the 2.4 GHz SSID stephane-klein.info (same value as the 5 GHz SSID)" }

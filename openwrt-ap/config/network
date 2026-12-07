@@ -1,0 +1,35 @@
+# One-armed IPv4 router behind the Bouygues Bbox.
+# - br-lan carries the two LAN ports; the WAN port is unused.
+# - The default route points to the Bbox at 192.168.1.254.
+# - ip6assign '60' with the public /64 in ula_prefix is how the current
+#   install gives br-lan its 2001:861:8b91:6620::1/64 address.
+#   IPv6 routing and router advertisements stay on the Bbox.
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	option ipaddr '127.0.0.1'
+	option netmask '255.0.0.0'
+
+config globals 'globals'
+	option ula_prefix '2001:861:8b91:6620::/64'
+	option packet_steering '1'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+	list ports 'lan1'
+	list ports 'lan2'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	option ipaddr '192.168.1.1'
+	option netmask '255.255.255.0'
+	option ip6assign '60'
+
+config route
+	option target '0.0.0.0/0'
+	option gateway '192.168.1.254'
+	option interface 'lan'
+

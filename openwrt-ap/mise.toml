@@ -1,0 +1,31 @@
+[env]
+OPENWRT_HOST = "192.168.1.1"
+OPENWRT_TARGET_VERSION = "25.12.6"
+
+[tasks.collect]
+description = "Read the AP and save an inventory snapshot in backups/openwrt/"
+run = "fnox exec -- scripts/collect.sh"
+
+[tasks.diff]
+description = "Show the difference between the repository config and the AP (no write)"
+run = "fnox exec -- scripts/apply.sh --diff"
+
+[tasks.backup]
+description = "Save the AP configuration and metadata outside the device"
+run = "scripts/backup.sh"
+
+[tasks.apply]
+description = "Back up the AP config, apply the repository config, then verify"
+run = "fnox exec -- scripts/apply.sh --apply"
+
+[tasks.verify]
+description = "Check the AP version, addresses, DHCP/RA state and radios"
+run = "scripts/verify.sh"
+
+[tasks.upgrade]
+description = "Download, verify and flash an OpenWrt sysupgrade image"
+run = "fnox exec -- scripts/upgrade.sh"
+
+[tasks.rollback]
+description = "Flash the saved 22.03.2 image and restore a pre-upgrade config backup"
+run = "fnox exec -- scripts/rollback.sh"

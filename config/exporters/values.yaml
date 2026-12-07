@@ -133,7 +133,17 @@ extraScrapeConfigs:
       - targets: ['192.168.1.1']
         labels:
           probe_module: icmp_v4
+          probe_name: xiaomi-ap
+      - targets: ['192.168.1.254']
+        labels:
+          probe_module: icmp_v4
           probe_name: box-bouygues
+      # TV browser macvlan. Keep this address in sync with the DHCP
+      # reservation and the LocalSend favorite.
+      - targets: ['192.168.1.233']
+        labels:
+          probe_module: icmp_v4
+          probe_name: tv-browser-lan
       - targets: ['2606:4700:4700::1111']
         labels:
           probe_module: icmp_v6

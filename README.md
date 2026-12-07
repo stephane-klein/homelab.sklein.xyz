@@ -212,6 +212,7 @@ Go to:
 - [`./nuc-i3-gen5/README.md`](./nuc-i3-gen5/)
 - [`./nuc-i7-gen11/README.md`](./nuc-i7-gen11/)
 - [`./incus-server1/README.md`](./incus-server1/)
+- [`./openwrt-ap/README.md`](./openwrt-ap/)
 
 ## Incus server
 
@@ -224,6 +225,20 @@ joins the `homelab-servers` Netbird group; the instances it hosts join the
 
 See [`incus-server1/README.md`](./incus-server1/README.md) for provisioning,
 Wake-on-LAN and client access.
+
+## OpenWrt access point
+
+The Wi-Fi access point is a Xiaomi Mi Router 4A Gigabit Edition running
+OpenWrt. It is a one-armed IPv4 router behind the Bouygues Bbox: the AP serves
+DHCP and DNS on `192.168.1.0/24`, and the Bbox does the NAT and the IPv6
+routing.
+
+Its configuration is managed as code in [`openwrt-ap/`](./openwrt-ap/README.md).
+The directory contains the UCI files, a Wi-Fi template with the passphrases from
+Gopass, and the backup, apply, verify, upgrade and rollback scripts.
+
+The upgrade from 22.03.2 to 25.12.6 is covered by
+[`docs/runbooks/openwrt-upgrade.md`](./docs/runbooks/openwrt-upgrade.md).
 
 ## Kubernetes cluster with k3s
 
