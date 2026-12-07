@@ -1,0 +1,268 @@
+{
+  "title": "incus-server1 Storage",
+  "uid": "incus-server1-storage",
+  "tags": ["node", "storage", "lvm", "incus-server1"],
+  "schemaVersion": 39,
+  "version": 0,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "refresh": "5m",
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "LVM thin pool",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Data used",
+      "description": "Share of the thin pool data space used. Every instance of the host shares this pool, so this value is the real disk limit. Above 85 percent, plan more space.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_lvm_thinpool_data_percent{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "{{pool}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 1 }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Data used",
+      "description": "Data space written in the thin pool. Space is allocated when a container writes, not when the volume is created.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "decimals": 1 },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_lvm_thinpool_data_used_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "{{pool}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 1 }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Pool size",
+      "description": "Size of the thin pool. It is the total space available to all instances of the host.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "decimals": 1 },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_lvm_thinpool_size_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "{{pool}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 1 }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Metadata used",
+      "description": "Share of the thin pool metadata space used. A full metadata volume blocks every write, so watch this value too.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_lvm_thinpool_metadata_percent{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "{{pool}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 1 }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Data and metadata percent",
+      "description": "Fill level of the thin pool over time, with the 70 and 85 percent thresholds.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": true,
+            "showPoints": "never",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "expr": "homelab_lvm_thinpool_data_percent{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "data {{pool}}",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "homelab_lvm_thinpool_metadata_percent{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "metadata {{pool}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 6 }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Used and size",
+      "description": "Bytes written in the pool compared with its total size.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": true,
+            "showPoints": "never",
+            "lineWidth": 2,
+            "fillOpacity": 5
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": ["last"]
+        },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "expr": "homelab_lvm_thinpool_data_used_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "used {{pool}}",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "homelab_lvm_thinpool_size_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "size {{pool}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 6 }
+    },
+    {
+      "id": 8,
+      "type": "text",
+      "title": "About this pool",
+      "description": "How the storage of incus-server1 works.",
+      "options": {
+        "mode": "markdown",
+        "content": "The `default` pool is one LVM thin pool shared by every instance on `incus-server1`.\n\n- An instance volume has a `size` ceiling, not a reservation. Blocks are allocated when the container writes.\n- Deleted files release blocks, because the volumes mount with `discard`.\n- A full data volume stops every container from writing. A full metadata volume does the same.\n- Grow a volume with `incus config device override <instance> root size=<size>`. The instance keeps running, and LVM cannot shrink a volume afterwards.\n\nSee `apps/tv-browser/README.md` and `incus-server1/README.md` for the details."
+      },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 15 }
+    }
+  ]
+}

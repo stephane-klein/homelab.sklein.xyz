@@ -146,6 +146,11 @@ Incus is installed and configured declaratively through the
   - starts `incus.service` and applies `/etc/incus-preseed.yaml`.
 - **Thin LVM pool**: the `incus-pool` partition is used as the `default` storage
   pool with the `lvm` driver. Incus creates the volume group and the thin pool.
+  The pool sets `volume.size: 100GiB`, the default ceiling for a new volume
+  (Incus defaults to 10GiB). The pool is shared by every instance, so a volume
+  size is a ceiling, not a reservation. Grow a volume with
+  `incus config device override <remote>:<instance> root size=<size>`; the
+  instance keeps running. LVM cannot shrink a volume.
 - **Network access**: Incus listens on `[::]:8443` (`core.https_address`), and
   the `incusbr0` managed bridge provides NAT to the instances.
 - **Client certificate**: the certificate is declared in
@@ -186,7 +191,7 @@ one-shot `node-exporter-setup.service` runs it on the first boot. The two paths
 share the same script, so there is only one place to change.
 
 The script installs `node_exporter` in `/opt/node_exporter`, listens on `:9100`,
-and enables four systemd timers that publish metrics through the textfile
+and enables five systemd timers that publish metrics through the textfile
 collector.
 
 ### Battery
@@ -225,6 +230,21 @@ Every minute, from `netbird status --json`:
   `_last_handshake_age_seconds`, `_receive_bytes_total`, `_transmit_bytes_total`
 
 The script runs as root, because `netbird status` requires it.
+
+### Storage
+
+Every 5 minutes, from `lvs`:
+
+- `homelab_lvm_thinpool_data_percent{pool,volume_group}` — the share of the
+  thin pool data space in use. All instances of the host share this pool, so
+  this value is the real disk limit.
+- `homelab_lvm_thinpool_metadata_percent{pool,volume_group}`
+- `homelab_lvm_thinpool_size_bytes{pool,volume_group}`
+- `homelab_lvm_thinpool_data_used_bytes{pool,volume_group}`
+
+The script runs as root, because `lvs` needs to read the LVM metadata. The
+`incus-server1 Storage` Grafana dashboard shows the data percent with visual
+thresholds at 70 percent and 85 percent.
 
 ### Speed test
 

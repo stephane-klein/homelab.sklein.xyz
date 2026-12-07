@@ -71,6 +71,15 @@ config:
       - [/opt/tvctl/venv/bin/pip, install, --quiet, samsungtvws]
       - [systemctl, enable, --now, seatd]
 devices:
+  # The root volume is declared here so incus-apply keeps its size. Without
+  # this device, the instance inherits the 10 GiB default of the LVM pool and
+  # the disk fills up. The pool is shared by every instance on incus-server1:
+  # the size is a ceiling, not a reservation.
+  root:
+    type: disk
+    path: /
+    pool: default
+    size: 100GiB
   gpu:
     type: gpu
   snd-control:

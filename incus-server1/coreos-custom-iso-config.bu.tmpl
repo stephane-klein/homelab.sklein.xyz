@@ -241,6 +241,10 @@ storage:
             driver: lvm
             config:
               source: /dev/disk/by-partlabel/incus-pool
+              # Default size of a new volume. The pool is thin and shared by
+              # every instance, so this is a ceiling, not a reservation. The
+              # Incus default is 10GiB, which fills up on a desktop container.
+              volume.size: 100GiB
           networks:
           - name: incusbr0
             type: bridge

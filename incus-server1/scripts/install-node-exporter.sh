@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Install node_exporter on incus-server1 with textfile collectors that publish
-# battery wear, IPv4 and IPv6 reachability, NetBird status and a daily speed
-# test.
+# battery wear, IPv4 and IPv6 reachability, NetBird status, LVM thin pool usage
+# and a daily speed test.
 #
 # Runs on the host itself, as root:
 #   sudo ./install-node-exporter.sh
@@ -412,6 +412,61 @@ mv "${TMP}" "${OUT}"
 SCRIPT
 chmod 0755 /usr/local/sbin/netbird-metrics.sh
 
+echo "  Writing the LVM thin pool metrics script..."
+cat > /usr/local/sbin/thinpool-metrics.sh <<'SCRIPT'
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Publish LVM thin pool usage for node_exporter's textfile collector.
+# The pool is shared by every instance on the host, so its fill level is the
+# real disk limit. lvs needs root to read the LVM metadata.
+
+OUT_DIR="${OUT_DIR:-/var/lib/node_exporter/textfile}"
+OUT="${OUT_DIR}/homelab_lvm.prom"
+
+mkdir -p "${OUT_DIR}"
+TMP="$(mktemp "${OUT_DIR}/.homelab_lvm.XXXXXX")"
+trap 'rm -f "${TMP}"' EXIT
+
+{
+  echo '# HELP homelab_lvm_thinpool_data_percent Percentage of the thin pool data space used.'
+  echo '# TYPE homelab_lvm_thinpool_data_percent gauge'
+  echo '# HELP homelab_lvm_thinpool_metadata_percent Percentage of the thin pool metadata space used.'
+  echo '# TYPE homelab_lvm_thinpool_metadata_percent gauge'
+  echo '# HELP homelab_lvm_thinpool_size_bytes Size of the thin pool in bytes.'
+  echo '# TYPE homelab_lvm_thinpool_size_bytes gauge'
+  echo '# HELP homelab_lvm_thinpool_data_used_bytes Data space used in the thin pool, in bytes.'
+  echo '# TYPE homelab_lvm_thinpool_data_used_bytes gauge'
+
+  if ! command -v lvs >/dev/null 2>&1; then
+    echo "lvs is not installed, nothing to publish." >&2
+    exit 0
+  fi
+
+  # One line per logical volume. Only thin pools have a data_percent value.
+  lvs --noheadings --separator ' ' --units b --nosuffix \
+    -o lv_name,vg_name,lv_size,data_percent,metadata_percent 2>/dev/null |
+  while read -r lv vg size data_percent metadata_percent; do
+    if [ -z "${data_percent}" ] || [ -z "${metadata_percent}" ]; then
+      continue
+    fi
+
+    used_bytes="$(awk -v s="${size}" -v p="${data_percent}" \
+      'BEGIN { printf "%.0f", s * p / 100 }')"
+    size_bytes="$(awk -v s="${size}" 'BEGIN { printf "%.0f", s }')"
+
+    echo "homelab_lvm_thinpool_data_percent{pool=\"${lv}\",volume_group=\"${vg}\"} ${data_percent}"
+    echo "homelab_lvm_thinpool_metadata_percent{pool=\"${lv}\",volume_group=\"${vg}\"} ${metadata_percent}"
+    echo "homelab_lvm_thinpool_size_bytes{pool=\"${lv}\",volume_group=\"${vg}\"} ${size_bytes}"
+    echo "homelab_lvm_thinpool_data_used_bytes{pool=\"${lv}\",volume_group=\"${vg}\"} ${used_bytes}"
+  done
+} > "${TMP}"
+
+chmod 0644 "${TMP}"
+mv "${TMP}" "${OUT}"
+SCRIPT
+chmod 0755 /usr/local/sbin/thinpool-metrics.sh
+
 echo "  Installing librespeed-cli ${SPEEDTEST_VERSION}..."
 install -d -m 0755 /opt/speedtest
 if [ ! -x /opt/speedtest/librespeed-cli ]; then
@@ -528,6 +583,30 @@ Unit=netbird-metrics.service
 WantedBy=timers.target
 EOF
 
+echo "  Writing the LVM thin pool unit and timer..."
+cat > /etc/systemd/system/thinpool-metrics.service <<'EOF'
+[Unit]
+Description=Collect LVM thin pool usage for node_exporter
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/thinpool-metrics.sh
+EOF
+
+cat > /etc/systemd/system/thinpool-metrics.timer <<'EOF'
+[Unit]
+Description=Collect LVM thin pool usage every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=thinpool-metrics.service
+
+[Install]
+WantedBy=timers.target
+EOF
+
 echo "  Writing the speed test unit and timer..."
 cat > /etc/systemd/system/speedtest-metrics.service <<EOF
 [Unit]
@@ -560,11 +639,13 @@ systemctl enable --now node_exporter.service
 systemctl enable --now battery-metrics.timer
 systemctl enable --now network-health.timer
 systemctl enable --now netbird-metrics.timer
+systemctl enable --now thinpool-metrics.timer
 systemctl enable --now speedtest-metrics.timer
 systemctl start network-health.service
 systemctl start netbird-metrics.service
+systemctl start thinpool-metrics.service
 
 echo ""
 echo "=== Done ==="
 echo "  node_exporter listens on :9100"
-echo "  Metrics: curl -s localhost:9100/metrics | grep -E 'homelab_(battery|network|netbird|speedtest)'"
+echo "  Metrics: curl -s localhost:9100/metrics | grep -E 'homelab_(battery|network|netbird|lvm|speedtest)'"

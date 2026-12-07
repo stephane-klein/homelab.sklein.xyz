@@ -42,6 +42,32 @@ socket, starts LibreWolf with the TV profile, and restarts it when it exits.
 The profile sets `browser.tabs.closeWindowWithLastTab=false`, so closing the
 last tab leaves an empty tab instead of closing the window.
 
+## Disk
+
+The instance root volume is declared in `instance.yaml` with `size: 100GiB`,
+on the `default` storage pool of `incus-server1`.
+
+That pool is one LVM thin pool shared by every instance on the host. The size
+is a ceiling, not a reservation: blocks are allocated when a container writes,
+and deleted files release them because the volume mounts with `discard`. The
+pool capacity is the real limit for all containers together.
+
+Grow the volume while the instance runs:
+
+```sh
+incus config device override incus1:tv-browser1 root size=200GiB
+incus exec incus1:tv-browser1 -- df -h /
+```
+
+Incus extends the logical volume, then runs `resize2fs` on the mounted
+filesystem. The instance keeps running.
+
+LVM cannot shrink a volume. Choose the size without planning to reduce it.
+
+`node_exporter` on `incus-server1` publishes the pool usage as
+`homelab_lvm_thinpool_data_percent`, and the `incus-server1 Storage` Grafana
+dashboard shows it.
+
 ## What the proof of concept established
 
 | Topic | Finding |
