@@ -61,6 +61,49 @@ Deployed services:
   - [prometheus-node-exporter](https://github.com/prometheus/node_exporter) (per-node system metrics)
   - [Grafana](https://github.com/grafana/grafana) (dashboards)
 
+## Hardware
+
+The physical inventory of the homelab. Each machine has its own README with
+its provisioning details:
+
+- [`nuc-i3-gen5/README.md`](./nuc-i3-gen5/README.md)
+- [`nuc-i7-gen11/README.md`](./nuc-i7-gen11/README.md)
+- [`incus-server1/README.md`](./incus-server1/README.md)
+- [`openwrt-ap/README.md`](./openwrt-ap/README.md)
+
+| Device | Role | Model and specs | Notes |
+|---|---|---|---|
+| `nuc-i7-gen11` | k3s control-plane | Intel NUC11PAH, Core i7-1165G7, 32 GB RAM, 1 TB NVMe SSD | LUKS + TPM2, NanoKVM, Zigbee coordinator |
+| `nuc-i3-gen5` | k3s worker | Intel NUC5i3MYHE, Core i3-5010U, 8 GB RAM, 120 GB SSD | LUKS + TPM2 |
+| `incus-server1` | Incus host | Tuxedo InfinityFlex 14 Gen1, Core i5-1335U, Iris Xe | USB Ethernet adapter (Realtek RTL8153), thin LVM pool |
+| switch | Wired LAN | Netgear GS308EP, 8 Gigabit ports, PoE+ on all 8 ports, 62 W PoE budget | Managed Plus switch |
+| Wi-Fi access point | Wi-Fi access | Xiaomi Mi Router 4A Gigabit Edition, MediaTek MT7621, 128 MB RAM, 16 MB flash | Runs OpenWrt |
+| Bbox | Internet gateway | Bouygues Bbox | IPv4 NAT and IPv6 routing |
+
+```text
+                    Internet
+                       |
+                 Bouygues Bbox
+                 192.168.1.254
+                 IPv4 NAT, IPv6
+                       |
+                 Netgear GS308EP
+                 192.168.1.0/24
+                       |
+     +-----------+-----+-----+-----------+
+     |           |           |           |
+nuc-i7-gen11 nuc-i3-gen5 incus-server1  Xiaomi AP
+                                       DHCP, DNS, Wi-Fi
+```
+
+### Peripherals and other devices
+
+- [NanoKVM](https://wiki.sipeed.com/hardware/en/kvm/NanoKVM/quick_start.html) — KVM over IP, plugged into the USB and HDMI ports of `nuc-i7-gen11`
+- [SONOFF ZBDongle-E](https://sonoff.tech/fr-fr/products/sonoff-zigbee-3-0-usb-dongle-plus-zbdongle-e) — USB Zigbee coordinator (EFR32MG21, `ember` driver), plugged on `nuc-i7-gen11`
+- 2× [SONOFF SNZB-02D](https://sonoff.tech/fr-fr/products/sonoff-snzb-02d-zigbee-lcd-smart-temperature-humidity-sensor) — Zigbee temperature and humidity sensors with LCD display
+- Samsung The Frame 43" (TQ43LS03BGUXXC, 2022) — living-room television, wired network, used as a display by [`apps/tv-browser/`](./apps/tv-browser/README.md)
+- Google Chromecast — plugged into the HDMI 2 port of the television
+
 ## Applications
 
 Each application is a self-contained directory under
@@ -269,7 +312,8 @@ $ curl -4 -s https://ifconfig.co
 > **Prerequisite:** the two k3s servers must be provisioned first (see
 > [Server provisioning](#server-provisionning) above).
 
-A multi-node [k3s](https://k3s.io/) cluster spans the two servers:
+A multi-node [k3s](https://k3s.io/) cluster spans the two servers. The full
+inventory is in [Hardware](#hardware):
 
 | NUC | k3s role | Hardware |
 |---|---|---|
