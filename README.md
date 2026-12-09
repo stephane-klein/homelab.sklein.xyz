@@ -240,6 +240,30 @@ Gopass, and the backup, apply, verify, upgrade and rollback scripts.
 The upgrade from 22.03.2 to 25.12.6 is covered by
 [`docs/runbooks/openwrt-upgrade.md`](./docs/runbooks/openwrt-upgrade.md).
 
+### Public IPv4 address
+
+Every device on the LAN leaves the house through one public IPv4 address,
+`176.142.86.141`, owned by the Bouygues Bbox.
+
+The line has a dedicated IPv4 address. It does not sit behind a carrier-grade
+NAT (CGNAT), so no other subscriber shares it. The address has not changed for
+years, so it carries no history from a previous subscriber.
+
+Two consequences matter when a remote service rate limits or blocks the house:
+
+- The requests come from this network. A shared address does not explain a
+  rate limit.
+- Every device shares the same address: the Wi-Fi clients, `nuc-i3-gen5`,
+  `nuc-i7-gen11` and `incus-server1`. For a service that counts requests per
+  address, such as the 60 requests per hour of the anonymous GitHub API, the
+  whole house counts as one client.
+
+Check the current address from any machine:
+
+```sh
+$ curl -4 -s https://ifconfig.co
+```
+
 ## Kubernetes cluster with k3s
 
 > **Prerequisite:** the two k3s servers must be provisioned first (see
