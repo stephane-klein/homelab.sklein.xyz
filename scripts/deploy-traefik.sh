@@ -3,11 +3,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../"
 
+TRAEFIK_CHART_VERSION="43.3.0"
+
 echo "=== Deploying cert-manager ==="
 helm repo add jetstack https://charts.jetstack.io --force-update > /dev/null
 helm upgrade --install cert-manager jetstack/cert-manager \
   --namespace cert-manager --create-namespace \
-  --version v1.21.1 \
+  --version v1.21.3 \
   --set crds.enabled=true > /dev/null
 
 : "${HOMELAB_CA_CERT:?HOMELAB_CA_CERT is missing (run through fnox exec)}"
@@ -52,6 +54,10 @@ kubectl get secrets -n traefik -l "name=traefik,owner=helm" -o name 2>/dev/null 
 
 helm repo add traefik https://traefik.github.io/charts --force-update > /dev/null
 
+# Helm does not upgrade CRDs stored in the chart's crds/ directory.
+helm show crds traefik/traefik --version "$TRAEFIK_CHART_VERSION" \
+  | kubectl apply --server-side --force-conflicts -f - > /dev/null
+
 # additionalArguments[5]: TCP entrypoint `ssh` for git-over-SSH (Forgejo).
 # Bound on the Netbird IP only, so it is NOT reachable from the node's public
 # IPv6 address. Consumed by apps/forgejo/ssh/ingress-route-tcp.yaml.
@@ -65,7 +71,7 @@ echo "  Using Recreate strategy (hostNetwork single-replica)..."
 
 helm upgrade --install traefik traefik/traefik \
   --namespace traefik --create-namespace \
-  --version 41.4.0 \
+  --version "$TRAEFIK_CHART_VERSION" \
   --force-conflicts \
   --set hostNetwork=true \
   --set deployment.dnsPolicy=ClusterFirstWithHostNet \
@@ -81,7 +87,7 @@ helm upgrade --install traefik traefik/traefik \
   --set ingressClass.isDefaultClass=true \
   --set ingressClass.name=traefik \
   --set-string nodeSelector."node-role\.kubernetes\.io/ingress"=true \
-  --set service.type=ClusterIP \
+  --set service.spec.type=ClusterIP \
   --set-json 'podSecurityContext=null' \
   --set-json 'securityContext={"allowPrivilegeEscalation":true,"capabilities":{"add":["NET_BIND_SERVICE"],"drop":[]},"readOnlyRootFilesystem":true}' \
   --set-string "additionalArguments[0]=--entryPoints.metrics.address=${NETBIRD_IP}:9101" \

@@ -53,6 +53,10 @@ ports:
   websecure: null
   metrics: null
 
+# Prometheus metrics are disabled with the `metrics` port above.
+metrics:
+  prometheus: null
+
 ingressClass:
   enabled: true
   isDefaultClass: false

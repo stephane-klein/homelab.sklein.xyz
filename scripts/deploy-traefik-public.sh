@@ -5,6 +5,7 @@ cd "$(dirname "$0")/../"
 
 SERVER="${SERVER:-nuc-i7-gen11.homelab.stephane-klein.info}"
 SSH_USER="${SSH_USER:-stephane}"
+TRAEFIK_CHART_VERSION="43.3.0"
 
 echo "=== Deploying public Traefik on IPv6 ==="
 echo "  Detecting static IPv6 address on $SERVER..."
@@ -51,6 +52,10 @@ kubectl get secrets -n traefik -l "name=traefik-public,owner=helm" -o name 2>/de
 
 helm repo add traefik https://traefik.github.io/charts --force-update > /dev/null
 
+# Helm does not upgrade CRDs stored in the chart's crds/ directory.
+helm show crds traefik/traefik --version "$TRAEFIK_CHART_VERSION" \
+  | kubectl apply --server-side --force-conflicts -f - > /dev/null
+
 echo "  Ensuring namespace, bouncer secret and dynamic config..."
 kubectl create namespace traefik --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 kubectl create secret generic crowdsec-bouncer-key \
@@ -84,7 +89,7 @@ echo "  Deploying traefik-public on ${PUBLIC_IPV6}..."
 # list; helm strvals unescapes them back to a literal comma-separated list.
 helm upgrade --install traefik-public traefik/traefik \
   --namespace traefik --create-namespace \
-  --version 41.5.0 \
+  --version "$TRAEFIK_CHART_VERSION" \
   --values config/traefik-public/values.yaml \
   --set-string "additionalArguments[0]=--entryPoints.web.address=[${PUBLIC_IPV6}]:80" \
   --set-string "additionalArguments[1]=--entryPoints.websecure.address=[${PUBLIC_IPV6}]:443" \
