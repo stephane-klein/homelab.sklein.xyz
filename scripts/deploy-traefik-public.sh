@@ -84,6 +84,7 @@ echo "  Deploying traefik-public on ${PUBLIC_IPV6}..."
 # list; helm strvals unescapes them back to a literal comma-separated list.
 helm upgrade --install traefik-public traefik/traefik \
   --namespace traefik --create-namespace \
+  --version 41.5.0 \
   --values config/traefik-public/values.yaml \
   --set-string "additionalArguments[0]=--entryPoints.web.address=[${PUBLIC_IPV6}]:80" \
   --set-string "additionalArguments[1]=--entryPoints.websecure.address=[${PUBLIC_IPV6}]:443" \
