@@ -236,12 +236,16 @@ description = "List all virtual hosts exposed by Ingress and IngressRoute (inter
 run = "scripts/list-ingresses.sh"
 
 [tasks.list-outdated]
-description = "List cluster components that are not up to date (k3s, Traefik)"
-run = "scripts/list-outdated.sh"
+description = "List cluster services, node OS and Helm charts that are not up to date"
+run = "scripts/list-outdated.py"
 
 [tasks.security-outdated]
-description = "List security risks in outdated cluster components (k3s, Traefik)"
-run = "scripts/list-outdated.sh --security"
+description = "List outdated or vulnerable cluster services with exposure and penetration risk"
+run = "scripts/list-outdated.py --security"
+
+[tasks.security-report]
+description = "Generate a readable security report from security-outdated with OpenCode"
+run = "scripts/security-report.sh"
 
 [tasks.deploy-coredns-custom]
 description = "Configure CoreDNS rewrite: sklein.internal → k8s service DNS"

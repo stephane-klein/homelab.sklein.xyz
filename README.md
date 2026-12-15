@@ -529,30 +529,78 @@ zigbee            zigbee2mqtt                                      Ingress      
 
 ## Check outdated components
 
-The `list-outdated` task compares the deployed versions with the latest
-available versions. It checks each k3s node and both Traefik releases.
+The `list-outdated` task compares deployed versions with the latest available
+versions. It checks the k3s nodes, the Fedora CoreOS node OS, the container
+images of all workloads, and all Helm releases. It also includes CloudNativePG
+database pods.
+
+By default, the task shows only outdated components and prints counts of the
+hidden components. Use `--all` to show every component. A status is `unknown`
+when the image tag does not allow a comparison, for example `latest`, a
+branch tag, or a private image.
 
 ```sh
 $ mise run list-outdated
-SERVICE  INSTANCE        DEPLOYED         LATEST           LATEST BRANCH  STATUS
--------  --------------  ---------------  ---------------  -------------  --------
-k3s      nuc-i3-gen5     v1.36.1+k3s1     v1.37.3+k3s1     v1.36.7+k3s1   outdated
-k3s      nuc-i7-gen11    v1.36.1+k3s1     v1.37.3+k3s1     v1.36.7+k3s1   outdated
-traefik  traefik         43.3.0 (v3.8.2)  43.3.0 (v3.8.2)  -              up to date
-traefik  traefik-public  43.3.0 (v3.8.2)  43.3.0 (v3.8.2)  -              up to date
+K3s nodes:
+SERVICE  INSTANCE      DEPLOYED      LATEST        LATEST BRANCH  STATUS
+-------  ------------  ------------  ------------  -------------  --------
+k3s      nuc-i3-gen5   v1.36.1+k3s1  v1.37.3+k3s1  v1.36.7+k3s1   outdated
+k3s      nuc-i7-gen11  v1.36.1+k3s1  v1.37.3+k3s1  v1.36.7+k3s1   outdated
+
+Services:
+...
 ```
 
-The `security-outdated` task lists the security risks of these components. It
-reads the official Kubernetes CVE feed and the k3s GitHub security advisories.
-It also scans the Traefik images with Trivy, with the HIGH and CRITICAL
-severities only.
+The `security-outdated` task adds the security view. It reads the official
+Kubernetes CVE feed and the k3s GitHub security advisories. It also scans every
+container image with Trivy, with the HIGH and CRITICAL severities only. Images
+from a private registry, such as the Forgejo registry, show `scan failed` when
+Trivy cannot authenticate to the registry.
+
+For the node OS, the task compares the Fedora CoreOS version reported by
+Kubernetes with the stable stream metadata. It scans the published
+`quay.io/fedora/fedora-coreos` image for the deployed version with Trivy. This
+does not include layered packages installed with `rpm-ostree`, and it does not
+read the running node filesystem.
+
+The `EXPOSURE` column shows how a service is reachable:
+
+- `public`: from the Internet through `traefik-public`;
+- `vpn` or `vpn+authelia`: from the Netbird VPN, with or without the Authelia
+  middleware;
+- `internal`: only from another pod in the cluster;
+- `node`: a k3s node.
+
+The `(host)` marker means that the workload has host access. The `PENETRATION`
+column combines exposure, CVE severity and host access. For example, a public
+service with a fixable HIGH or CRITICAL CVE is `critical`. A public service
+with a HIGH CVE without a fix is `high`. A service exposed only through the
+VPN or the cluster network gets a lower rank.
+
+By default, the task shows only outdated or vulnerable services. It also prints
+a summary of the public services, the VPN services without Authelia, the
+workloads with host access, and the NetworkPolicy state. Use `--all` to show
+every service. Progress lines are written on `stderr`; use `--quiet` to hide
+them.
 
 ```sh
 $ mise run security-outdated
+SERVICE     NAMESPACE     EXPOSURE      DEPLOYED   LATEST     STATUS     CVES              PENETRATION
+...
 ```
 
 Both tasks are read-only on the cluster. They need network access to the k3s
-release channel, the Traefik Helm repository, GitHub and the Trivy database.
+release channel, the Helm chart repositories, the container registries, GitHub
+and the Trivy database. The first security run scans all images and can take
+several minutes. Later runs reuse the Trivy cache and a six-hour cache of
+registry tags in `~/.cache/homelab-list-outdated/tags.json`.
+
+The `security-report` task runs `security-outdated` and sends its output to
+OpenCode. The result is a Markdown report in `reports/security-YYYY-MM-DD.md`.
+The `reports/` directory is ignored by Git. The task uses the `chat` agent of
+OpenCode, which cannot edit files or run shell commands. Set
+`SECURITY_REPORT_MODEL` to override the model, or `SECURITY_REPORT_DIR` to
+change the output directory.
 
 ## Private CA for internal services
 

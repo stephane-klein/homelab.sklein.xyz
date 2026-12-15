@@ -9,3 +9,4 @@ certs/
 k3s.kubeconfig
 backups/
 .helmfile/
+reports/
