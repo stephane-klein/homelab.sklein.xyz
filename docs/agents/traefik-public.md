@@ -2,7 +2,8 @@
 
 Operational snapshot of the public ingress `traefik-public`. It runs on
 `nuc-i7-gen11` with `hostNetwork` and listens on the public IPv6 address
-`2001:861:8b91:6620::1000`. The Traefik chart is pinned to `43.3.0`
+`2001:861:8b91:6620::1000` and on the LAN IPv4 address `192.168.1.126`
+(forwarded by the Bouygues Bbox). The Traefik chart is pinned to `43.3.0`
 (application `v3.8.2`) in `scripts/deploy-traefik-public.sh`.
 
 ## Configuration files
@@ -21,7 +22,7 @@ middleware (`forwardedHeadersTrustedIPs`) and the rate limit (`excludedIPs`).
 
 ## Middleware chain
 
-The `websecure` entrypoint applies, in order:
+The `websecure` and `websecure4` entrypoints apply the same chain, in order:
 
 1. `crowdsec@file` — CrowdSec bouncer in stream mode.
 2. `rate-limit@file` — 20 requests per second per client, burst 50. Cloudflare
@@ -74,10 +75,34 @@ A Grafana alert can use:
 sum(rate(traefik_entrypoint_requests_total{job="traefik-public",code="429"}[5m])) > 1
 ```
 
+## IPv4 entrypoints
+
+`traefik-public` also listens on the LAN IPv4 address of `nuc-i7-gen11`,
+`192.168.1.126`. The Bbox has two manual NAT/PAT rules that forward TCP 80 and
+443 to that address.
+
+- `web4` on `192.168.1.126:80` redirects to `websecure4`. It carries no
+  application route.
+- `websecure4` on `192.168.1.126:443` uses the same middleware chain and TLS
+  options as `websecure`.
+- `websecure4` trusts the Cloudflare ranges in
+  `forwardedHeaders.trustedIPs`, like `websecure`.
+
+The deploy script reads the IPv4 address over SSH and stops if it is not
+`192.168.1.126`.
+
+external-dns creates both `A` and `AAAA` records for hosts under
+`stephane-klein.info`: `A` points to `176.142.86.141` and `AAAA` points to
+`2001:861:8b91:6620::1000`. `memex.sklein.xyz` is a CNAME to a host managed by
+external-dns, so it also answers over IPv4 and IPv6. `next.charles-hugo.fr`
+and `wip.charles-hugo.fr` are proxied by Cloudflare and already accept IPv4
+and IPv6 clients at the Cloudflare edge.
+
 ## Deploy and test
 
 ```sh
 mise run deploy-traefik-public
+mise run deploy-external-dns
 mise run deploy-exporters
 mise run push-grafana-dashboards
 ```
@@ -109,6 +134,15 @@ curl -6 --tlsv1.2 -sS -o /dev/null -w '%{http_code}\n' \
   https://artifact.stephane-klein.info/healthz
 # expected: 200
 
+# From an external IPv4 network (Bbox NAT may not support hairpin from the LAN).
+curl -4 -sS -o /dev/null -w '%{http_code}\n' \
+  https://artifact.stephane-klein.info/healthz
+# expected: 200
+
+curl -4 -sSI http://artifact.stephane-klein.info/healthz \
+  | grep -i '^location:'
+# expected: https://artifact.stephane-klein.info/healthz
+
 mise run //apps/crowdsec:test-ban artifact.stephane-klein.info
 mise run //apps/crowdsec:status
 ```
@@ -125,5 +159,5 @@ The release history before 2026-12-15 was lost by an old cleanup bug that
 deleted the deployed Helm secret. The script now keeps deployed and superseded
 secrets. Helm rollback only covers the revisions created after that date; to
 return to the pre-change configuration, revert the files in
-`scripts/deploy-traefik-public.sh` and
-`config/traefik-public/crowdsec-dynamic.yml`, then redeploy.
+`scripts/deploy-traefik-public.sh`, `config/traefik-public/crowdsec-dynamic.yml`
+and `config/external-dns/manifest.yaml`, then redeploy.

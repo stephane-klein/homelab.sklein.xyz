@@ -107,7 +107,7 @@ description = "Deploy cert-manager + internal Traefik (Netbird-only)"
 run = "fnox exec --only 'HOMELAB_CA_*' -- scripts/deploy-traefik.sh"
 
 [tasks.deploy-traefik-public]
-description = "Deploy public-facing Traefik on IPv6 ::1000"
+description = "Deploy public-facing Traefik on IPv6 ::1000 and IPv4 192.168.1.126"
 run = "fnox exec --only CROWDSEC_BOUNCER_KEY -- scripts/deploy-traefik-public.sh"
 
 [tasks.destroy-traefik-public]

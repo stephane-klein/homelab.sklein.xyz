@@ -17,6 +17,9 @@ config dnsmasq
 	option localservice '1'
 	option ednspacket_max '1232'
 	list server '8.8.8.8'
+	# The Bbox admin redirects to this name. The Bbox DNS resolves it to
+	# 192.168.1.254; the AP must do the same for LAN clients.
+	list address '/mabbox.bytel.fr/192.168.1.254'
 	option confdir '/tmp/dnsmasq.d'
 
 config dhcp 'lan'
@@ -26,4 +29,11 @@ config dhcp 'lan'
 	option limit '200'
 	option dhcpv6 'disabled'
 	option ra 'disabled'
+
+# The public ingress node. The address must stay 192.168.1.126 because the
+# Bbox forwards TCP 80 and 443 to it.
+config host
+	option name 'nuc-i7-gen11'
+	option mac '1c:69:7a:ad:d6:e2'
+	option ip '192.168.1.126'
 

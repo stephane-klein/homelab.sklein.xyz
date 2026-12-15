@@ -23,6 +23,8 @@ The AP is a one-armed IPv4 router behind the Bbox:
 - The Bbox is the IPv4 gateway at `192.168.1.254`. It does the NAT.
 - The AP is the IPv4 DHCP and DNS server for the LAN.
 - The Bbox must not serve DHCP on this LAN. Two DHCP servers would race.
+- The AP reserves `192.168.1.126` for `nuc-i7-gen11`, the public ingress
+  node. The Bbox forwards TCP 80 and 443 to this address.
 - IPv6 stays on the Bbox. The AP has `2001:861:8b91:6620::1/64` on
   `br-lan` for management. It sends no router advertisement and no DHCPv6.
 
@@ -50,7 +52,7 @@ The repository owns these files in `/etc/config`:
 |---|---|
 | `network` | Bridge, LAN address, default route, IPv6 management address |
 | `wireless.j2` | Radios, SSIDs, encryption, channels. The two keys are templates. |
-| `dhcp` | dnsmasq, IPv4 pool, no RA, no DHCPv6 |
+| `dhcp` | dnsmasq, IPv4 pool, static lease for the public ingress node, local `mabbox.bytel.fr` DNS record, no RA, no DHCPv6 |
 | `firewall` | Default zones, `lan` forwarding for the one-armed router |
 | `system` | Hostname, timezone, NTP |
 | `dropbear` | SSH port and password policy |

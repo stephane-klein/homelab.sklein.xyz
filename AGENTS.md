@@ -63,13 +63,14 @@ installed post-OS via the official `get.k3s.io` script, driven by
   starts after the VPN is up.
 - **Built-in components disabled** — embedded Traefik and ServiceLB are turned
   off; two standalone Traefik instances deployed via Helm serve as ingress
-  controllers (internal on Netbird VPN, public on IPv6).
+  controllers (internal on Netbird VPN, public on IPv6 and IPv4).
   See [Internal (Netbird VPN) Ingress](#internal-netbird-vpn-ingress) and
   [Public Internet Ingress](#public-internet-ingress) sections in README.md.
 - **Two ingress controllers** — one internal on the Netbird VPN IP
   (`traefik` ingressClass, private CA) and one public on the static
-  IPv6 address `::1000` (`traefik-public` ingressClass, Let's Encrypt via
-  Cloudflare DNS-01, external-dns for automatic AAAA records).
+  IPv6 address `::1000` and on the LAN IPv4 address `192.168.1.126`
+  (`traefik-public` ingressClass, Let's Encrypt via
+  Cloudflare DNS-01, external-dns for automatic A and AAAA records).
   **Default opt-in:** services use `ingressClassName: traefik` (internal);
   public exposure requires explicit `ingressClassName: traefik-public`.
 - **Deployment pattern** — **Helmfile is preferred over raw `helm upgrade
@@ -99,14 +100,20 @@ NUCs. The host joins the `homelab-servers` Netbird group; its instances join the
 ### Public Internet Ingress
 
 The public-facing Traefik (`traefik-public`) binds on the static IPv6
-address `2001:861:8b91:6620::1000` via hostNetwork. Services opt-in with
-`ingressClassName: traefik-public`. TLS is automated via Let's Encrypt
-(DNS-01, Cloudflare API token in Gopass, injected by fnox), and DNS records are managed
-by external-dns (watches Ingress resources, creates AAAA records in
-Cloudflare for `*.ipv6.ingress.homelab.public.stephane-klein.info`).
+address `2001:861:8b91:6620::1000` and on the LAN IPv4 address `192.168.1.126`
+via hostNetwork. Services opt-in with `ingressClassName: traefik-public`.
+TLS is automated via Let's Encrypt (DNS-01, Cloudflare API token in Gopass,
+injected by fnox), and DNS records are managed by external-dns (watches
+Ingress resources, creates A and AAAA records in Cloudflare).
 
-The `traefik-public` entrypoint applies CrowdSec, a 20 req/s rate limit, a
-20 MiB request body limit and security headers, with TLS 1.2 as the minimum.
+The Bouygues Bbox has two manual IPv4 NAT/PAT rules that forward TCP 80 and
+443 to `192.168.1.126`. Its remote administration is disabled. The OpenWrt AP
+is the only DHCP server and reserves `192.168.1.126` for `nuc-i7-gen11`, the
+public ingress node. See [`docs/agents/bbox.md`](docs/agents/bbox.md).
+
+The `traefik-public` entrypoints (`websecure` and `websecure4`) apply
+CrowdSec, a 20 req/s rate limit, a 20 MiB request body limit and security
+headers, with TLS 1.2 as the minimum.
 The Traefik chart is pinned to 43.3.0 in `scripts/deploy-traefik-public.sh`.
 Metrics are exposed on `192.168.1.126:9102` and shown in the `Traefik public`
 Grafana dashboard. See
@@ -187,7 +194,7 @@ protected.
 3. `mise run iso-nuc-i3`, `mise run iso-nuc-i7` and `mise run //incus-server1:create-custom-iso` — build the Fedora CoreOS ISOs; the setup keys are read from the OpenTofu state
 4. `mise run deploy-k3s` — install k3s (server + agent) over SSH
 5. `mise run deploy-traefik` — deploy internal Traefik + cert-manager + private CA
-6. `mise run deploy-traefik-public` — deploy public Traefik on IPv6
+6. `mise run deploy-traefik-public` — deploy public Traefik on IPv6 and IPv4
 7. `mise run deploy-cert-manager-issuer-public` — deploy the Let's Encrypt ClusterIssuer (DNS-01 via Cloudflare)
 8. `mise run deploy-external-dns` — deploy external-dns for automatic Cloudflare DNS records
 

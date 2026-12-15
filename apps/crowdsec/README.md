@@ -1,9 +1,9 @@
 # CrowdSec
 
 [CrowdSec](https://www.crowdsec.net/) protects the **public** Traefik ingress
-(`traefik-public`, IPv6 `::1000`) from malicious traffic. It runs as a k3s
-workload in the `crowdsec` namespace ([LAPI](#terminology) + agent) and blocks
-requests by IP reputation.
+(`traefik-public`, IPv6 `::1000` and IPv4 `176.142.86.141`) from malicious
+traffic. It runs as a k3s workload in the `crowdsec` namespace
+([LAPI](#terminology) + agent) and blocks requests by IP reputation.
 
 ## Terminology
 
@@ -19,8 +19,9 @@ requests by IP reputation.
 - The **[LAPI](https://docs.crowdsec.net/docs/local_api/intro/)** analyses those logs and produces IP **decisions** (ban).
 - **traefik-public** runs the CrowdSec bouncer as a Traefik **plugin** in
   **stream mode** (decision cache refreshed every 60 s). The middleware is
-  attached **globally** to the `websecure` entrypoint via the file provider, so
-  every public request is checked without touching each Ingress.
+  attached **globally** to the `websecure` and `websecure4` entrypoints via the
+  file provider, so every public request is checked without touching each
+  Ingress.
 
 > **Agent registration is patched to be idempotent.** The upstream chart's
 > `wait-for-lapi-and-register` init container does a non-idempotent
@@ -93,6 +94,8 @@ Ban an IP manually and check it is blocked, then unban:
 ```sh
 $ kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli decisions add --ip <ip> -d 5m
 $ curl -6 --resolve whoami.ipv6.ingress.homelab.public.stephane-klein.info:443:<your-ipv6> https://...
+# expected: HTTP 403 while banned
+$ curl -4 --resolve whoami.ipv6.ingress.homelab.public.stephane-klein.info:443:176.142.86.141 https://...
 # expected: HTTP 403 while banned
 $ kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli decisions remove --ip <ip>
 ```
@@ -224,11 +227,12 @@ $ mise run //apps/crowdsec:destroy
   `scripts/deploy-traefik-public.sh` (this script provisions the
   `crowdsec-bouncer-key` secret and the `crowdsec-dynamic` ConfigMap from
   `config/traefik-public/`).
-- Real client IPs are preserved because `traefik-public` binds directly on the
-  public IPv6 (`hostNetwork`, no NAT on the BBox) — no `forwardedHeaders` needed
-  for connections that reach the origin directly. For zones proxied through
-  Cloudflare, the origin only sees Cloudflare anycast IPs; `scripts/deploy-traefik-public.sh`
-  therefore injects the current Cloudflare ranges as trusted forwarded headers
-  at deploy time, both on the `websecure` entrypoint (`forwardedHeaders.trustedIPs`)
-  and in the CrowdSec bouncer middleware (`forwardedHeadersTrustedIPs`, same ranges),
-  so logs and the bouncer work with the real client IP again.
+- For direct connections, real client IPs reach Traefik unchanged. IPv6
+  connections reach the host directly and IPv4 connections pass through the
+  Bbox NAT, which keeps the source IP. No `forwardedHeaders` are needed for
+  these connections. For zones proxied through Cloudflare, the origin only
+  sees Cloudflare anycast IPs; `scripts/deploy-traefik-public.sh` therefore
+  injects the current Cloudflare ranges as trusted forwarded headers at deploy
+  time, on both `websecure` and `websecure4` (`forwardedHeaders.trustedIPs`)
+  and in the CrowdSec bouncer middleware (`forwardedHeadersTrustedIPs`, same
+  ranges), so logs and the bouncer work with the real client IP again.

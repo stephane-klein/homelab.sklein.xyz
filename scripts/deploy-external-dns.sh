@@ -25,4 +25,4 @@ kubectl wait --for=condition=Available deployment \
 
 echo ""
 echo "=== Done ==="
-echo "  external-dns deployed — creating AAAA records for hosts under stephane-klein.info"
+echo "  external-dns deployed — creating A and AAAA records for hosts under stephane-klein.info"

@@ -24,9 +24,9 @@ Deployed services:
 - **Kubernetes cluster**
   - [k3s](https://github.com/k3s-io/k3s) multi-node
   - [Traefik](https://github.com/traefik/traefik) — internal (Netbird VPN, `traefik` ingressClass)
-  - [Traefik](https://github.com/traefik/traefik) — public (IPv6, `traefik-public` ingressClass)
+  - [Traefik](https://github.com/traefik/traefik) — public (IPv6 and IPv4, `traefik-public` ingressClass)
   - [cert-manager](https://github.com/cert-manager/cert-manager) (TLS: private CA + Let's Encrypt DNS-01 via Cloudflare)
-  - [external-dns](https://github.com/kubernetes-sigs/external-dns) (automatic AAAA in Cloudflare for public Ingress)
+  - [external-dns](https://github.com/kubernetes-sigs/external-dns) (automatic A and AAAA in Cloudflare for public Ingress)
   - [Authelia](https://github.com/authelia/authelia) (SSO authentication)
   - [CrowdSec](https://github.com/crowdsecurity/crowdsec) (IP reputation / IPS for the public Traefik ingress)
   - [CloudNativePG](https://cloudnative-pg.io/) (PostgreSQL operator with backup to Scaleway Object Storage)
@@ -422,10 +422,10 @@ The rewrite rules are defined in [`config/coredns/`](config/coredns/).
 |---|---|---|
 | Traefik instance | `traefik` | `traefik-public` |
 | IngressClass | `traefik` (default) | `traefik-public` |
-| Bind address | Netbird IP `100.91.106.71` | Public IPv6 `2001:861:8b91:6620::1000` |
+| Bind address | Netbird IP `100.91.106.71` | Public IPv6 `2001:861:8b91:6620::1000`, LAN IPv4 `192.168.1.126` |
 | TLS issuer | Private CA (`homelab-ca`) | Let's Encrypt (`letsencrypt-public`) |
 | DNS | Netbird `*.sklein.internal` | Cloudflare `*.ipv6.ingress.homelab.public.stephane-klein.info` |
-| IP reputation / IPS | — | CrowdSec (stream, global sur `websecure`) |
+| IP reputation / IPS | — | CrowdSec (stream, global sur `websecure` et `websecure4`) |
 
 I chose two separate Traefik instances rather than a single one with a two-entryPoint mechanism,
 to prevent accidentally exposing internal services to the Internet.
@@ -513,7 +513,7 @@ monitoring        vmagent-victoria-metrics-agent                   Ingress      
 victoria-metrics  victoria-metrics-victoria-metrics-single-server  Ingress       metrics.sklein.internal
 zigbee            zigbee2mqtt                                      Ingress       zigbee2mqtt.sklein.internal
 
-=== Public Ingress (IPv6 *.ipv6.ingress.homelab.public.stephane-klein.info) ===
+=== Public Ingress (IPv4 and IPv6, traefik-public) ===
   node: nuc-i7-gen11.homelab.stephane-klein.info  IP: 100.91.106.71
 
   (none)
@@ -643,14 +643,20 @@ $ mise run push-authelia-config
 ### Overview
 
 A second Traefik instance (`traefik-public`) runs on `nuc-i7-gen11` and
-listens on the public IPv6 address `2001:861:8b91:6620::1000`. It is completely separate
-from the internal Traefik — opt-in via `ingressClassName: traefik-public`.
+listens on the public IPv6 address `2001:861:8b91:6620::1000` and on the LAN
+IPv4 address `192.168.1.126`. It is completely separate from the internal
+Traefik — opt-in via `ingressClassName: traefik-public`.
 
-No port redirection is configured on the Bouygues BBox: only ports 80
-and 443 are open towards the `::1000` address. The BBox firewall blocks
-everything else.
+The Bouygues Bbox forwards TCP 80 and 443 to `192.168.1.126` over IPv4. The
+OpenWrt AP reserves `192.168.1.126` for `nuc-i7-gen11` with a static lease.
+The Bbox NAT rules are a manual step because the Bbox has no API or IaC
+interface. The Bbox firewall blocks everything else, and remote
+administration is disabled. Traefik redirects HTTP to HTTPS on both address
+families with the `web`/`websecure` (IPv6) and `web4`/`websecure4` (IPv4)
+entrypoints. See [`docs/agents/bbox.md`](docs/agents/bbox.md) and
+[`docs/agents/traefik-public.md`](docs/agents/traefik-public.md).
 
-The `websecure` entrypoint applies a middleware chain: CrowdSec, a rate limit
+The `websecure` and `websecure4` entrypoints apply a middleware chain: CrowdSec, a rate limit
 of 20 requests per second per client (burst 50), a request body limit of
 20 MiB, and security headers (HSTS, nosniff, referrer policy and permissions
 policy). TLS requires version 1.2 or newer. The Traefik chart is pinned to
@@ -667,7 +673,7 @@ is stored in Gopass at `homelab/cloudflare/stephane-klein.info/api-token` and
 injected by `fnox exec` when the deploy tasks run. This token is used by:
 
 - **cert-manager** — DNS-01 challenge for Let's Encrypt
-- **external-dns** — automatic creation of AAAA records
+- **external-dns** — automatic creation of A and AAAA records
 
 ### Static IPv6 address
 
@@ -698,12 +704,13 @@ $ mise run deploy-external-dns
 
 This installs:
 
-- **traefik-public** in the `traefik` namespace — hostNetwork on `[::1000]:80/443`,
-  `ingressClassName: traefik-public`
+- **traefik-public** in the `traefik` namespace — hostNetwork on `[::1000]:80/443`
+  and `192.168.1.126:80/443`, `ingressClassName: traefik-public`
 - **ClusterIssuer `letsencrypt-public`** in `cert-manager` — ACME DNS-01 via
   Cloudflare API, Let's Encrypt production endpoint
 - **external-dns** in the `external-dns` namespace — watches Ingress resources and
-  creates AAAA records in Cloudflare, targeting `2001:861:8b91:6620::1000`
+  creates A and AAAA records in Cloudflare, targeting `176.142.86.141` and
+  `2001:861:8b91:6620::1000`
 
 ### Test
 
@@ -720,11 +727,11 @@ $ mise run destroy-external-dns
 ## CrowdSec
 
 [CrowdSec](https://www.crowdsec.net/) protects the **public** Traefik ingress
-(`traefik-public`, IPv6 `2001:861:8b91:6620::1000`) from malicious traffic. It
+(`traefik-public`, IPv6 `2001:861:8b91:6620::1000` and IPv4 `176.142.86.141`) from malicious traffic. It
 runs as a k3s workload in the `crowdsec` namespace ([LAPI](https://docs.crowdsec.net/docs/local_api/intro/) + agent) and blocks
 requests by IP reputation. The bouncer runs as a Traefik **plugin** in **stream
-mode** attached globally to the `websecure` entrypoint, so every public request
-is checked without touching each Ingress.
+mode** attached globally to the `websecure` and `websecure4` entrypoints, so
+every public request is checked without touching each Ingress.
 
 See **[`apps/crowdsec/README.md`](apps/crowdsec/README.md)** for deployment, testing,
 status, blocklist import, and destroy instructions.
@@ -1077,7 +1084,7 @@ Config: [`apps/toggl-pg-mirror/values.yaml`](apps/toggl-pg-mirror/values.yaml)
 coding agents publish over MCP, and gives each page a link you choose how to
 share.
 
-It runs on the **public** ingress (`traefik-public`, IPv6 only):
+It runs on the **public** ingress (`traefik-public`, IPv6 and IPv4):
 
 - app: `https://artifact.stephane-klein.info`
 - page content: `https://artifact-content.stephane-klein.info` (`CONTENT_ORIGIN`,

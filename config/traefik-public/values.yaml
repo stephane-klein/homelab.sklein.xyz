@@ -1,9 +1,10 @@
-# Helm values for the public Traefik release `traefik-public` (IPv6 ::1000).
+# Helm values for the public Traefik release `traefik-public` (IPv6 ::1000 and
+# LAN IPv4 192.168.1.126 forwarded by the Bbox).
 # The entrypoint addresses and redirections are injected dynamically by
 # scripts/deploy-traefik-public.sh (additionalArguments) because they depend on
-# the detected PUBLIC_IPV6. The middleware chain, TLS options, rate limit and
-# body limit live in config/traefik-public/crowdsec-dynamic.yml; the chart
-# version is pinned in scripts/deploy-traefik-public.sh.
+# the detected PUBLIC_IPV6 and INGRESS_IPV4. The middleware chain, TLS options,
+# rate limit and body limit live in config/traefik-public/crowdsec-dynamic.yml;
+# the chart version is pinned in scripts/deploy-traefik-public.sh.
 
 hostNetwork: true
 

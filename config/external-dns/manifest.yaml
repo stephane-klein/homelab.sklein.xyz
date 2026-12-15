@@ -69,6 +69,7 @@ spec:
             - --source=ingress
             - --provider=cloudflare
             - --domain-filter=stephane-klein.info
+            - --default-targets=176.142.86.141
             - --default-targets=2001:861:8b91:6620::1000
             - --txt-owner-id=homelab
             - --policy=upsert-only

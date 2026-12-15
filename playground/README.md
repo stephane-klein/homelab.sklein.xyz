@@ -32,13 +32,14 @@ Deploy whoami on the public-facing ingress to verify Let's Encrypt + external-dn
 $ mise run //playground:deploy-whoami-public
 ```
 
-Access from anywhere on the Internet (IPv6 required):
+Access from anywhere on the Internet over IPv4 or IPv6:
 
 ```sh
+$ curl -4 https://whoami.ipv6.ingress.homelab.public.stephane-klein.info/
 $ curl -6 https://whoami.ipv6.ingress.homelab.public.stephane-klein.info/
 ```
 
-The DNS record is automatically created by external-dns in Cloudflare,
+The A and AAAA records are automatically created by external-dns in Cloudflare,
 and the TLS certificate is issued by Let's Encrypt via DNS-01.
 
 This public endpoint is protected by CrowdSec: requests from malicious IPs

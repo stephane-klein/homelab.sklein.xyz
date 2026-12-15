@@ -72,5 +72,5 @@ print_section("Internal Ingress (Netbird VPN *.sklein.internal)", int_rows, int_
 
 pub_node, pub_ip = traefik_info("traefik-public-traefik")
 pub_rows = rows_for(ing["items"], irt["items"], public=True)
-print_section("Public Ingress (IPv6 *.ipv6.ingress.homelab.public.stephane-klein.info)", pub_rows, pub_node, pub_ip)
+print_section("Public Ingress (IPv4 and IPv6, traefik-public)", pub_rows, pub_node, pub_ip)
 PYEOF

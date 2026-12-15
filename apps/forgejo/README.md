@@ -73,7 +73,7 @@ can then be changed from the UI without being reset on the next rollout).
 ## Git over SSH
 
 Forgejo serves git over SSH at `ssh://git@forgejo.sklein.internal:32222/...`,
-exposed **on the Netbird VPN only** (never on the public IPv6):
+exposed **on the Netbird VPN only** (never on the public ingress):
 
 - Forgejo's internal SSH server listens on `2222` (rootless image,
   `SSH_LISTEN_PORT`), behind the ClusterIP service `forgejo-ssh:22`.

@@ -15,6 +15,7 @@ NS="the-artifact"
 CLUSTER="the-artifact-cluster"
 APP_URL="https://artifact.stephane-klein.info"
 CONTENT_URL="https://artifact-content.stephane-klein.info"
+PUBLIC_IPV4="176.142.86.141"
 PUBLIC_IPV6="2001:861:8b91:6620::1000"
 
 echo "=== The Artifact status ==="
@@ -51,11 +52,12 @@ echo
 echo "--- DNS ---"
 if command -v dig > /dev/null; then
   for HOST in "${APP_URL#https://}" "${CONTENT_URL#https://}"; do
+    A="$(dig +short A "$HOST" | head -1)"
     AAAA="$(dig +short AAAA "$HOST" | head -1)"
-    if [ "$AAAA" = "$PUBLIC_IPV6" ]; then
-      echo "  $HOST -> $AAAA"
+    if [ "$A" = "$PUBLIC_IPV4" ] && [ "$AAAA" = "$PUBLIC_IPV6" ]; then
+      echo "  $HOST -> A $A, AAAA $AAAA"
     else
-      echo "  $HOST -> ${AAAA:-no AAAA record} (expected $PUBLIC_IPV6)"
+      echo "  $HOST -> A ${A:-none} (expected $PUBLIC_IPV4), AAAA ${AAAA:-none} (expected $PUBLIC_IPV6)"
     fi
   done
 else

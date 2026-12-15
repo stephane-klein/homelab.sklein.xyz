@@ -7,8 +7,9 @@ owner shares them.
 
 - App: `https://artifact.stephane-klein.info`
 - Page content: `https://artifact-content.stephane-klein.info`
-- Both served by `traefik-public` (IPv6 `2001:861:8b91:6620::1000`), TLS from
-  the `letsencrypt-public` ClusterIssuer, AAAA records from external-dns.
+- Both served by `traefik-public` (IPv6 `2001:861:8b91:6620::1000` and IPv4
+  `176.142.86.141`), TLS from the `letsencrypt-public` ClusterIssuer, A and
+  AAAA records from external-dns.
 - No Authelia in front: the app manages its own accounts, agents and tokens,
   and pages shared with "anyone with the link" must open for people outside
   the homelab.
@@ -46,7 +47,7 @@ Shared infrastructure deployed elsewhere:
 - CloudNativePG operator (`mise run deploy-cnpg`).
 - cert-manager with the `letsencrypt-public` ClusterIssuer.
 - `traefik-public` with CrowdSec in front.
-- external-dns (creates the AAAA records for both hosts).
+- external-dns (creates the A and AAAA records for both hosts).
 - Scaleway Object Storage bucket `homelab-cnpg-backups` (database backups, under
   the `/the-artifact` prefix).
 
@@ -99,8 +100,9 @@ $ mise run //apps/the-artifact:status
 ```
 
 The command is read-only. It prints the three releases and their versions, the
-pods, the volumes, the ingress, the TLS certificate and its expiry, the AAAA
-records of both hosts compared to `::1000`, `kubectl cnpg status` with the five
+pods, the volumes, the ingress, the TLS certificate and its expiry, the A and
+AAAA records of both hosts compared to `176.142.86.141` and `::1000`,
+`kubectl cnpg status` with the five
 latest backups, the application's `/readyz` answer (which covers PostgreSQL and
 the RustFS bucket together), the effective seccomp profile, the last log lines
 mentioning Chromium, and the two public endpoints.
