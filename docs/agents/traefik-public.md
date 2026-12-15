@@ -38,6 +38,14 @@ There is no `frameDeny` yet. `artifact-content.stephane-klein.info` may be
 used in an iframe by the application; a separate middleware for the
 application hosts can be added after checking.
 
+### Failure behaviour
+
+The CrowdSec bouncer uses `streamStartupBlock: false`. If the LAPI is
+unreachable at startup or during a refresh, the bouncer keeps its last cache
+and lets traffic through instead of returning 403 for every public request.
+The trade-off is that decisions are not refreshed during the LAPI outage. A
+LAPI outage still needs fixing, but it no longer takes down every public host.
+
 ## TLS
 
 The file provider defines `tls.options.default`:

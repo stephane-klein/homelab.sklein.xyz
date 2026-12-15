@@ -192,8 +192,10 @@ The LAPI never purges expired decisions from its SQLite database. They
 accumulate with each `blocklist-import` run, bloat the DB, and eventually make
 the bouncer startup stream scan the whole backlog (see
 [crowdsecurity/crowdsec#4613](https://github.com/crowdsecurity/crowdsec/issues/4613)),
-which breaks the bouncer sync and — with `streamStartupBlock: true` — blocks all
-traffic with HTTP 403.
+which breaks the bouncer sync. With `streamStartupBlock: true` this blocked all
+traffic with HTTP 403. The setting is now `false`: the bouncer keeps its last
+cache and fails open during a LAPI outage, then refreshes its decisions when the
+stream recovers.
 
 **The purge runs automatically before every `blocklist-import` run**: an
 initContainer (`blocklist-import.yaml`, ServiceAccount `crowdsec-purge`) deletes

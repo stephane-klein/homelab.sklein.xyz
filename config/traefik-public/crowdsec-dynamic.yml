@@ -41,8 +41,11 @@ http:
           # updateIntervalSeconds — recommended for performance.
           crowdsecMode: stream
           updateIntervalSeconds: 60
-          # block traffic until the first stream sync completes on startup
-          streamStartupBlock: true
+          # Do not block all traffic when the LAPI is unreachable. The
+          # bouncer starts with its last cache and lets traffic through until
+          # the stream syncs. Trade-off: decisions are not refreshed during a
+          # LAPI outage.
+          streamStartupBlock: false
           crowdsecLapiScheme: http
           crowdsecLapiHost: crowdsec-service.crowdsec.svc.cluster.local:8080
           # key read from the mounted secret (never inline in the ConfigMap)
