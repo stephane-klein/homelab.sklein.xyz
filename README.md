@@ -519,6 +519,33 @@ zigbee            zigbee2mqtt                                      Ingress      
   (none)
 ```
 
+## Check outdated components
+
+The `list-outdated` task compares the deployed versions with the latest
+available versions. It checks each k3s node and both Traefik releases.
+
+```sh
+$ mise run list-outdated
+SERVICE  INSTANCE        DEPLOYED         LATEST           LATEST BRANCH  STATUS
+-------  --------------  ---------------  ---------------  -------------  --------
+k3s      nuc-i3-gen5     v1.36.1+k3s1     v1.37.3+k3s1     v1.36.7+k3s1   outdated
+k3s      nuc-i7-gen11    v1.36.1+k3s1     v1.37.3+k3s1     v1.36.7+k3s1   outdated
+traefik  traefik         43.3.0 (v3.8.2)  43.3.0 (v3.8.2)  -              up to date
+traefik  traefik-public  43.3.0 (v3.8.2)  43.3.0 (v3.8.2)  -              up to date
+```
+
+The `security-outdated` task lists the security risks of these components. It
+reads the official Kubernetes CVE feed and the k3s GitHub security advisories.
+It also scans the Traefik images with Trivy, with the HIGH and CRITICAL
+severities only.
+
+```sh
+$ mise run security-outdated
+```
+
+Both tasks are read-only on the cluster. They need network access to the k3s
+release channel, the Traefik Helm repository, GitHub and the Trivy database.
+
 ## Private CA for internal services
 
 A private Certificate Authority is used to issue trusted TLS certificates for internal
