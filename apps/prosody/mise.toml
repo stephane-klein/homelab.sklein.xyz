@@ -1,0 +1,26 @@
+[tasks.create-credentials]
+description = "Create the XMPP accounts JSON in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.deploy]
+description = "Deploy Prosody XMPP server on k3s"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.diff]
+description = "Show the Helm diff for Prosody and report drift"
+run = "scripts/diff.sh"
+
+[tasks.destroy]
+description = "Destroy Prosody (wipes accounts and MAM history)"
+run = "scripts/destroy.sh"
+
+[tasks.status]
+description = "Show Prosody XMPP status (pods, certificate, TCP route, DNS, TLS, config checks)"
+run = "scripts/status.sh"
+
+[tasks.set-password]
+description = "Set an XMPP account password from Gopass in Prosody"
+usage = '''
+arg "<account>" help="Account username from the Gopass entry homelab/xmpp/accounts"
+'''
+run = "fnox exec -- scripts/set-password.sh \"${usage_account?}\""

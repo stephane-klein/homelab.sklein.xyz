@@ -114,6 +114,31 @@ external-dns, so it also answers over IPv4 and IPv6. `next.charles-hugo.fr`
 and `wip.charles-hugo.fr` are proxied by Cloudflare and already accept IPv4
 and IPv6 clients at the Cloudflare edge.
 
+## Kubernetes CRD provider
+
+`providers.kubernetesCRD` is enabled in `config/traefik-public/values.yaml`
+with `namespaces: [xmpp]`. It is required for the Prosody `IngressRouteTCP`,
+which forwards TLS with SNI `xmpp.stephane-klein.info` to Prosody on port 5223
+over the `websecure` and `websecure4` entrypoints.
+
+The namespace filter is important. The internal and public Traefik share the
+entrypoint name `websecure`. Without the filter, an internal `IngressRoute`
+such as `hindsight-api` (namespace `hindsight`, entrypoint `websecure`) would
+attach to the public ingress too. With `namespaces: [xmpp]`, only CRD resources
+in the `xmpp` namespace are visible to the public Traefik. Add another
+namespace here explicitly if an app needs a public CRD route.
+
+Traefik evaluates TCP routers before HTTP routers on the same entrypoint. The
+TCP router for `xmpp.stephane-klein.info` therefore receives that SNI before
+the HTTP routers. The HTTP middlewares (CrowdSec, rate limit, body limit,
+security headers) do not apply to the TCP passthrough route. Prosody handles
+TLS with its own Let's Encrypt certificate from cert-manager.
+
+The internal Traefik also watches all namespaces and serves the same Prosody
+TCP route on its `websecure` entrypoint (Netbird IP `100.91.106.71:443`). This
+gives local Hermes agents a path through Netbird that does not depend on the
+Bbox NAT hairpin.
+
 ## Deploy and test
 
 ```sh

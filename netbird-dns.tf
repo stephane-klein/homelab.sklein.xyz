@@ -47,3 +47,25 @@ resource "netbird_dns_record" "api_hindsight" {
   content = "nuc-i7-gen11.homelab.stephane-klein.info"
   ttl     = 300
 }
+
+# Local XMPP clients (Hermes agents) resolve the Prosody hostname to the
+# internal Traefik websecure entrypoint on the Netbird IP. This avoids the
+# Bbox IPv4 NAT hairpin and does not depend on public IPv6.
+resource "netbird_dns_zone" "prosody_chat" {
+  name                 = "prosody chat"
+  domain               = "xmpp.stephane-klein.info"
+  enabled              = true
+  enable_search_domain = false
+  distribution_groups = [
+    netbird_group.dev_devices.id,
+    netbird_group.incus.id,
+  ]
+}
+
+resource "netbird_dns_record" "prosody_chat" {
+  zone_id = netbird_dns_zone.prosody_chat.id
+  name    = "xmpp.stephane-klein.info"
+  type    = "A"
+  content = "100.91.106.71"
+  ttl     = 300
+}

@@ -1,0 +1,40 @@
+# Helm values for the Prosody XMPP server (namespace xmpp).
+
+domain: xmpp.stephane-klein.info
+
+image:
+  repository: prosodyim/prosody
+  # Official branch tag. The old prosody/prosody image is not maintained.
+  tag: "13.0"
+  pullPolicy: IfNotPresent
+
+# Pin the pod and its local-path PVC to the control-plane node next to the ingress.
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  size: 2Gi
+
+certificate:
+  secretName: xmpp-tls
+  issuerRef: letsencrypt-public
+
+service:
+  port: 5223
+
+ingressRouteTCP:
+  # The route is used by traefik-public on IPv6 (websecure) and IPv4
+  # (websecure4). The internal Traefik also watches the xmpp namespace and
+  # serves the same route on its websecure entrypoint for local clients.
+  entryPoints:
+    - websecure
+    - websecure4
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

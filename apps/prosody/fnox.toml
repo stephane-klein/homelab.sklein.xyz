@@ -1,0 +1,18 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+XMPP_ACCOUNTS = { provider = "gopass", value = "homelab/xmpp/accounts", description = "Prosody XMPP accounts JSON array (username, password, admin flag)" }

@@ -14,5 +14,9 @@ terraform {
       source  = "scaleway/scaleway"
       version = "~> 2.76.0"
     }
+    cloudflare = {
+      source  = "registry.terraform.io/cloudflare/cloudflare"
+      version = "~> 5.30"
+    }
   }
 }

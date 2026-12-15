@@ -88,8 +88,16 @@ securityContext:
   readOnlyRootFilesystem: true
 
 providers:
+  # Needed for the Prosody IngressRouteTCP (TLS passthrough on 443).
+  # The internal and public Traefik share the entrypoint name `websecure`.
+  # Without the namespace filter, an internal IngressRoute (for example
+  # hindsight-api) would attach to the public ingress too. Only watch the
+  # xmpp namespace; add more namespaces here explicitly if another app needs
+  # a public CRD route.
   kubernetesCRD:
-    enabled: false
+    enabled: true
+    namespaces:
+      - xmpp
 
 # CrowdSec bouncer Traefik plugin (static config)
 experimental:

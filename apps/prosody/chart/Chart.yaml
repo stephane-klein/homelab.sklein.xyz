@@ -1,0 +1,6 @@
+apiVersion: v2
+name: prosody
+description: Prosody XMPP server for the homelab
+type: application
+version: 0.1.0
+appVersion: "13.0"

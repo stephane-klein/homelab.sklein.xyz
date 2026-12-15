@@ -118,6 +118,7 @@ Each application is a self-contained directory under
   - [`apps/forgejo/runner/`](./apps/forgejo/runner/) — Forgejo Actions CI runner (LXC instance on incus-server1) + build of its Fedora image
 - [`apps/tv-browser/`](./apps/tv-browser/) — web browser on the living-room Samsung The Frame (LXC instance on incus-server1, sway + LibreWolf, phone control over VNC)
 - [`apps/the-artifact/`](./apps/the-artifact/) — self-hosted hosting for the HTML pages coding agents publish over MCP, at `https://artifact.stephane-klein.info` (with its own CloudNativePG database and RustFS bucket)
+- [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)
 
 My databases (see [`databases/README.md`](databases/README.md)):
 
@@ -138,7 +139,7 @@ Here are some service ideas I plan to deploy on my homelab.
   - [ ] **Development VM**: instance based on [sklein-devbox-chezmoi](https://github.com/stephane-klein/sklein-devbox-chezmoi) - to access OpenCode from my smartphone
 - [ ] **LLM chat interface**: [OpenWebUI](https://github.com/open-webui/open-webui) or [LibreChat](https://github.com/danny-avila/LibreChat)
 - [ ] **LLM provider proxy**: [LiteLLM](https://github.com/BerriAI/litellm) — centralizes LLM API calls (OpenAI, Anthropic, etc.), archives threads, and provides a single endpoint (self-hosted OpenRouter equivalent)
-- [ ] **XMPP instant messaging server**: [ejabberd](https://github.com/processone/ejabberd)
+- [x] **XMPP instant messaging server**: [Prosody](https://prosody.im/) — [deployed](apps/prosody/) at `xmpp.stephane-klein.info`
   - [ ] **Team messaging**: [fluux-messenger](https://github.com/processone/fluux-messenger/) - Mattermost-like group chat built on XMPP, for communities and organizations [untested]
 - [ ] **Traefik dashboard**: expose the web admin UI for both `traefik` and `traefik-public` internally
 - [ ] **Ingress metrics**: configure and display metrics for both Traefik instances

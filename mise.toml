@@ -221,12 +221,12 @@ description = "Test that Scaleway API credentials are valid"
 run = "fnox exec --only 'SCW_*' -- scw object bucket list 1>/dev/null 2>&1 && echo 'ok'"
 
 [tasks.tofu-plan]
-description = "Run tofu plan for the Netbird and Scaleway configuration"
-run = "fnox exec --only 'NB_PAT,SCW_*' -- tofu plan"
+description = "Run tofu plan for the Netbird, Scaleway and Cloudflare DNS configuration"
+run = "fnox exec --only 'NB_PAT,SCW_*,CLOUDFLARE_API_TOKEN' -- tofu plan"
 
 [tasks.tofu-apply]
-description = "Run tofu apply for the Netbird and Scaleway configuration"
-run = "fnox exec --only 'NB_PAT,SCW_*' -- tofu apply"
+description = "Run tofu apply for the Netbird, Scaleway and Cloudflare DNS configuration"
+run = "fnox exec --only 'NB_PAT,SCW_*,CLOUDFLARE_API_TOKEN' -- tofu apply"
 
 [tasks.deploy-external-secrets]
 description = "Deploy external-secrets operator"

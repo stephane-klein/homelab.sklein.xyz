@@ -1,0 +1,36 @@
+# Default values for the local prosody chart.
+# The app values file (apps/prosody/values.yaml) overrides these settings.
+
+domain: xmpp.stephane-klein.info
+
+image:
+  repository: prosodyim/prosody
+  tag: "13.0"
+  pullPolicy: IfNotPresent
+
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  size: 2Gi
+
+certificate:
+  secretName: xmpp-tls
+  issuerRef: letsencrypt-public
+
+service:
+  port: 5223
+
+ingressRouteTCP:
+  entryPoints:
+    - websecure
+    - websecure4
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

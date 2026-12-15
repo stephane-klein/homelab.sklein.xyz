@@ -1,0 +1,8 @@
+repositories: []
+releases:
+  - name: prosody
+    namespace: xmpp
+    createNamespace: true
+    chart: ./chart
+    values:
+      - values.yaml
