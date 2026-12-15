@@ -664,7 +664,8 @@ policy). TLS requires version 1.2 or newer. The Traefik chart is pinned to
 
 Traefik metrics are exposed on `192.168.1.126:9102` and scraped by vmagent.
 The `Traefik public` Grafana dashboard shows the request rate, 429 rate-limit
-hits, 5xx rate and service latency.
+hits, 5xx rate, service latency, inbound and outbound bandwidth, and the share
+of the measured fibre upload bandwidth.
 
 ### Prerequisites
 

@@ -116,8 +116,8 @@ CrowdSec, a 20 req/s rate limit, a 20 MiB request body limit and security
 headers, with TLS 1.2 as the minimum.
 The Traefik chart is pinned to 43.3.0 in `scripts/deploy-traefik-public.sh`.
 Metrics are exposed on `192.168.1.126:9102` and shown in the `Traefik public`
-Grafana dashboard. See
-[`docs/agents/traefik-public.md`](docs/agents/traefik-public.md).
+Grafana dashboard, including request rate, latency, bandwidth and upload share.
+See [`docs/agents/traefik-public.md`](docs/agents/traefik-public.md).
 
 ### Grafana
 

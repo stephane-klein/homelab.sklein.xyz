@@ -70,7 +70,15 @@ The Grafana dashboard `Traefik public` shows:
 - status codes;
 - top services by request rate;
 - 429 per service;
-- service duration p95.
+- service duration p95 and p99;
+- inbound and outbound bandwidth, per entrypoint and top services;
+- upload share, outbound bandwidth divided by the last measured fibre upload
+  speed.
+
+The bandwidth panels use `traefik_entrypoint_requests_bytes_total` and
+`traefik_entrypoint_responses_bytes_total`. They count HTTP bytes only, without
+TLS or TCP overhead. The upload share panel uses
+`homelab_speedtest_upload_mbps`, so run a speedtest before relying on it.
 
 The rate limit is per client IP. The metrics are aggregated, so the 429 rate
 is the signal that at least one client reached the 20 req/s limit. The
