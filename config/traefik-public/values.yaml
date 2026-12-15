@@ -53,11 +53,18 @@ ports:
     port: 9001
   web: null
   websecure: null
-  metrics: null
+  # Metrics entrypoint. The pod uses hostNetwork; node-exporter owns 9100 and
+  # the internal Traefik owns 9101, so use 9102. The vmagent scrapes this port.
+  metrics:
+    port: 9102
+    expose:
+      default: false
 
-# Prometheus metrics are disabled with the `metrics` port above.
 metrics:
-  prometheus: null
+  prometheus:
+    addEntryPointsLabels: true
+    addServicesLabels: true
+    addRoutersLabels: true
 
 ingressClass:
   enabled: true

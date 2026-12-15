@@ -656,6 +656,10 @@ of 20 requests per second per client (burst 50), a request body limit of
 policy). TLS requires version 1.2 or newer. The Traefik chart is pinned to
 43.3.0 in `scripts/deploy-traefik-public.sh`.
 
+Traefik metrics are exposed on `192.168.1.126:9102` and scraped by vmagent.
+The `Traefik public` Grafana dashboard shows the request rate, 429 rate-limit
+hits, 5xx rate and service latency.
+
 ### Prerequisites
 
 The Cloudflare API token (with DNS edit permission for `stephane-klein.info`)

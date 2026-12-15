@@ -12,6 +12,9 @@ Operational snapshot of the public ingress `traefik-public`. It runs on
 - `config/traefik-public/values.yaml` — Helm values.
 - `config/traefik-public/crowdsec-dynamic.yml` — file-provider dynamic config:
   CrowdSec bouncer, rate limit, body limit, security headers and TLS options.
+- `config/exporters/values.yaml` — vmagent scrape job `traefik-public` on
+  `192.168.1.126:9102`.
+- `grafana/dashboards/traefik-public.json` — Grafana dashboard "Traefik public".
 
 The script substitutes the current Cloudflare ranges into the CrowdSec
 middleware (`forwardedHeadersTrustedIPs`) and the rate limit (`excludedIPs`).
@@ -43,14 +46,54 @@ The file provider defines `tls.options.default`:
 - `sniStrict: false`, for compatibility with old clients such as the Kindle
   browser.
 
+## Metrics and dashboard
+
+`traefik-public` exposes Prometheus metrics on `192.168.1.126:9102`. The pod
+uses `hostNetwork`; node-exporter owns 9100 and the internal Traefik owns 9101,
+so the public metrics entrypoint uses 9102. The vmagent job `traefik-public`
+scrapes it.
+
+The Grafana dashboard `Traefik public` shows:
+
+- total request rate;
+- 429 rate-limit hits and their share;
+- 5xx rate;
+- status codes;
+- top services by request rate;
+- 429 per service;
+- service duration p95.
+
+The rate limit is per client IP. The metrics are aggregated, so the 429 rate
+is the signal that at least one client reached the 20 req/s limit. The
+dashboard cannot show the per-IP rate; for that, use the access logs
+(VictoriaLogs, not deployed yet).
+
+A Grafana alert can use:
+
+```promql
+sum(rate(traefik_entrypoint_requests_total{job="traefik-public",code="429"}[5m])) > 1
+```
+
 ## Deploy and test
 
 ```sh
 mise run deploy-traefik-public
+mise run deploy-exporters
+mise run push-grafana-dashboards
 ```
 
 The Traefik pod uses `updateStrategy: Recreate`; the public ingress is down for
 a few seconds. The exporters and dashboard changes do not restart Traefik.
+
+Check that the metrics endpoint answers:
+
+```sh
+curl -s http://192.168.1.126:9102/metrics \
+  | grep traefik_entrypoint_requests_total | head
+```
+
+The dashboard is at
+`https://grafana.sklein.internal/d/traefik-public`.
 
 Tests:
 

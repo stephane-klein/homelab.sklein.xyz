@@ -192,6 +192,16 @@ extraScrapeConfigs:
       - target_label: __address__
         replacement: blackbox-exporter.monitoring.svc:9115
 
+  # traefik-public runs with hostNetwork on nuc-i7-gen11. Its Prometheus
+  # metrics entrypoint is bound on 192.168.1.126:9102 (9100 is node-exporter,
+  # 9101 is the internal Traefik).
+  - job_name: traefik-public
+    static_configs:
+      - targets: ['192.168.1.126:9102']
+    relabel_configs:
+      - target_label: instance
+        replacement: traefik-public
+
 service:
   enabled: true
 
