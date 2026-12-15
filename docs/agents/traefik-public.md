@@ -1,0 +1,86 @@
+# Public Traefik (traefik-public)
+
+Operational snapshot of the public ingress `traefik-public`. It runs on
+`nuc-i7-gen11` with `hostNetwork` and listens on the public IPv6 address
+`2001:861:8b91:6620::1000`. The Traefik chart is pinned to `43.3.0`
+(application `v3.8.2`) in `scripts/deploy-traefik-public.sh`.
+
+## Configuration files
+
+- `scripts/deploy-traefik-public.sh` — deploys the release and generates the
+  dynamic config from the template.
+- `config/traefik-public/values.yaml` — Helm values.
+- `config/traefik-public/crowdsec-dynamic.yml` — file-provider dynamic config:
+  CrowdSec bouncer, rate limit, body limit, security headers and TLS options.
+
+The script substitutes the current Cloudflare ranges into the CrowdSec
+middleware (`forwardedHeadersTrustedIPs`) and the rate limit (`excludedIPs`).
+
+## Middleware chain
+
+The `websecure` entrypoint applies, in order:
+
+1. `crowdsec@file` — CrowdSec bouncer in stream mode.
+2. `rate-limit@file` — 20 requests per second per client, burst 50. Cloudflare
+   ranges are excluded from `X-Forwarded-For` so proxied clients get their own
+   bucket.
+3. `body-limit@file` — `buffering` with a 20 MiB request body limit (2 MiB in
+   memory).
+4. `security-headers@file` — HSTS (1 year, includeSubdomains, no preload),
+   `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+   `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+
+There is no `frameDeny` yet. `artifact-content.stephane-klein.info` may be
+used in an iframe by the application; a separate middleware for the
+application hosts can be added after checking.
+
+## TLS
+
+The file provider defines `tls.options.default`:
+
+- minimum version TLS 1.2;
+- ECDHE cipher suites with AES-GCM and ChaCha20;
+- `sniStrict: false`, for compatibility with old clients such as the Kindle
+  browser.
+
+## Deploy and test
+
+```sh
+mise run deploy-traefik-public
+```
+
+The Traefik pod uses `updateStrategy: Recreate`; the public ingress is down for
+a few seconds. The exporters and dashboard changes do not restart Traefik.
+
+Tests:
+
+```sh
+curl -6 -sSI https://artifact.stephane-klein.info/healthz \
+  | grep -Ei 'strict-transport-security|x-content-type-options|referrer-policy|permissions-policy'
+
+curl -6 --tls-max 1.1 -sS -o /dev/null -w '%{http_code}\n' \
+  https://artifact.stephane-klein.info/healthz
+# expected: negotiation failure
+
+curl -6 --tlsv1.2 -sS -o /dev/null -w '%{http_code}\n' \
+  https://artifact.stephane-klein.info/healthz
+# expected: 200
+
+mise run //apps/crowdsec:test-ban artifact.stephane-klein.info
+mise run //apps/crowdsec:status
+```
+
+For the body limit, a POST body larger than 20 MiB must return `413`.
+
+## Rollback
+
+```sh
+helm rollback traefik-public <revision> -n traefik
+```
+
+The release history before 2026-12-15 was lost by an old cleanup bug that
+deleted the deployed Helm secret. The script now keeps deployed and superseded
+secrets. Helm rollback only covers the revisions created after that date; to
+return to the pre-change configuration, revert the files in
+`scripts/deploy-traefik-public.sh` and
+`config/traefik-public/crowdsec-dynamic.yml`, then redeploy.

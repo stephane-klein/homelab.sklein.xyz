@@ -1,11 +1,38 @@
-# CrowdSec file-provider dynamic config for traefik-public.
+# File-provider dynamic config for traefik-public: CrowdSec bouncer, rate
+# limit, request body limit, security headers and TLS options.
 # Mounted at /config/crowdsec.yml (ConfigMap `crowdsec-dynamic` in ns traefik)
 # and enabled via --providers.file.filename=/config/crowdsec.yml.
-# The middleware is attached globally to the websecure entrypoint through
-# --entryPoints.websecure.http.middlewares=crowdsec@file (see
+# The middlewares are attached globally to the websecure entrypoint through
+# --entryPoints.websecure.http.middlewares=... (see
 # scripts/deploy-traefik-public.sh), so every public request is checked.
 http:
   middlewares:
+    rate-limit:
+      rateLimit:
+        average: 20
+        burst: 50
+        period: 1s
+        sourceCriterion:
+          ipStrategy:
+            # Cloudflare ranges are injected at deploy time by
+            # scripts/deploy-traefik-public.sh, so proxied clients get their
+            # own bucket and direct clients use the remote address.
+            excludedIPs: __CF_TRUSTED_IPS__
+
+    body-limit:
+      buffering:
+        # The Artifact pages can reach 10 MiB; 20 MiB leaves headroom.
+        maxRequestBodyBytes: 20971520
+        memRequestBodyBytes: 2097152
+
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        contentTypeNosniff: true
+        referrerPolicy: strict-origin-when-cross-origin
+        permissionsPolicy: "camera=(), microphone=(), geolocation=()"
+
     crowdsec:
       plugin:
         crowdsec-bouncer:
@@ -27,3 +54,17 @@ http:
           # outside these ranges — the real client IP. Kept in sync with the
           # entrypoint forwardedHeaders.trustedIPs (same ranges, see script).
           forwardedHeadersTrustedIPs: __CF_TRUSTED_IPS__
+
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      # Keep SNI optional for old clients such as the Kindle browser.
+      sniStrict: false
+      cipherSuites:
+        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
+        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256

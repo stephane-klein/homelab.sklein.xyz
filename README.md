@@ -650,6 +650,12 @@ No port redirection is configured on the Bouygues BBox: only ports 80
 and 443 are open towards the `::1000` address. The BBox firewall blocks
 everything else.
 
+The `websecure` entrypoint applies a middleware chain: CrowdSec, a rate limit
+of 20 requests per second per client (burst 50), a request body limit of
+20 MiB, and security headers (HSTS, nosniff, referrer policy and permissions
+policy). TLS requires version 1.2 or newer. The Traefik chart is pinned to
+43.3.0 in `scripts/deploy-traefik-public.sh`.
+
 ### Prerequisites
 
 The Cloudflare API token (with DNS edit permission for `stephane-klein.info`)

@@ -7,6 +7,10 @@ SERVER="${SERVER:-nuc-i7-gen11.homelab.stephane-klein.info}"
 SSH_USER="${SSH_USER:-stephane}"
 TRAEFIK_CHART_VERSION="43.3.0"
 
+# Comma-separated entrypoint middleware chain. The commas are escaped when
+# passed through helm --set-string below (helm splits unescaped commas).
+MIDDLEWARES="crowdsec@file,rate-limit@file,body-limit@file,security-headers@file"
+
 echo "=== Deploying public Traefik on IPv6 ==="
 echo "  Detecting static IPv6 address on $SERVER..."
 PUBLIC_IPV6=$(ssh "$SSH_USER@$SERVER" \
@@ -47,8 +51,12 @@ else
 fi
 export CF_TRUSTED_IPS
 
-# Remove orphaned Helm release secrets from previous failed installs
-kubectl get secrets -n traefik -l "name=traefik-public,owner=helm" -o name 2>/dev/null | xargs -r kubectl delete -n traefik 2>/dev/null || true
+# Remove only failed or pending Helm release secrets from previous installs.
+# Keep deployed and superseded secrets: they carry the history needed for
+# `helm rollback`.
+kubectl get secrets -n traefik \
+  -l "name=traefik-public,owner=helm,status in (failed,pending-install,pending-upgrade,pending-rollback)" \
+  -o name 2>/dev/null | xargs -r kubectl delete -n traefik 2>/dev/null || true
 
 helm repo add traefik https://traefik.github.io/charts --force-update > /dev/null
 
@@ -63,17 +71,21 @@ kubectl create secret generic crowdsec-bouncer-key \
   --from-literal=key="$CROWDSEC_BOUNCER_KEY" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
-# Generate the CrowdSec dynamic config from the template, substituting the
-# Cloudflare ranges into the middleware's forwardedHeadersTrustedIPs (the
-# plugin keeps the first X-Forwarded-For entry outside these ranges = the real
-# client IP). awk -v avoids delimiter issues with IPv6 ':' and CIDR '/'.
+# Generate the dynamic config from the template, substituting the Cloudflare
+# ranges into the CrowdSec middleware's forwardedHeadersTrustedIPs and the
+# rate-limit middleware's excludedIPs (both keep the real client IP behind
+# Cloudflare). awk -v avoids delimiter issues with IPv6 ':' and CIDR '/'.
 CROWDSEC_DYNAMIC_FILE="$(mktemp)"
 trap 'rm -f "$CROWDSEC_DYNAMIC_FILE"' EXIT
 CF_TRUSTED_IPS_YAML="$(printf '%s\n' "$CF_TRUSTED_IPS" | tr ',' '\n' | sed 's|^|          - |')"
-awk -v list="$CF_TRUSTED_IPS_YAML" '
+awk -v list="$CF_TRUSTED_IPS_YAML" -v flow="$CF_TRUSTED_IPS" '
   /forwardedHeadersTrustedIPs: __CF_TRUSTED_IPS__/ {
     print "          forwardedHeadersTrustedIPs:"
     print list
+    next
+  }
+  /excludedIPs: __CF_TRUSTED_IPS__/ {
+    print "            excludedIPs: [" flow "]"
     next
   }
   { print }
@@ -97,7 +109,7 @@ helm upgrade --install traefik-public traefik/traefik \
   --set-string "additionalArguments[3]=--entryPoints.web.http.redirections.entryPoint.scheme=https" \
   --set-string "additionalArguments[4]=--entryPoints.websecure.http.tls=true" \
   --set-string "additionalArguments[5]=--providers.file.filename=/config/crowdsec.yml" \
-  --set-string "additionalArguments[6]=--entryPoints.websecure.http.middlewares=crowdsec@file" \
+  --set-string "additionalArguments[6]=--entryPoints.websecure.http.middlewares=${MIDDLEWARES//,/\\,}" \
   --set-string "additionalArguments[7]=--accesslog=true" \
   --set-string "additionalArguments[8]=--accesslog.format=json" \
   --set-string "additionalArguments[9]=--entryPoints.websecure.forwardedHeaders.trustedIPs=${CF_TRUSTED_IPS//,/\\,}" > /dev/null

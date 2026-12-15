@@ -105,6 +105,11 @@ address `2001:861:8b91:6620::1000` via hostNetwork. Services opt-in with
 by external-dns (watches Ingress resources, creates AAAA records in
 Cloudflare for `*.ipv6.ingress.homelab.public.stephane-klein.info`).
 
+The `traefik-public` entrypoint applies CrowdSec, a 20 req/s rate limit, a
+20 MiB request body limit and security headers, with TLS 1.2 as the minimum.
+The Traefik chart is pinned to 43.3.0 in `scripts/deploy-traefik-public.sh`.
+See [`docs/agents/traefik-public.md`](docs/agents/traefik-public.md).
+
 ### Grafana
 
 [Grafana](https://grafana.com/) is a dashboard visualization tool deployed via
