@@ -29,11 +29,11 @@ kubectl create secret generic hindsight-config \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 echo "=== Deploying Hindsight ==="
-helmfile -f helmfile/helmfile.yaml.gotmpl apply
+helmfile -f helmfile/helmfile.yaml.gotmpl apply --selector name=hindsight
 
-echo "  Waiting for API to be ready..."
+echo "  Waiting for API to be ready (allows up to 10 minutes for migrations)..."
 kubectl rollout status deployment hindsight-api \
-  -n "$NAMESPACE" --timeout=180s > /dev/null
+  -n "$NAMESPACE" --timeout=900s > /dev/null
 
 echo "  Waiting for Control Plane to be ready..."
 kubectl rollout status deployment hindsight-control-plane \

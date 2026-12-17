@@ -9,10 +9,19 @@ postgresql:
 existingSecret: hindsight-config
 
 api:
+  # Migrations run before the API listens. Allow up to 10 minutes for the
+  # first start so liveness does not restart the pod during a migration.
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: 8888
+    periodSeconds: 10
+    failureThreshold: 60
   env:
     HINDSIGHT_API_LLM_PROVIDER: openai
     HINDSIGHT_API_LLM_BASE_URL: https://opencode.ai/zen/go/v1
-    HINDSIGHT_API_LLM_MODEL: deepseek-v4-flash
+    HINDSIGHT_API_LLM_MODEL: deepseek-v4.1-flash
+    HINDSIGHT_API_LLM_REASONING_EFFORT: medium
     HINDSIGHT_API_EMBEDDINGS_PROVIDER: openai
     HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL: https://api.deepinfra.com/v1/openai
     HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL: Qwen/Qwen3-Embedding-8B

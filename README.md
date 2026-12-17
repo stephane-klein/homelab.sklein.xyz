@@ -998,7 +998,7 @@ Hindsight use PostgreSQL with pgvector + pg_search ([ParadeDB](https://github.co
 
 | Component | Provider | Model | Price (as of 2026-07-01) |
 |---|---|---|---|
-| LLM | OpenCode Go | `deepseek-v4-flash` | via [OpenCode Go](https://opencode.ai/docs/en/go/#usage-limits) |
+| LLM | OpenCode Go | `deepseek-v4.1-flash` | via [OpenCode Go](https://opencode.ai/docs/en/go/#usage-limits) |
 | Embeddings | DeepInfra | `Qwen/Qwen3-Embedding-8B` (1024d) | $0.01 / 1M tokens |
 | Reranker | OpenRouter → Cohere | `cohere/rerank-4-fast` | $0.001 / search |
 
