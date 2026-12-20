@@ -812,6 +812,8 @@ This installs:
 - **kube-state-metrics** — Kubernetes cluster state metrics
 - **prometheus-node-exporter** — per-node system metrics (CPU, memory, disk)
 - **prometheus-process-exporter** — per-process CPU/memory metrics
+- **domain-exporter** — RDAP data for personal domains: expiration timestamp,
+  days remaining, registrar, nameservers and RDAP status
 - **vmagent** — lightweight scrape agent, sends data to VictoriaMetrics via remote write
 - **Grafana** — dashboard UI at `https://grafana.sklein.internal` (deployed via Helmfile)
 - **Custom dashboards** — deployed from `grafana/dashboards/`
@@ -865,6 +867,10 @@ sidecar watches these ConfigMaps and imports them automatically.
 - **Pod Overview** (`pod-overview.json`) — CPU and memory per pod/container,
   filterable by node and namespace, from the kubelet cAdvisor scrape
   (`container_*` metrics).
+- **Domain renewal** (`domain-expiry.json`) — days until renewal, expiration
+  date, registrar, nameservers and RDAP status for the personal domains, from
+  `domain-exporter` (`domain_*` metrics). The thresholds are 90 days (green),
+  60 days (yellow), 30 days (orange) and below 30 days (red).
 
 **Push (local → cluster):**
 

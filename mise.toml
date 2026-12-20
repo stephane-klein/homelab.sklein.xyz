@@ -205,7 +205,7 @@ description = "Build the Fedora CoreOS ISO for nuc-i7-gen11"
 run = "fnox exec --only 'NUC_I7_GEN11_*' -- ./nuc-i7-gen11/create-custom-iso.sh"
 
 [tasks.deploy-exporters]
-description = "Deploy kube-state-metrics, node-exporter, vmagent"
+description = "Deploy kube-state-metrics, node-exporter, process-exporter, blackbox, domain-exporter, vmagent"
 run = "scripts/deploy-exporters.sh"
 
 [tasks.destroy-exporters]

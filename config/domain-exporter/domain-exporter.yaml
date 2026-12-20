@@ -1,0 +1,307 @@
+# Domain expiry exporter — exposes domain registration data from RDAP.
+# Queries https://rdap.org/domain/<name> for every domain in DOMAINS on startup
+# and then every REFRESH_INTERVAL seconds (default 6 h). The last successful
+# result is kept in memory, and Prometheus text format is served on
+# :9301/metrics. Scraped by vmagent (see config/exporters/values.yaml) and
+# visualized in Grafana (grafana/dashboards/domain-expiry.json).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: domain-exporter
+  namespace: monitoring
+data:
+  exporter.py: |
+    #!/usr/bin/env python3
+    """Domain expiry exporter using RDAP (stdlib only, no external deps)."""
+    import json
+    import os
+    import re
+    import time
+    import urllib.parse
+    import urllib.request
+    from datetime import datetime, timezone
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Lock, Thread
+
+    DOMAINS = [d.strip() for d in os.environ.get("DOMAINS", "").split(",") if d.strip()]
+    REFRESH_INTERVAL = int(os.environ.get("REFRESH_INTERVAL", "21600"))
+    LISTEN = os.environ.get("LISTEN", "0.0.0.0:9301")
+    USER_AGENT = "homelab-domain-exporter/1.0"
+
+    _lock = Lock()
+    _data = {
+        domain: {
+            "expiry": 0,
+            "registrar": "",
+            "nameservers": [],
+            "success": 0,
+            "last_success": 0,
+        }
+        for domain in DOMAINS
+    }
+
+
+    def _parse_ts(value):
+        """Parse an RDAP date (ISO 8601) to Unix seconds, or 0 on error."""
+        if not value:
+            return 0
+        value = value.replace("Z", "+00:00")
+        value = re.sub(r"(\.\d{6})\d+", r"\1", value)
+        try:
+            dt = datetime.fromisoformat(value)
+        except ValueError:
+            return 0
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return int(dt.timestamp())
+
+
+    def _registrar(entities):
+        for entity in entities or []:
+            if "registrar" in (entity.get("roles") or []):
+                vcard = entity.get("vcardArray") or []
+                if len(vcard) > 1:
+                    for item in vcard[1]:
+                        if isinstance(item, list) and len(item) >= 4 and item[0] == "fn":
+                            return str(item[3])
+            found = _registrar(entity.get("entities"))
+            if found:
+                return found
+        return ""
+
+
+    def _fetch(domain):
+        url = "https://rdap.org/domain/" + urllib.parse.quote(domain)
+        req = urllib.request.Request(
+            url,
+            headers={"Accept": "application/rdap+json", "User-Agent": USER_AGENT},
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode())
+
+
+    def _parse(domain, payload):
+        expiry = 0
+        for event in payload.get("events") or []:
+            if event.get("eventAction") == "expiration":
+                expiry = _parse_ts(event.get("eventDate"))
+                if expiry:
+                    break
+        if not expiry:
+            raise ValueError("no expiration event in RDAP response")
+
+        registrar = _registrar(payload.get("entities")) or "unknown"
+        nameservers = sorted(
+            {
+                str(ns.get("ldhName", "")).lower()
+                for ns in payload.get("nameservers") or []
+                if ns.get("ldhName")
+            }
+        )
+        return {
+            "expiry": expiry,
+            "registrar": registrar,
+            "nameservers": nameservers,
+        }
+
+
+    def refresh():
+        for domain in DOMAINS:
+            try:
+                parsed = _parse(domain, _fetch(domain))
+            except Exception as exc:
+                print("[exporter] RDAP failed for %s: %s" % (domain, exc), flush=True)
+                with _lock:
+                    _data[domain]["success"] = 0
+                continue
+
+            now = int(time.time())
+            with _lock:
+                _data[domain] = {
+                    "expiry": parsed["expiry"],
+                    "registrar": parsed["registrar"],
+                    "nameservers": parsed["nameservers"],
+                    "success": 1,
+                    "last_success": now,
+                }
+            print(
+                "[exporter] %s: expiry=%d registrar=%r nameservers=%r"
+                % (domain, parsed["expiry"], parsed["registrar"], parsed["nameservers"]),
+                flush=True,
+            )
+
+
+    def _loop():
+        while True:
+            refresh()
+            time.sleep(REFRESH_INTERVAL)
+
+
+    def _esc(value):
+        return (
+            str(value)
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
+            .replace("\n", "\\n")
+        )
+
+
+    def render_metrics():
+        with _lock:
+            entries = sorted(_data.items())
+
+        lines = [
+            "# HELP domain_expiry_timestamp_seconds Unix timestamp (seconds) of the domain expiration date from RDAP.",
+            "# TYPE domain_expiry_timestamp_seconds gauge",
+        ]
+        for domain, entry in entries:
+            if entry["expiry"]:
+                lines.append(
+                    'domain_expiry_timestamp_seconds{domain="%s"} %d'
+                    % (_esc(domain), entry["expiry"])
+                )
+
+        lines += [
+            "# HELP domain_info Domain metadata from RDAP: registrar, nameservers, expiry date and RDAP status.",
+            "# TYPE domain_info gauge",
+        ]
+        for domain, entry in entries:
+            if entry["expiry"]:
+                expiry_date = datetime.fromtimestamp(
+                    entry["expiry"], tz=timezone.utc
+                ).strftime("%Y-%m-%d")
+                labels = (
+                    'domain="%s",registrar="%s",nameservers="%s",expiry="%s",rdap_status="%s"'
+                    % (
+                        _esc(domain),
+                        _esc(entry["registrar"]),
+                        _esc(",".join(entry["nameservers"])),
+                        expiry_date,
+                        "ok" if entry["success"] else "error",
+                    )
+                )
+                lines.append("domain_info{%s} 1" % labels)
+
+        lines += [
+            "# HELP domain_rdap_success 1 when the last RDAP query for the domain succeeded, 0 otherwise.",
+            "# TYPE domain_rdap_success gauge",
+            "# HELP domain_rdap_last_success_timestamp_seconds Unix timestamp (seconds) of the last successful RDAP query per domain.",
+            "# TYPE domain_rdap_last_success_timestamp_seconds gauge",
+        ]
+        for domain, entry in entries:
+            lines.append(
+                'domain_rdap_success{domain="%s"} %d'
+                % (_esc(domain), entry["success"])
+            )
+            lines.append(
+                'domain_rdap_last_success_timestamp_seconds{domain="%s"} %d'
+                % (_esc(domain), entry["last_success"])
+            )
+        return "\n".join(lines) + "\n"
+
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/metrics":
+                body = render_metrics().encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; version=0.0.4")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path == "/healthz":
+                body = b"ok\n"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+        def log_message(self, fmt, *args):
+            pass
+
+
+    def main():
+        Thread(target=_loop, daemon=True).start()
+        host, port = LISTEN.rsplit(":", 1)
+        server = ThreadingHTTPServer((host, int(port)), Handler)
+        print("[exporter] listening on %s" % LISTEN, flush=True)
+        server.serve_forever()
+
+
+    if __name__ == "__main__":
+        main()
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: domain-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: domain-exporter
+spec:
+  selector:
+    app.kubernetes.io/name: domain-exporter
+  ports:
+    - name: metrics
+      port: 9301
+      targetPort: 9301
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: domain-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: domain-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: domain-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: domain-exporter
+    spec:
+      containers:
+        - name: exporter
+          image: python:3.13-alpine
+          command: ["python", "/app/exporter.py"]
+          env:
+            - name: DOMAINS
+              value: "sklein.xyz,stephane-klein.info,harobed.org,charles-hugo.fr"
+            - name: REFRESH_INTERVAL
+              value: "21600"
+          volumeMounts:
+            - name: script
+              mountPath: /app
+          ports:
+            - containerPort: 9301
+              name: metrics
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      volumes:
+        - name: script
+          configMap:
+            name: domain-exporter

@@ -192,6 +192,15 @@ extraScrapeConfigs:
       - target_label: __address__
         replacement: blackbox-exporter.monitoring.svc:9115
 
+  # Domain expiry exporter in the monitoring namespace. It follows RDAP via
+  # rdap.org for the personal domains and caches the last successful result.
+  - job_name: domain-exporter
+    static_configs:
+      - targets: ['domain-exporter.monitoring.svc:9301']
+    relabel_configs:
+      - target_label: instance
+        replacement: domain-exporter
+
   # traefik-public runs with hostNetwork on nuc-i7-gen11. Its Prometheus
   # metrics entrypoint is bound on 192.168.1.126:9102 (9100 is node-exporter,
   # 9101 is the internal Traefik).
