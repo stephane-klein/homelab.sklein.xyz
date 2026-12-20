@@ -1,0 +1,23 @@
+[tasks.deploy]
+description = "Deploy Nextcloud + its CNPG database (https://nextcloud.sklein.internal)"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Nextcloud and its CNPG database"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Nextcloud and report drift"
+run = "scripts/diff.sh"
+
+[tasks.backup]
+description = "Trigger immediate CNPG Nextcloud backup"
+run = "scripts/backup.sh"
+
+[tasks.list-backups]
+description = "List CNPG Nextcloud backups"
+run = "scripts/list-backups.sh"
+
+[tasks.backup-data]
+description = "Trigger a manual run of the nextcloud-data-backup CronJob (restic -> Scaleway)"
+run = "scripts/backup-data.sh"

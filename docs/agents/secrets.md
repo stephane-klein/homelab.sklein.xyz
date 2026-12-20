@@ -19,6 +19,7 @@ apps/forgejo/runner/fnox.toml
 apps/crowdsec/fnox.toml
 apps/invidious/fnox.toml
 apps/the-artifact/fnox.toml
+apps/nextcloud/fnox.toml
 apps/toggl-pg-mirror/fnox.toml
 databases/memex/fnox.toml
 incus-server1/fnox.toml
@@ -242,6 +243,7 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `apps/crowdsec/fnox.toml` | `CROWDSEC_BLOCKLIST_BOUNCER_KEY`, `CROWDSEC_BLOCKLIST_MACHINE_PASSWORD`, `CROWDSEC_EXPORTER_MACHINE_PASSWORD`, `CROWDSEC_BOUNCER_KEY` |
 | `apps/invidious/fnox.toml` | `INVIDIOUS_HMAC_KEY`, `INVIDIOUS_COMPANION_KEY`, `INVIDIOUS_USER_PASSWORD` |
 | `apps/the-artifact/fnox.toml` | `ARTIFACT_S3_ACCESS_KEY`, `ARTIFACT_S3_SECRET_KEY`, `ARTIFACT_ENCRYPTION_KEY`, `ARTIFACT_SETUP_CODE`, `ARTIFACT_SMTP_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
+| `apps/nextcloud/fnox.toml` | `NEXTCLOUD_ADMIN_USERNAME`, `NEXTCLOUD_ADMIN_PASSWORD`, `NEXTCLOUD_REDIS_PASSWORD`, `NEXTCLOUD_SMTP_PASSWORD`, `NEXTCLOUD_RESTIC_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/toggl-pg-mirror/fnox.toml` | `TOGGL_API_TOKEN`, `TOGGL_ADMIN_TOKEN`, `TOGGL_SMTP_PASSWORD`, `TOGGL_USERS_JSON`, `MCP_READER_POSTGRES_PASSWORD` |
 | `databases/memex/fnox.toml` | `MCP_READER_POSTGRES_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `incus-server1/fnox.toml` | `INCUS_SERVER1_STEPHANE_PASSWORD`, `INCUS_SERVER1_WIFI_PSK`, `INCUS_SERVER1_INCUS_CLIENT_CERT` |

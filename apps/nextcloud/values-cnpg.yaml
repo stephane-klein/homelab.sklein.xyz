@@ -1,0 +1,57 @@
+# Helm values for the CloudNativePG cluster backing Nextcloud
+# (release `nextcloud-cluster`, chart `cnpg/cluster` 0.7.0).
+#
+# The chart names the Cluster resource after the release, so the operator
+# generates the application secret `nextcloud-cluster-app`. Nextcloud reads
+# its `username`, `password`, `host` and `dbname` keys (see `externalDatabase`
+# in values.yaml), and opens the database and owner named below through
+# `initdb`.
+#
+# Database backups go to the shared Scaleway bucket `homelab-nextcloud-backups`
+# under the `/nextcloud` prefix. The credentials secret
+# `nextcloud-cluster-backup-s3-creds` is created by scripts/deploy.sh from
+# Gopass (`homelab/scaleway/CNPG_BACKUPS_*`).
+
+type: postgresql
+mode: standalone
+version:
+  postgresql: "18"
+
+cluster:
+  instances: 1
+  storage:
+    size: 10Gi
+  # The vmagent `cnpg-cluster` scrape job picks up the pod labelled
+  # `cnpg.io/cluster`, on port 9187.
+  monitoring:
+    enabled: true
+    podMonitor:
+      enabled: false
+    prometheusRule:
+      enabled: false
+  # local-path binds the volume to the node, so pin the cluster to the same
+  # node as the Nextcloud application and its data volumes.
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  initdb:
+    database: nextcloud
+    owner: nextcloud
+
+backups:
+  enabled: true
+  provider: s3
+  destinationPath: "s3://homelab-nextcloud-backups/nextcloud/"
+  endpointURL: "https://s3.fr-par.scw.cloud"
+  s3:
+    bucket: homelab-nextcloud-backups
+    region: fr-par
+    path: /nextcloud
+  retentionPolicy: "30d"
+  scheduledBackups:
+    - name: nightly-backup
+      schedule: "0 30 2 * * *"
+      backupOwnerReference: self
+  secret:
+    create: false
+    name: nextcloud-cluster-backup-s3-creds

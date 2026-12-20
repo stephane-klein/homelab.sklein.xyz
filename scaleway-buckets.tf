@@ -15,3 +15,12 @@ resource "scaleway_object_bucket" "forgejo_backups" {
     purpose    = "forgejo-backups"
   }
 }
+
+resource "scaleway_object_bucket" "nextcloud_backups" {
+  name   = "homelab-nextcloud-backups"
+  region = "fr-par"
+  tags = {
+    managed-by = "opentofu"
+    purpose    = "nextcloud-backups"
+  }
+}

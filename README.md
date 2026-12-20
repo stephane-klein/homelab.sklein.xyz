@@ -118,6 +118,7 @@ Each application is a self-contained directory under
   - [`apps/forgejo/runner/`](./apps/forgejo/runner/) — Forgejo Actions CI runner (LXC instance on incus-server1) + build of its Fedora image
 - [`apps/tv-browser/`](./apps/tv-browser/) — web browser on the living-room Samsung The Frame (LXC instance on incus-server1, sway + LibreWolf, phone control over VNC)
 - [`apps/the-artifact/`](./apps/the-artifact/) — self-hosted hosting for the HTML pages coding agents publish over MCP, at `https://artifact.stephane-klein.info` (with its own CloudNativePG database and RustFS bucket)
+- [`apps/nextcloud/`](./apps/nextcloud/) — Nextcloud file sync and share at `https://nextcloud.sklein.internal` (with its own CloudNativePG database, Redis and backups on Scaleway Object Storage)
 - [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)
 
 My databases (see [`databases/README.md`](databases/README.md)):
@@ -133,7 +134,7 @@ Here are some service ideas I plan to deploy on my homelab.
 - [ ] [Deploy Netbird Reverse Proxy (self-hosted) on nuc-i7-gen11 for public HTTPS ingress](https://github.com/stephane-klein/homelab.sklein.xyz/issues/1)
 - [ ] **Internal certificate authority**: [step-ca](https://github.com/smallstep/certificates) [untested]
 - [ ] **GPS tracking server**: [gpstracker](https://git.fabiomanganiello.com/gpstracker) - connected to [GPSLogger for Android](https://github.com/mendhak/gpslogger/) [untested]
-- [ ] **File sync & share**: [Nextcloud](https://nextcloud.com/) - with backup on Scaleway Object Storage
+- [x] **File sync & share**: [Nextcloud](https://nextcloud.com/) — [deployed](apps/nextcloud/) at `https://nextcloud.sklein.internal` with backups on Scaleway Object Storage
 - [ ] **RSS feed reader**: [Miniflux](https://miniflux.app/)
 - [ ] **Virtual machine management**: [KubeVirt](https://kubevirt.io/) [untested]
   - [ ] **Development VM**: instance based on [sklein-devbox-chezmoi](https://github.com/stephane-klein/sklein-devbox-chezmoi) - to access OpenCode from my smartphone

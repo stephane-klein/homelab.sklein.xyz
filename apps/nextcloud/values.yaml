@@ -1,0 +1,218 @@
+# Helm values for Nextcloud (release `nextcloud`, chart `nextcloud/nextcloud`
+# 9.4.7, Nextcloud 35.0.4).
+#
+# Internal exposure only: https://nextcloud.sklein.internal through the
+# `traefik` internal ingress (Netbird VPN) and the private `homelab-ca` CA.
+# There is no Authelia ForwardAuth in front of Nextcloud: it manages its own
+# accounts, and sync clients cannot authenticate through a web form.
+#
+# The PostgreSQL database is the CNPG cluster declared in helmfile.yaml (see
+# values-cnpg.yaml). Redis is the chart's bundled subchart, used for cache and
+# file locking. Secrets are created by scripts/deploy.sh from Gopass.
+
+# Node pinning for the Nextcloud Deployment and its CronJob.
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+image:
+  # `apache` is the chart default flavor. The chart builds the image tag from
+  # its pinned appVersion (35.0.4).
+  flavor: apache
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+    # Adds the Strict-Transport-Security header through the Traefik Middleware
+    # declared in extraManifests below.
+    traefik.ingress.kubernetes.io/router.middlewares: nextcloud-hsts@kubernetescrd
+  path: /
+  pathType: Prefix
+  tls:
+    - secretName: nextcloud-tls
+      hosts:
+        - nextcloud.sklein.internal
+
+# One pod, Recreate strategy: local-path volumes are ReadWriteOnce and cannot
+# be mounted by two pods during a RollingUpdate.
+replicaCount: 1
+
+nextcloud:
+  host: nextcloud.sklein.internal
+  trustedDomains:
+    - nextcloud.sklein.internal
+  datadir: /var/www/html/data
+  strategy:
+    type: Recreate
+
+  # Admin login and Fastmail SMTP settings come from this Secret, created by
+  # scripts/deploy.sh from Gopass. The admin login is used only at first
+  # installation; later password changes live in Nextcloud.
+  existingSecret:
+    enabled: true
+    secretName: nextcloud-credentials
+    usernameKey: nextcloud-username
+    passwordKey: nextcloud-password
+    smtpHostKey: smtp-host
+    smtpUsernameKey: smtp-username
+    smtpPasswordKey: smtp-password
+
+  mail:
+    enabled: true
+    fromAddress: contact
+    domain: stephane-klein.info
+    smtp:
+      host: smtp.fastmail.com
+      secure: ssl
+      port: 465
+      authtype: LOGIN
+      name: stephane_klein@fastmail.com
+
+  # Custom Nextcloud configuration. Declaring `configs` makes the chart also
+  # render the `defaultConfigs` files (htaccess, pretty URLs, APCu,
+  # autoconfig, Redis, reverse proxy, SMTP, metrics).
+  configs:
+    zz-nextcloud-proxy.config.php: |-
+      <?php
+      $CONFIG = array (
+        'trusted_proxies' => array('10.42.0.0/16', '10.43.0.0/16'),
+        'overwriteprotocol' => 'https',
+        'overwrite.cli.url' => 'https://nextcloud.sklein.internal',
+      );
+    zz-nextcloud-settings.config.php: |-
+      <?php
+      $CONFIG = array (
+        'maintenance_window_start' => 1,
+        'default_phone_region' => 'FR',
+        'serverid' => 1,
+      );
+
+  # PHP limits for large uploads. The internal Traefik has no request body
+  # limit; these settings are the effective ceiling.
+  phpConfigs:
+    zz-nextcloud-limits.ini: |-
+      memory_limit = 512M
+      upload_max_filesize = 10G
+      post_max_size = 10G
+      max_execution_time = 3600
+      max_input_time = 3600
+
+# Sets OVERWRITEPROTOCOL=https too; the same value is in
+# zz-nextcloud-proxy.config.php above.
+phpClientHttpsFix:
+  enabled: true
+  protocol: https
+
+# Extra Traefik Middleware attached to the Nextcloud Ingress by annotation
+# (nextcloud-hsts@kubernetescrd). includeSubdomains and preload stay false so
+# only nextcloud.sklein.internal receives HSTS.
+extraManifests:
+  - |
+    apiVersion: traefik.io/v1alpha1
+    kind: Middleware
+    metadata:
+      name: hsts
+      namespace: nextcloud
+    spec:
+      headers:
+        stsSeconds: 15552000
+        stsIncludeSubdomains: false
+        stsPreload: false
+
+# CloudNativePG cluster (release `nextcloud-cluster`). The operator generates
+# `nextcloud-cluster-app`; the chart reads username, password, host and dbname
+# from that Secret. No database password appears in this file.
+externalDatabase:
+  enabled: true
+  type: postgresql
+  existingSecret:
+    enabled: true
+    secretName: nextcloud-cluster-app
+    usernameKey: username
+    passwordKey: password
+    hostKey: host
+    databaseKey: dbname
+
+# Bundled subcharts that stay off: no MariaDB, no embedded PostgreSQL, no
+# SQLite, no Collabora, no Imaginary.
+internalDatabase:
+  enabled: false
+mariadb:
+  enabled: false
+postgresql:
+  enabled: false
+collabora:
+  enabled: false
+imaginary:
+  enabled: false
+
+# Redis for cache and file locking only. One standalone pod, no persistence:
+# a restart loses the cache and Nextcloud rebuilds it. The password comes from
+# the `nextcloud-redis` Secret created by scripts/deploy.sh.
+redis:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: true
+    existingSecret: nextcloud-redis
+    existingSecretPasswordKey: redis-password
+  master:
+    persistence:
+      enabled: false
+    nodeSelector:
+      kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+
+# Background tasks every 5 minutes as a Kubernetes CronJob. The CronJob pod
+# inherits nodeSelector above, so it mounts the local-path volumes on the same
+# node as the Nextcloud pod.
+cronjob:
+  enabled: true
+  type: cronjob
+  cronjob:
+    schedule: "*/5 * * * *"
+    # Run as www-data (id 33), the same user as the web server and the owner
+    # of the local-path volumes.
+    securityContext:
+      runAsUser: 33
+      runAsGroup: 33
+      runAsNonRoot: true
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+
+# Persistent volumes. `persistence` holds config, custom apps and themes;
+# `nextcloudData` holds user files. Both PVCs use local-path and carry
+# `helm.sh/resource-policy: keep` from the chart, so a Helm destroy leaves
+# them in place.
+persistence:
+  enabled: true
+  storageClass: local-path
+  size: 5Gi
+  nextcloudData:
+    enabled: true
+    storageClass: local-path
+    size: 100Gi
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
+
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  failureThreshold: 30

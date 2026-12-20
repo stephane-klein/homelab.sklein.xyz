@@ -1,0 +1,37 @@
+# Helmfile for Nextcloud: its CloudNativePG database and the application.
+#
+# Two releases, applied in order:
+#   1. `nextcloud-cluster` — CNPG PostgreSQL 18 cluster (chart `cnpg/cluster`).
+#      The release name gives the Cluster resource its name, so the generated
+#      app secret is `nextcloud-cluster-app`.
+#   2. `nextcloud` — the official Nextcloud chart, with its bundled Redis
+#      subchart enabled in values.yaml.
+#
+# Secrets are created by scripts/deploy.sh from Gopass, never by Helm:
+#   - nextcloud-credentials              (admin login + Fastmail SMTP)
+#   - nextcloud-redis                    (redis-password)
+#   - nextcloud-cluster-backup-s3-creds  (CNPG and restic S3 credentials)
+#   - nextcloud-restic                   (restic-password)
+
+repositories:
+  - name: cnpg
+    url: https://cloudnative-pg.github.io/charts
+  - name: nextcloud
+    url: https://nextcloud.github.io/helm/
+
+releases:
+  - name: nextcloud-cluster
+    namespace: nextcloud
+    createNamespace: true
+    chart: cnpg/cluster
+    version: 0.7.0
+    values:
+      - values-cnpg.yaml
+
+  - name: nextcloud
+    namespace: nextcloud
+    createNamespace: true
+    chart: nextcloud/nextcloud
+    version: 9.4.7
+    values:
+      - values.yaml

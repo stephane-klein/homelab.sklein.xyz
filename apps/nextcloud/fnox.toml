@@ -1,0 +1,24 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+NEXTCLOUD_ADMIN_USERNAME = { provider = "gopass", value = "homelab/nextcloud/admin/username", description = "Nextcloud initial admin login" }
+NEXTCLOUD_ADMIN_PASSWORD = { provider = "gopass", value = "homelab/nextcloud/admin/password", description = "Nextcloud initial admin password" }
+NEXTCLOUD_REDIS_PASSWORD = { provider = "gopass", value = "homelab/nextcloud/redis/password", description = "Redis password for Nextcloud cache and file locking" }
+NEXTCLOUD_SMTP_PASSWORD = { provider = "gopass", value = "homelab/nextcloud/smtp/password", description = "Fastmail app password for Nextcloud email" }
+NEXTCLOUD_RESTIC_PASSWORD = { provider = "gopass", value = "homelab/nextcloud/restic/password", description = "Restic repository encryption password for Nextcloud data backups" }
+CNPG_BACKUPS_ACCESS_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY", description = "Scaleway object storage access key for CNPG and restic backups" }
+CNPG_BACKUPS_SECRET_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_SECRET_KEY", description = "Scaleway object storage secret key for CNPG and restic backups" }

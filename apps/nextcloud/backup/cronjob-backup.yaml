@@ -1,0 +1,116 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nextcloud-data-backup
+  namespace: nextcloud
+spec:
+  # Daily at 03:00 Europe/Paris, after the CNPG nightly backup (02:30).
+  schedule: "0 3 * * *"
+  timeZone: "Europe/Paris"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 86400
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          # The nextcloud-data and nextcloud-main PVCs are local-path volumes
+          # bound to nuc-i7-gen11. The backup pod must run on that node.
+          nodeSelector:
+            kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+          securityContext:
+            # Read the Nextcloud volumes, owned by www-data (id 33).
+            fsGroup: 33
+            fsGroupChangePolicy: OnRootMismatch
+          containers:
+            - name: restic
+              image: docker.io/restic/restic:0.20.0
+              securityContext:
+                runAsUser: 33
+                runAsGroup: 33
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: "s3:https://s3.fr-par.scw.cloud/homelab-nextcloud-backups/restic"
+                - name: AWS_DEFAULT_REGION
+                  value: fr-par
+                - name: HOME
+                  value: /tmp
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/restic-cache
+                - name: RESTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: nextcloud-restic
+                      key: restic-password
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: nextcloud-cluster-backup-s3-creds
+                      key: ACCESS_KEY_ID
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: nextcloud-cluster-backup-s3-creds
+                      key: ACCESS_SECRET_KEY
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+
+                  # The repository is created on the first run. Later runs
+                  # reuse it; snapshots are incremental and deduplicated.
+                  restic cat config > /dev/null 2>&1 || restic init
+
+                  # Whitelist: only sauvegarde/ folders under each user's
+                  # files are backed up from the data volume. The glob expands
+                  # to one path per user who created the folder.
+                  set -- /nextcloud-data/data/*/files/sauvegarde
+                  if [ ! -d "$1" ]; then
+                    echo "No sauvegarde/ folder found under /nextcloud-data/data/*/files; refusing to create a backup." >&2
+                    exit 1
+                  fi
+
+                  # --host keeps every snapshot in the same forget group.
+                  restic backup --host nextcloud \
+                    /nextcloud-main "$@" \
+                    --exclude /nextcloud-main/tmp
+
+                  # Keep 7 daily, 4 weekly and 3 monthly snapshots.
+                  restic forget --prune \
+                    --keep-daily 7 \
+                    --keep-weekly 4 \
+                    --keep-monthly 3
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: nextcloud-main
+                  mountPath: /nextcloud-main
+                  readOnly: true
+                - name: nextcloud-data
+                  mountPath: /nextcloud-data
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: nextcloud-main
+              persistentVolumeClaim:
+                claimName: nextcloud-nextcloud
+                readOnly: true
+            - name: nextcloud-data
+              persistentVolumeClaim:
+                claimName: nextcloud-nextcloud-data
+                readOnly: true
+            - name: tmp
+              emptyDir: {}
