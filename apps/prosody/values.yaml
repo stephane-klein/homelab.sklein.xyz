@@ -32,9 +32,10 @@ ingressRouteTCP:
     - websecure4
 
 resources:
+  # Measured over a short window: p95 below 1m CPU, 8Mi memory.
   requests:
-    cpu: 50m
-    memory: 64Mi
+    cpu: 10m
+    memory: 32Mi
   limits:
     cpu: 500m
-    memory: 256Mi
+    memory: 128Mi

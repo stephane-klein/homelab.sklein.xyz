@@ -9,6 +9,14 @@ postgresql:
 existingSecret: hindsight-config
 
 api:
+  # Measured over 14 days: p95 16m CPU, 434Mi memory.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 1Gi
   # Migrations run before the API listens. Allow up to 10 minutes for the
   # first start so liveness does not restart the pod during a migration.
   startupProbe:
@@ -33,6 +41,16 @@ api:
     HINDSIGHT_API_RERANKER_OPENROUTER_MODEL: cohere/rerank-4-fast
     HINDSIGHT_API_MCP_ENABLED: "true"
     HINDSIGHT_MCP_BANK_ID: default
+
+controlPlane:
+  # Measured over 14 days: p95 5m CPU, 112Mi memory.
+  resources:
+    requests:
+      cpu: 25m
+      memory: 160Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
 
 ingress:
   enabled: true

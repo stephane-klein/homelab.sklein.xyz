@@ -26,9 +26,10 @@ eso:
   clusterSecretStoreName: kubernetes-cnpg-memex
 
 resources:
+  # Measured over a short window: p95 1m CPU, 81Mi memory.
   requests:
-    cpu: 200m
-    memory: 256Mi
+    cpu: 10m
+    memory: 128Mi
   limits:
     cpu: 800m
     memory: 512Mi

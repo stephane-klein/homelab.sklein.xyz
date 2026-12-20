@@ -29,6 +29,15 @@ metrics:
 
 optimizeForMemorySize: true
 
+# Measured over a short window: p95 4m CPU, 45Mi memory.
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    cpu: null
+    memory: 128Mi
+
 seed:
   enabled: true
 

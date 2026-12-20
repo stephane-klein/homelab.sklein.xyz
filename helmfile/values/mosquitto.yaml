@@ -1,3 +1,11 @@
+# Measured over 14 days: p95 below 1m CPU, 23Mi memory.
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
 auth:
   enabled: false
 service:

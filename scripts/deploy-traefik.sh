@@ -10,6 +10,7 @@ helm repo add jetstack https://charts.jetstack.io --force-update > /dev/null
 helm upgrade --install cert-manager jetstack/cert-manager \
   --namespace cert-manager --create-namespace \
   --version v1.21.3 \
+  -f config/cert-manager/values.yaml \
   --set crds.enabled=true > /dev/null
 
 : "${HOMELAB_CA_CERT:?HOMELAB_CA_CERT is missing (run through fnox exec)}"
@@ -73,6 +74,7 @@ helm upgrade --install traefik traefik/traefik \
   --namespace traefik --create-namespace \
   --version "$TRAEFIK_CHART_VERSION" \
   --force-conflicts \
+  -f config/traefik/values.yaml \
   --set hostNetwork=true \
   --set deployment.dnsPolicy=ClusterFirstWithHostNet \
   --set deployment.replicas=1 \

@@ -94,6 +94,13 @@ persistence:
 pod:
   kind: Deployment
   replicas: 1
+  # Measured over 14 days: p95 below 1m CPU, 68Mi memory.
+  resources:
+    requests:
+      cpu: 10m
+      memory: 96Mi
+    limits:
+      memory: 192Mi
   extraVolumes:
     - name: users
       configMap:

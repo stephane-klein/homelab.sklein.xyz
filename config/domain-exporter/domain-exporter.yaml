@@ -294,13 +294,14 @@ spec:
               port: metrics
             initialDelaySeconds: 10
             periodSeconds: 30
+          # Measured over 14 days: p95 below 1m CPU, 15Mi memory.
           resources:
             requests:
-              cpu: 50m
-              memory: 64Mi
+              cpu: 10m
+              memory: 32Mi
             limits:
               cpu: 200m
-              memory: 128Mi
+              memory: 64Mi
       volumes:
         - name: script
           configMap:

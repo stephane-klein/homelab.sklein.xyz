@@ -210,6 +210,7 @@ protected.
 
 - [`docs/agents/`](docs/agents/) — operational snapshots of subsystems (loaded on demand by the agent)
 - [`docs/agents/helmfile-apps.md`](docs/agents/helmfile-apps.md) — per-application Helmfile deployment pattern
+- [`docs/agents/resource-sizing.md`](docs/agents/resource-sizing.md) — Kubernetes CPU and memory sizing policy and audit
 - [`docs/agents/secrets.md`](docs/agents/secrets.md) — Gopass and Fnox secret management
 - [`docs/decisions/`](docs/decisions/) — architecture decision records
 - [`docs/runbooks/`](docs/runbooks/) — operational runbooks (maintenance, recovery, one-shot procedures)

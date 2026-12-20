@@ -204,9 +204,10 @@ persistence:
     size: 100Gi
 
 resources:
+  # Measured over a short window: p95 31m CPU, 183Mi memory.
   requests:
-    cpu: 250m
-    memory: 512Mi
+    cpu: 50m
+    memory: 256Mi
   limits:
     cpu: "2"
     memory: 2Gi

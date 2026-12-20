@@ -12,13 +12,14 @@ server:
     # refuses to update, so the StatefulSet must be recreated with
     # --cascade=orphan.
     size: 50Gi
+  # Measured over 14 days: p95 12m CPU, 424Mi memory, max 485Mi.
+  # The previous 512Mi limit was too close to the working set.
   resources:
     requests:
-      cpu: 200m
-      memory: 256Mi
-    limits:
-      cpu: 500m
+      cpu: 50m
       memory: 512Mi
+    limits:
+      memory: 1Gi
   ingress:
     enabled: true
     annotations:

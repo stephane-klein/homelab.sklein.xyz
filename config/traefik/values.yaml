@@ -1,0 +1,7 @@
+# Measured over 14 days: p95 3m CPU, 52Mi memory, max 88m CPU.
+resources:
+  requests:
+    cpu: 25m
+    memory: 96Mi
+  limits:
+    memory: 192Mi

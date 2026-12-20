@@ -5,7 +5,34 @@ cd "$(dirname "$0")/../"
 
 echo "=== Deploying whoami-public ==="
 
-kubectl create deployment whoami-public --image=traefik/whoami --port=80 --dry-run=client -o yaml | kubectl apply -f - > /dev/null
+cat <<'EOF' | kubectl apply -f - > /dev/null
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whoami-public
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: whoami-public
+  template:
+    metadata:
+      labels:
+        app: whoami-public
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+EOF
 kubectl expose deployment whoami-public --port=80 --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 cat <<EOF | kubectl apply -f - > /dev/null

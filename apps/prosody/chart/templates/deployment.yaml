@@ -87,7 +87,6 @@ spec:
               cpu: 10m
               memory: 16Mi
             limits:
-              cpu: 50m
               memory: 32Mi
           command: ["/bin/sh", "-c"]
           args:

@@ -23,6 +23,12 @@ version:
 
 cluster:
   instances: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 112Mi
+    limits:
+      memory: 256Mi
   storage:
     size: 10Gi
   enableSuperuserAccess: true
@@ -85,9 +91,10 @@ persistence:
   storageClass: local-path
 
 resources:
+  # Measured over 14 days: p95 2m CPU, 102Mi memory.
   requests:
-    cpu: 200m
-    memory: 512Mi
+    cpu: 25m
+    memory: 160Mi
   limits:
     cpu: "2"
     memory: 2Gi

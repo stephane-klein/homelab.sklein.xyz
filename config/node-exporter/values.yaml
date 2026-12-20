@@ -1,0 +1,7 @@
+# Measured over 14 days: p95 2m CPU, 28Mi memory on nuc-i7-gen11.
+resources:
+  requests:
+    cpu: 10m
+    memory: 48Mi
+  limits:
+    memory: 96Mi

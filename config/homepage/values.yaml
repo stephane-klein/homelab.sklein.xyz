@@ -18,6 +18,14 @@ ingress:
 image:
   tag: v1.13.2
 
+# Measured over a short window: p95 below 1m CPU, 139Mi memory.
+resources:
+  requests:
+    cpu: 10m
+    memory: 176Mi
+  limits:
+    memory: 320Mi
+
 env:
   - name: HOMEPAGE_ALLOWED_HOSTS
     value: homepage.sklein.internal

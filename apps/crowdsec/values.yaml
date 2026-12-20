@@ -3,12 +3,30 @@ container_runtime: containerd
 
 lapi:
   replicas: 1
+  # Measured over 14 days: p95 52m CPU, 201Mi memory. Keep the request close to
+  # the p95 and leave CPU unlimited to avoid CFS throttling.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: null
+      memory: 512Mi
   persistentVolume:
     data:
       enabled: true
       size: 1Gi
 
 agent:
+  # Measured over 14 days: p95 1.5m CPU, 67Mi memory. The chart default of
+  # 500m CPU requests blocked scheduling on nuc-i7-gen11.
+  resources:
+    requests:
+      cpu: 25m
+      memory: 96Mi
+    limits:
+      cpu: null
+      memory: 256Mi
   acquisition:
     # Read the access logs of the public Traefik pod (release name is
     # traefik-public, hence podName traefik-public-*).

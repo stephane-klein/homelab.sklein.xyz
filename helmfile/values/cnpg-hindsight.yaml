@@ -6,6 +6,12 @@ version:
 cluster:
   instances: 1
   postgresUID: 999
+  resources:
+    requests:
+      cpu: 25m
+      memory: 304Mi
+    limits:
+      memory: 768Mi
   postgresGID: 999
   postgresql:
     shared_preload_libraries:

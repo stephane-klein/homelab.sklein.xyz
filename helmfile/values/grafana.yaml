@@ -1,6 +1,15 @@
 admin:
   existingSecret: grafana-admin
 
+# Measured over 14 days: Grafana p95 4m CPU, 101Mi memory (max 289Mi);
+# dashboard sidecar p95 1m CPU, 74Mi memory.
+resources:
+  requests:
+    cpu: 25m
+    memory: 160Mi
+  limits:
+    memory: 512Mi
+
 datasources:
   datasources.yaml:
     apiVersion: 1
@@ -12,6 +21,12 @@ datasources:
         isDefault: true
 
 sidecar:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 96Mi
+    limits:
+      memory: 160Mi
   dashboards:
     enabled: true
     label: grafana_dashboard

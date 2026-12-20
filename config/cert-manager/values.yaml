@@ -1,0 +1,24 @@
+# Measured over 14 days: controller p95 1m CPU / 33Mi, cainjector 1m / 32Mi,
+# webhook 1m / 18Mi. No CPU limits: bursty work is throttled by a 50m limit.
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 64Mi
+
+cainjector:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 48Mi
+    limits:
+      memory: 96Mi

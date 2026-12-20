@@ -1,25 +1,25 @@
+# Measured over 14 days: main p95 56Mi memory, webhook 30Mi,
+# cert-controller 117Mi (max 118Mi, close to the old 120Mi limit).
+# CPU limits were removed: the old 50m limits throttled bursts.
 resources:
   requests:
     cpu: 10m
-    memory: 32Mi
+    memory: 80Mi
   limits:
-    cpu: 50m
-    memory: 120Mi
+    memory: 160Mi
 
 webhook:
   resources:
     requests:
       cpu: 10m
-      memory: 32Mi
+      memory: 48Mi
     limits:
-      cpu: 50m
-      memory: 120Mi
+      memory: 96Mi
 
 certController:
   resources:
     requests:
       cpu: 10m
-      memory: 32Mi
+      memory: 144Mi
     limits:
-      cpu: 50m
-      memory: 120Mi
+      memory: 256Mi

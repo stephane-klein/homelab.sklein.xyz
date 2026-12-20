@@ -7,6 +7,14 @@ fullnameOverride: blackbox-exporter
 hostNetwork: true
 dnsPolicy: ClusterFirstWithHostNet
 
+# Measured over 14 days: p95 1m CPU, 21Mi memory.
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
 nodeSelector:
   kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
 

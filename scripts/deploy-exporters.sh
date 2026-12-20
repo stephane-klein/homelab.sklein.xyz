@@ -12,7 +12,8 @@ echo ""
 echo "=== Deploying kube-state-metrics ==="
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update > /dev/null
 helm upgrade --install kube-state-metrics prometheus-community/kube-state-metrics \
-  --namespace "$NAMESPACE" --create-namespace > /dev/null
+  --namespace "$NAMESPACE" --create-namespace \
+  -f config/kube-state-metrics/values.yaml > /dev/null
 
 echo "  Waiting for kube-state-metrics to be ready..."
 kubectl wait --for=condition=Available deployment \
@@ -22,7 +23,8 @@ kubectl wait --for=condition=Available deployment \
 echo ""
 echo "=== Deploying node-exporter ==="
 helm upgrade --install node-exporter prometheus-community/prometheus-node-exporter \
-  --namespace "$NAMESPACE" > /dev/null
+  --namespace "$NAMESPACE" \
+  -f config/node-exporter/values.yaml > /dev/null
 
 echo ""
 echo "=== Deploying process-exporter (per-process CPU/memory) ==="

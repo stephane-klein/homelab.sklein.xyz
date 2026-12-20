@@ -81,9 +81,10 @@ thumbnails:
 # One worker: `resources.limits.cpu` is unset, so the chart runs a single
 # Node.js process (about 250 MiB) next to Chromium.
 resources:
+  # Measured over a short window: p95 4m CPU, 204Mi memory.
   requests:
-    cpu: 200m
-    memory: 512Mi
+    cpu: 25m
+    memory: 256Mi
   limits:
     memory: 1536Mi
 

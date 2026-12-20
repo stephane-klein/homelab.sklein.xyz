@@ -10,6 +10,7 @@ helm upgrade --install cnpg cnpg/cloudnative-pg \
   --namespace cnpg-system --create-namespace \
   --version 0.28.3 \
   --set-json 'nodeSelector={"kubernetes.io/hostname":"nuc-i7-gen11.homelab.stephane-klein.info"}' \
+  --set-json 'resources={"requests":{"cpu":"10m","memory":"96Mi"},"limits":{"memory":"192Mi"}}' \
   --set crds.create=true > /dev/null
 
 echo "  Waiting for CloudNativePG operator to be ready..."

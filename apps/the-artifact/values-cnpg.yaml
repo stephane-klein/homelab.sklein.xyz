@@ -18,6 +18,12 @@ version:
 
 cluster:
   instances: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 112Mi
+    limits:
+      memory: 256Mi
   storage:
     size: 10Gi
   # The vmagent `cnpg-cluster` scrape job picks up the pod labelled

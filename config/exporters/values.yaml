@@ -1,3 +1,11 @@
+# Measured over a short window: p95 33m CPU, 101Mi memory.
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
 # The chart default scrapes every 10 s. 30 s keeps enough resolution for a
 # homelab and divides the samples written by three.
 config:

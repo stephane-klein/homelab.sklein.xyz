@@ -8,6 +8,14 @@
 
 hostNetwork: true
 
+# Measured over 14 days: p95 4m CPU, 95Mi memory, max 97m CPU.
+resources:
+  requests:
+    cpu: 25m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
 # hostNetwork with fixed ports cannot roll out with RollingUpdate (the new pod
 # cannot bind the ports until the old pod is gone). Recreate avoids the
 # rollout deadlock.

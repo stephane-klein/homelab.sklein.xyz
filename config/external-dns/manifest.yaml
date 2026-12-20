@@ -79,3 +79,10 @@ spec:
                 secretKeyRef:
                   name: cloudflare-api-token
                   key: CF_API_TOKEN
+          # Measured over 14 days: p95 below 1m CPU, 73Mi memory.
+          resources:
+            requests:
+              cpu: 10m
+              memory: 96Mi
+            limits:
+              memory: 192Mi
