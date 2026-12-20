@@ -26,7 +26,8 @@ subdomain of the same zone, which still separates the hosts and the cookies.
      0.7.0), 10 Gi on `nuc-i3-gen5`, nightly S3 backup.
   2. `rustfs` — RustFS 1.0.4 in standalone mode (chart `rustfs/rustfs`): one
      pod, one 20 Gi `local-path` PVC, Service `rustfs-svc:9000`.
-  3. `the-artifact` — the application (OCI chart 1.2.0).
+  3. `the-artifact` — the application (OCI chart 1.4.0), with the AI editor
+     turned off (`ai.enabled: false` in `values.yaml`).
 - [`values-cnpg.yaml`](./values-cnpg.yaml) — database and its backup.
 - [`values-rustfs.yaml`](./values-rustfs.yaml) — object storage.
 - [`values.yaml`](./values.yaml) — application, ingress, SMTP, thumbnails.

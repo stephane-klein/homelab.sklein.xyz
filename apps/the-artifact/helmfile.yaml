@@ -44,6 +44,6 @@ releases:
     namespace: the-artifact
     createNamespace: true
     chart: oci://ghcr.io/andidev30/charts/the-artifact
-    version: 1.2.0
+    version: 1.4.0
     values:
       - values.yaml

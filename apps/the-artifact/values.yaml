@@ -1,5 +1,5 @@
 # Helm values for The Artifact (release `the-artifact`, chart
-# `oci://ghcr.io/andidev30/charts/the-artifact` 1.2.0).
+# `oci://ghcr.io/andidev30/charts/the-artifact` 1.4.0).
 #
 # Public exposure: `traefik-public` (IPv6 ::1000 and IPv4 176.142.86.141), TLS
 # from the `letsencrypt-public` ClusterIssuer, A and AAAA records created by
@@ -65,6 +65,11 @@ smtp:
 
 # ENCRYPTION_KEY, SETUP_CODE and SMTP_PASS. Created by scripts/deploy.sh.
 existingSecret: the-artifact-settings
+
+# The AI editor stays off: pages are edited through the MCP agent only.
+# The chart injects AI_ENABLED=false and keeps AI_ALLOWED_HOSTS empty.
+ai:
+  enabled: false
 
 # Gallery thumbnails, `inspect_artifact` and PDF export need Chromium with its
 # sandbox on, which needs the seccomp profile installed on the nodes by
