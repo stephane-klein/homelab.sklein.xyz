@@ -5,6 +5,14 @@
 - **All project content must be in English**: source code, comments, commit messages, and documentation.
 - **Human conversations in OpenCode remain in French**.
 
+## Repository Scope
+
+This repository documents and deploys only the workloads it manages.
+
+- Mention only the projects and components deployed by this repository.
+- Do not mention projects hosted on the homelab that are not deployed by this repository.
+- Do not include their names, namespaces, links, resource settings or recommendations in documentation, comments, commit messages or agent notes.
+
 ## Safety Rules
 
 - **Never run any `destroy-*` script or `helmfile destroy` command without explicit user confirmation** in the same conversation turn. Always ask first.
