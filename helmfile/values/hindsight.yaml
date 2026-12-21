@@ -39,6 +39,9 @@ api:
     HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER: icu
     HINDSIGHT_API_RERANKER_PROVIDER: openrouter
     HINDSIGHT_API_RERANKER_OPENROUTER_MODEL: cohere/rerank-4-fast
+    # Disable live sessions: no client uses them, and 1.4.0 fails the hourly
+    # session retention sweep with ConfigFieldAccessError.
+    HINDSIGHT_API_ENABLE_SESSIONS: "false"
     HINDSIGHT_API_MCP_ENABLED: "true"
     HINDSIGHT_MCP_BANK_ID: default
 
