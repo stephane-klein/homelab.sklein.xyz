@@ -8,7 +8,6 @@ NAMESPACE="hindsight"
 echo "=== Loading secrets ==="
 : "${HINDSIGHT_LLM_API_KEY:?HINDSIGHT_LLM_API_KEY is missing (run through fnox exec)}"
 : "${HINDSIGHT_MCP_TOKEN:?HINDSIGHT_MCP_TOKEN is missing (run through fnox exec)}"
-: "${HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY:?HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY is missing (run through fnox exec)}"
 : "${HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY:?HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY is missing (run through fnox exec)}"
 
 echo "=== Extracting CNPG app password ==="
@@ -25,7 +24,6 @@ kubectl create secret generic hindsight-config \
   --from-literal=HINDSIGHT_API_LLM_API_KEY="${HINDSIGHT_LLM_API_KEY}" \
   --from-literal=HINDSIGHT_API_MCP_AUTH_TOKEN="${HINDSIGHT_MCP_TOKEN}" \
   --from-literal=HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY="${HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY}" \
-  --from-literal=HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY="${HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY}" \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
 echo "=== Deploying Hindsight ==="

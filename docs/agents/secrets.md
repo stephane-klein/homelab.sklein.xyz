@@ -227,7 +227,6 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `HINDSIGHT_LLM_API_KEY` | `hindsight/llm_api_key` |
 | `HINDSIGHT_MCP_TOKEN` | `hindsight/mcp_token` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY` | `hindsight/deepinfra/apikey` |
-| `HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY` | `hindsight/openrouter` (line 1) |
 | `CNPG_BACKUPS_ACCESS_KEY` | `homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY` |
 | `CNPG_BACKUPS_SECRET_KEY` | `homelab/scaleway/CNPG_BACKUPS_SECRET_KEY` |
 | `FORGEJO_CONTAINER_REGISTRY_TOKEN` | `homelab/forgejo/container-registry-token` |

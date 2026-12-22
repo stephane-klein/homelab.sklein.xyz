@@ -1008,7 +1008,11 @@ Hindsight use PostgreSQL with pgvector + pg_search ([ParadeDB](https://github.co
 |---|---|---|---|
 | LLM | OpenCode Go | `deepseek-v4.1-flash` | via [OpenCode Go](https://opencode.ai/docs/en/go/#usage-limits) |
 | Embeddings | DeepInfra | `Qwen/Qwen3-Embedding-8B` (1024d) | $0.01 / 1M tokens |
-| Reranker | OpenRouter → Cohere | `cohere/rerank-4-fast` | $0.001 / search |
+| Reranker | `rrf` | Reciprocal Rank Fusion | $0, no external call |
+
+Hindsight uses `rrf`, which keeps the order produced by the retrieval stages. It loads no model and calls no external reranker. To restore OpenRouter reranking, set `HINDSIGHT_API_RERANKER_PROVIDER: openrouter` and `HINDSIGHT_API_RERANKER_OPENROUTER_MODEL: cohere/rerank-4-fast`. Restore `HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY` from Gopass `hindsight/openrouter` in `fnox.toml` and `scripts/deploy-hindsight.sh`.
+
+Decision record: [ADR 004](docs/decisions/2026-12_004-hindsight-rrf-reranker.md).
 
 Config: [`helmfile/values/hindsight.yaml`](helmfile/values/hindsight.yaml)
 
