@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Google Chrome
+Comment=Web browser
+Exec=/usr/bin/google-chrome-stable --start-maximized --disable-gpu --password-store=basic --no-first-run --no-default-browser-check
+Icon=google-chrome
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true
+X-GNOME-Autostart-enabled=true

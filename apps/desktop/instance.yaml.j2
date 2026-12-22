@@ -1,0 +1,75 @@
+# Declarative definition of the minimal desktop instance.
+#
+# Rendered by scripts/render.sh (secrets from fnox) into instance.yaml, then
+# applied with incus-apply on the incus1 remote.
+#
+# The instance is unprivileged. It does not take the GPU, sound, input devices
+# or a tty: GNOME runs in a headless user session and GNOME Remote Desktop
+# serves VNC and RDP.
+kind: instance
+name: desktop1
+image: images:fedora/45/cloud
+profiles:
+  - default
+description: Minimal GNOME desktop with Chrome (VNC and RDP)
+config:
+  limits.cpu: "4"
+  limits.memory: 4GiB
+  security.nesting: "true"
+  boot.autostart: "true"
+  cloud-init.user-data: |
+    #cloud-config
+    hostname: desktop1
+    fqdn: desktop1.homelab.stephane-klein.info
+    prefer_fqdn_over_hostname: true
+    create_hostname_file: true
+    package_update: true
+    users:
+      - name: stephane
+        gecos: Stephane Klein
+        groups:
+          - wheel
+        shell: /bin/bash
+        lock_passwd: true
+    write_files:
+      - path: /tmp/netbird-setup-key
+        content: "{{ ENV.NETBIRD_SETUP_KEY }}"
+        permissions: "0600"
+      - path: /etc/yum.repos.d/netbird.repo
+        content: |
+          [NetBird]
+          name=NetBird
+          baseurl=https://pkgs.netbird.io/yum/
+          enabled=1
+          gpgcheck=1
+          gpgkey=https://pkgs.netbird.io/yum/repodata/repomd.xml.key
+          repo_gpgcheck=1
+        permissions: "0644"
+      - path: /etc/yum.repos.d/google-chrome.repo
+        content: |
+          [google-chrome]
+          name=google-chrome
+          baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64
+          enabled=1
+          gpgcheck=1
+          gpgkey=https://dl.google.com/linux/linux_signing_key.pub
+        permissions: "0644"
+    runcmd:
+      # udisks2's %post scriptlet fails in an unprivileged container because
+      # udevadm cannot write to /sys/.../uevent. dnf then exits 1 even though
+      # every package is installed, so check rpm before failing cloud-init.
+      - [bash, -c, 'packages=(accountsservice gdm gnome-remote-desktop gnome-session-wayland-session gnome-shell google-noto-color-emoji-fonts google-noto-sans-fonts mesa-dri-drivers mesa-libEGL pipewire python3-gobject); dnf -y install "${packages[@]}" || { echo "dnf returned an error; checking that every package is installed"; rpm -q "${packages[@]}" >/dev/null; }']
+      - [dnf, -y, install, netbird, google-chrome-stable]
+      - [systemctl, disable, --now, gdm.service]
+      - [systemctl, enable, --now, netbird]
+      - [netbird, up, --setup-key, "{{ ENV.NETBIRD_SETUP_KEY }}"]
+      - [rm, -f, /tmp/netbird-setup-key]
+devices:
+  # The root volume is declared here so incus-apply keeps its size. The pool is
+  # shared by every instance on incus-server1: the size is a ceiling, not a
+  # reservation.
+  root:
+    type: disk
+    path: /
+    pool: default
+    size: 100GiB

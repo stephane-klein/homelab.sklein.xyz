@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Configure the headless GNOME desktop inside the instance. Runs as root.
+set -euo pipefail
+
+: "${VNC_PASSWORD:?VNC_PASSWORD is missing}"
+: "${RDP_PASSWORD:?RDP_PASSWORD is missing}"
+
+USER_NAME="stephane"
+USER_HOME="/home/${USER_NAME}"
+RDP_DIR="${USER_HOME}/.local/share/gnome-remote-desktop"
+
+echo "=== Provisioning the desktop session ==="
+
+# We use the GDM headless unit, not the display manager.
+systemctl disable --now gdm.service 2>/dev/null || true
+
+# gdm-headless-login-session reads the user session from AccountsService.
+systemctl enable --now accounts-daemon.service
+
+# Keep the systemd user manager and its session bus running at boot.
+loginctl enable-linger "${USER_NAME}"
+UID_STEPHANE="$(id -u "${USER_NAME}")"
+systemctl start "user@${UID_STEPHANE}.service"
+
+RUNTIME_DIR="/run/user/${UID_STEPHANE}"
+BUS_ADDRESS="unix:path=${RUNTIME_DIR}/bus"
+for _ in $(seq 1 50); do
+    [ -S "${RUNTIME_DIR}/bus" ] && break
+    sleep 0.2
+done
+if [ ! -S "${RUNTIME_DIR}/bus" ]; then
+    echo "ERROR: user D-Bus socket not found at ${RUNTIME_DIR}/bus" >&2
+    exit 1
+fi
+
+as_user() {
+    runuser -u "${USER_NAME}" -- \
+        env HOME="${USER_HOME}" \
+            XDG_RUNTIME_DIR="${RUNTIME_DIR}" \
+            DBUS_SESSION_BUS_ADDRESS="${BUS_ADDRESS}" \
+            "$@"
+}
+
+install -d -o "${USER_NAME}" -g "${USER_NAME}" \
+    "${USER_HOME}/.config" \
+    "${USER_HOME}/.config/autostart" \
+    "${USER_HOME}/.config/dconf" \
+    "${USER_HOME}/.config/environment.d" \
+    "${USER_HOME}/.config/systemd/user" \
+    "${USER_HOME}/.local" \
+    "${USER_HOME}/.local/share" \
+    "${RDP_DIR}"
+chown -R "${USER_NAME}:${USER_NAME}" \
+    "${USER_HOME}/.config" \
+    "${USER_HOME}/.local"
+
+# D-Bus activated applications such as gnome-control-center read their
+# environment from the systemd user manager, not from gnome-shell.
+as_user systemctl --user set-environment XDG_CURRENT_DESKTOP=GNOME
+
+echo "  Configuring GNOME settings..."
+as_user gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'fr+bepo')]"
+as_user gsettings set org.gnome.desktop.interface enable-animations false
+as_user gsettings set org.gnome.desktop.interface enable-hot-corners false
+as_user gsettings set org.gnome.desktop.screensaver lock-enabled false
+as_user gsettings set org.gnome.desktop.screensaver idle-activation-enabled false
+as_user gsettings set org.gnome.desktop.session idle-delay 0
+as_user gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
+as_user gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type 'nothing'
+as_user gsettings set org.gnome.desktop.background picture-uri ''
+as_user gsettings set org.gnome.desktop.background picture-uri-dark ''
+as_user gsettings set org.gnome.shell favorite-apps "['google-chrome.desktop']"
+
+echo "  Configuring VNC..."
+as_user grdctl --headless vnc set-port 5900
+as_user grdctl --headless vnc disable-port-negotiation
+printf '%s\n' "${VNC_PASSWORD}" | as_user grdctl --headless vnc set-password
+as_user grdctl --headless vnc enable
+
+echo "  Configuring RDP..."
+as_user grdctl --headless rdp set-port 3389
+as_user grdctl --headless rdp disable-port-negotiation
+as_user grdctl --headless rdp set-auth-methods credentials
+as_user grdctl --headless rdp set-tls-cert "${RDP_DIR}/tls.crt"
+as_user grdctl --headless rdp set-tls-key "${RDP_DIR}/tls.key"
+printf '%s\n' "${RDP_PASSWORD}" | as_user grdctl --headless rdp set-credentials "${USER_NAME}"
+as_user grdctl --headless rdp enable
+
+echo "  Starting the headless GNOME session..."
+# The GDM unit has no [Install] section. Link it into multi-user.target so the
+# session starts at boot.
+install -d /etc/systemd/system/multi-user.target.wants
+ln -sf /usr/lib/systemd/system/gnome-headless-session@.service \
+    "/etc/systemd/system/multi-user.target.wants/gnome-headless-session@${USER_NAME}.service"
+systemctl daemon-reload
+systemctl restart "gnome-headless-session@${USER_NAME}.service"
+
+for _ in $(seq 1 120); do
+    if as_user systemctl --user is-active --quiet org.gnome.Shell@user.service; then
+        break
+    fi
+    sleep 0.5
+done
+if ! as_user systemctl --user is-active --quiet org.gnome.Shell@user.service; then
+    echo "WARNING: GNOME Shell did not start yet" >&2
+fi
+
+# Restart GNOME Remote Desktop after the session exists, so it finds mutter.
+as_user systemctl --user enable gnome-remote-desktop-headless.service
+as_user systemctl --user restart gnome-remote-desktop-headless.service
+
+echo "Done."

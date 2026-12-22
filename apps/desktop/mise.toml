@@ -1,0 +1,31 @@
+[tools]
+"github:stephane-klein/incus-apply" = { version = "v0.1.2-sklein-draft", bin = "incus-apply" }
+
+[tasks.create-credentials]
+description = "Create the desktop VNC and RDP passwords in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.render]
+description = "Render instance.yaml and the RDP certificate from fnox secrets"
+run = "fnox exec --only 'NETBIRD_SETUP_KEY,HOMELAB_CA_CERT,HOMELAB_CA_KEY' -- scripts/render.sh"
+
+[tasks.apply]
+description = "Apply the desktop instance on incus1 and configure GNOME, Chrome, VNC and RDP"
+depends = ["render"]
+run = "fnox exec --only 'VNC_PASSWORD,RDP_PASSWORD' -- scripts/apply.sh"
+
+[tasks.ssh]
+description = "Open a shell as stephane in the desktop instance"
+run = "scripts/ssh.sh"
+
+[tasks.logs]
+description = "Tail the headless GNOME session journal"
+run = "scripts/logs.sh"
+
+[tasks.status]
+description = "Show the desktop session and VNC/RDP status"
+run = "scripts/status.sh"
+
+[tasks.delete]
+description = "Delete the desktop instance from incus1 (destructive)"
+run = "scripts/delete.sh"

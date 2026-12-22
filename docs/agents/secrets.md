@@ -13,6 +13,7 @@ one `fnox.toml` per application or host provisioning directory:
 
 ```text
 fnox.toml
+apps/desktop/fnox.toml
 apps/searxng/fnox.toml
 apps/forgejo/fnox.toml
 apps/forgejo/runner/fnox.toml
@@ -160,13 +161,15 @@ restarts or the cache expires.
 
 A new machine needs the Gopass entries before the deploy tasks can run. On a
 fresh install, `secrets-check` reports the entries that the credential-creation
-tasks have not created yet: the CrowdSec bouncer keys, the Forgejo registry
-token, and the runner secret and UUID. That is expected.
+tasks have not created yet: the CrowdSec bouncer keys, the desktop VNC and RDP
+passwords, the Forgejo registry token, and the runner secret and UUID. That is
+expected.
 
 Run the one-shot credential-creation tasks:
 
 ```bash
 $ mise run //apps/crowdsec:create-credentials
+$ mise run //apps/desktop:create-credentials
 $ mise run //apps/forgejo:container-registry-token
 $ mise run //apps/forgejo/runner:register-runner
 ```
@@ -174,6 +177,9 @@ $ mise run //apps/forgejo/runner:register-runner
 `apps/crowdsec:create-credentials` applies the CrowdSec Helmfile, waits for the
 LAPI, and registers the blocklist machine, the exporter machine, and the Traefik
 bouncer. Run it before `//apps/crowdsec:deploy`.
+
+`//apps/desktop:create-credentials` generates the VNC password (8 characters)
+and the RDP password in Gopass. Run it before `//apps/desktop:apply`.
 
 `//apps/forgejo:container-registry-token` and
 `//apps/forgejo/runner:register-runner` need a running Forgejo. Run them after
@@ -233,6 +239,7 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 
 | File | Variables |
 |:---|:---|
+| `apps/desktop/fnox.toml` | `HOMELAB_CA_CERT`, `HOMELAB_CA_KEY`, `NETBIRD_SETUP_KEY`, `RDP_PASSWORD`, `VNC_PASSWORD` |
 | `apps/searxng/fnox.toml` | `SEARXNG_SECRET_KEY` |
 | `apps/forgejo/fnox.toml` | `FORGEJO_ADMIN_USERNAME`, `FORGEJO_ADMIN_PASSWORD`, `FORGEJO_CONTAINER_REGISTRY_TOKEN`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/forgejo/runner/fnox.toml` | `FORGEJO_RUNNER_SECRET`, `FORGEJO_RUNNER_UUID`, `NETBIRD_SETUP_KEY`, `HOMELAB_CA_CERT`, `INCUS_IMAGES_SCW_ACCESS_KEY`, `INCUS_IMAGES_SCW_SECRET_KEY` |

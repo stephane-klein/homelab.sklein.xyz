@@ -1,0 +1,22 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: the desktop does not inherit the root
+# infrastructure secrets.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+HOMELAB_CA_CERT = { provider = "gopass", value = "homelab/certs/ca/ca.crt", as_file = true, description = "Homelab private CA certificate, signs the RDP certificate" }
+HOMELAB_CA_KEY = { provider = "gopass", value = "homelab/certs/ca/ca.key", as_file = true, description = "Homelab private CA private key, signs the RDP certificate" }
+NETBIRD_SETUP_KEY = { provider = "gopass", value = "netbird/setup-keys/incus-auto-group", description = "Netbird reusable setup key for the incus group" }
+RDP_PASSWORD = { provider = "gopass", value = "homelab/desktop/rdp/password", description = "RDP password for desktop1" }
+VNC_PASSWORD = { provider = "gopass", value = "homelab/desktop/vnc/password", description = "VNC password for desktop1 (8 characters maximum)" }
