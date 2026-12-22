@@ -75,6 +75,18 @@ logical backup CronJob and the MCP certificate and IngressRoute.
 On an existing installation the two-phase apply is idempotent. On a fresh
 installation it creates the database before Hindsight needs its password.
 
+## Status
+
+```sh
+$ mise run //apps/hindsight:status
+```
+
+The command is read-only. It prints the Helm releases and whether a newer chart
+version is available, workloads, services, ingress, TLS certificates, live API
+configuration (without secret values), CNPG cluster and volumes, backup CronJob
+and recent jobs, recent API warnings and errors, API health and UI response. It
+exits `0` when the API `/health` endpoint answers `200`, and `1` otherwise.
+
 ## Database access
 
 Get the database password:
