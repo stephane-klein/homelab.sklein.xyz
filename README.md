@@ -119,6 +119,7 @@ Each application is a self-contained directory under
 - [`apps/tv-browser/`](./apps/tv-browser/) — web browser on the living-room Samsung The Frame (LXC instance on incus-server1, sway + LibreWolf, phone control over VNC)
 - [`apps/the-artifact/`](./apps/the-artifact/) — self-hosted hosting for the HTML pages coding agents publish over MCP, at `https://artifact.stephane-klein.info` (with its own CloudNativePG database and RustFS bucket)
 - [`apps/nextcloud/`](./apps/nextcloud/) — Nextcloud file sync and share at `https://nextcloud.sklein.internal` (with its own CloudNativePG database, Redis and backups on Scaleway Object Storage)
+- [`apps/hindsight/`](./apps/hindsight/) — Hindsight agent memory system at `https://hindsight.sklein.internal` (with its own ParadeDB/CNPG database and logical backups on Scaleway Object Storage)
 - [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)
 
 My databases (see [`databases/README.md`](databases/README.md)):
@@ -995,89 +996,12 @@ See **[`apps/the-artifact/README.md`](apps/the-artifact/README.md)**.
 
 ### Hindsight
 
-[Hindsight](https://github.com/vectorize-io/hindsight) is an agent memory
-system that persists context, learns from interactions, and provides MCP tools
-for agents (OpenCode, Claude Code, etc.).
+Hindsight's ParadeDB PostgreSQL is an **app-private** database: its CNPG
+cluster (`hindsight-cnpg-cluster`) is declared inside
+[`apps/hindsight/`](apps/hindsight/) (namespace `hindsight`, node
+`nuc-i7-gen11`), with logical backups to `homelab-cnpg-backups/hindsight-logical/`.
 
-Hindsight use PostgreSQL with pgvector + pg_search ([ParadeDB](https://github.com/paradedb/paradedb)).
-
-#### Model Configuration
-
-
-| Component | Provider | Model | Price (as of 2026-07-01) |
-|---|---|---|---|
-| LLM | OpenCode Go | `deepseek-v4.1-flash` | via [OpenCode Go](https://opencode.ai/docs/en/go/#usage-limits) |
-| Embeddings | DeepInfra | `Qwen/Qwen3-Embedding-8B` (1024d) | $0.01 / 1M tokens |
-| Reranker | `rrf` | Reciprocal Rank Fusion | $0, no external call |
-
-Hindsight uses `rrf`, which keeps the order produced by the retrieval stages. It loads no model and calls no external reranker. To restore OpenRouter reranking, set `HINDSIGHT_API_RERANKER_PROVIDER: openrouter` and `HINDSIGHT_API_RERANKER_OPENROUTER_MODEL: cohere/rerank-4-fast`. Restore `HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY` from Gopass `hindsight/openrouter` in `fnox.toml` and `scripts/deploy-hindsight.sh`.
-
-Decision record: [ADR 004](docs/decisions/2026-12_004-hindsight-rrf-reranker.md).
-
-Config: [`helmfile/values/hindsight.yaml`](helmfile/values/hindsight.yaml)
-
-#### Deploy the CNPG cluster (once)
-
-```sh
-$ mise run deploy-cnpg-hindsight
-```
-
-Get the database password:
-
-```sh
-$ kubectl get secret hindsight-cnpg-cluster-app -n hindsight \
-    -o jsonpath='{.data.password}' | base64 -d
-```
-
-Connect:
-
-```sh
-$ kubectl cnpg psql hindsight-cnpg-cluster -n hindsight
-```
-
-#### Deploy the Hindsight app
-
-```sh
-$ mise run deploy-hindsight
-```
-
-#### Backup
-
-Logical backups (`pg_dump -Fc`) are taken nightly at 3am Paris time,
-uploaded to Scaleway S3 (`homelab-cnpg-backups/hindsight-logical/`)
-with 7-day retention via a Kubernetes CronJob.
-
-```sh
-$ mise run list-hindsight-backups                 # List backups on S3 + recent jobs
-$ mise run backup-hindsight-now                   # Trigger an immediate backup
-$ mise run verify-hindsight-backup                # Validate the latest backup (pg_restore -l)
-$ mise run verify-hindsight-backup -- <file>      # Validate a specific backup file
-```
-
-#### Restore into a temporary local container
-
-For testing purposes only, restore a backup into a temporary ParadeDB container with full pgvector + pg_search
-support and an interactive `psql` session. The container is removed on exit.
-
-```sh
-$ mise run try-restore-hindsight-backup                 # Latest backup
-$ mise run try-restore-hindsight-backup -- <file>       # Specific backup file
-```
-
-#### Destroy
-
-Destroy the app (preserves the CNPG cluster):
-
-```sh
-$ mise run destroy-hindsight
-```
-
-Destroy everything (app + database):
-
-```sh
-$ mise run destroy-hindsight
-$ mise run destroy-cnpg-hindsight
-```
+See **[`apps/hindsight/README.md`](apps/hindsight/README.md)**.
 
 ## toggl-pg-mirror
 

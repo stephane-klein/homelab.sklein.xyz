@@ -1,0 +1,33 @@
+# Helmfile for Hindsight: its app-private ParadeDB (CloudNativePG) database
+# and the Hindsight application (API + control plane).
+#
+# Two releases, applied in order:
+#   1. `hindsight-cnpg` — CNPG PostgreSQL 18 cluster (chart `cnpg/cluster` 0.7.0).
+#      The release name stays `hindsight-cnpg` so the existing Cluster
+#      `hindsight-cnpg-cluster` and its app Secret keep their names.
+#   2. `hindsight` — Hindsight 1.4.0 (OCI chart), API + control plane.
+#
+# Secrets are created by scripts/deploy.sh from Gopass, never by Helm:
+#   - hindsight-config              (postgres-password + Hindsight API keys)
+#   - hindsight-backup-credentials  (S3 accessKey/secretKey for logical backups)
+
+repositories:
+  - name: cnpg
+    url: https://cloudnative-pg.github.io/charts
+
+releases:
+  - name: hindsight-cnpg
+    namespace: hindsight
+    createNamespace: true
+    chart: cnpg/cluster
+    version: 0.7.0
+    values:
+      - values-cnpg.yaml
+
+  - name: hindsight
+    namespace: hindsight
+    createNamespace: true
+    chart: oci://images.hindsight.ai/charts/hindsight
+    version: 1.4.0
+    values:
+      - values.yaml

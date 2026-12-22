@@ -51,11 +51,6 @@ AUTHELIA_JWKS_PRIVATE_KEY = { provider = "gopass", value = "homelab/authelia/oid
 CLOUDFLARE_API_TOKEN = { provider = "gopass", value = "homelab/cloudflare/stephane-klein.info/api-token", description = "Cloudflare API token for cert-manager DNS-01 and external-dns" }
 GRAFANA_ADMIN_PASSWORD = { provider = "gopass", value = "homelab/grafana/admin/password", description = "Grafana admin password" }
 
-# --- Hindsight -----------------------------------------------------------
-HINDSIGHT_LLM_API_KEY = { provider = "gopass", value = "hindsight/llm_api_key", description = "Hindsight LLM API key" }
-HINDSIGHT_MCP_TOKEN = { provider = "gopass", value = "hindsight/mcp_token", description = "Hindsight MCP authentication token" }
-HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY = { provider = "gopass", value = "hindsight/deepinfra/apikey", description = "Hindsight embeddings API key (DeepInfra, OpenAI-compatible)" }
-
 # --- CNPG backups --------------------------------------------------------
 CNPG_BACKUPS_ACCESS_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY", description = "Scaleway object storage access key for CNPG backups" }
 CNPG_BACKUPS_SECRET_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_SECRET_KEY", description = "Scaleway object storage secret key for CNPG backups" }

@@ -3,8 +3,6 @@
 # docs/decisions/2026-08_001-per-app-helmfile-directories.md, ADR 001).
 # Do not add new releases here; create apps/<app>/ instead.
 repositories:
-  - name: cnpg
-    url: https://cloudnative-pg.github.io/charts
   - name: sintef-mosquitto
     url: https://sintef.github.io/mosquitto-helm-chart
   - name: zigbee2mqtt
@@ -28,22 +26,6 @@ releases:
     version: 2.12.0
     values:
       - values/zigbee2mqtt.yaml
-
-  - name: hindsight-cnpg
-    namespace: hindsight
-    createNamespace: true
-    chart: cnpg/cluster
-    version: 0.7.0
-    values:
-      - values/cnpg-hindsight.yaml
-
-  - name: hindsight
-    namespace: hindsight
-    createNamespace: false
-    chart: oci://images.hindsight.ai/charts/hindsight
-    version: 1.4.0
-    values:
-      - values/hindsight.yaml
 
   - name: grafana
     namespace: grafana

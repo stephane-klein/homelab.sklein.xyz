@@ -154,28 +154,6 @@ run = "scripts/deploy-cnpg.sh"
 description = "Destroy CloudNativePG operator"
 run = "scripts/destroy-cnpg.sh"
 
-[tasks.list-hindsight-backups]
-description = "List Hindsight logical backups (S3 + jobs)"
-run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/list-hindsight-backups.sh"
-
-[tasks.backup-hindsight-now]
-description = "Trigger immediate Hindsight logical backup"
-run = "scripts/backup-hindsight-now.sh"
-
-[tasks.verify-hindsight-backup]
-description = "Verify a Hindsight logical backup (default: latest)"
-usage = '''
-arg "<file>" help="Backup filename (default: latest)" default=""
-'''
-run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/verify-hindsight-backup.sh"
-
-[tasks.try-restore-hindsight-backup]
-description = "Restore a Hindsight backup into a temporary local ParadeDB container and open psql"
-usage = '''
-arg "<file>" help="Backup filename (default: latest)" default=""
-'''
-run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/try-restore-hindsight-backup.sh"
-
 [tasks.backup-k3s-control-plane]
 description = "Backup k3s control-plane state (state.db + cred/ + tls/) to backups/"
 run = "scripts/backup-k3s-control-plane.sh"
@@ -252,14 +230,6 @@ run = "scripts/deploy-zigbee.sh"
 description = "Destroy Zigbee monitoring stack (Mosquitto + Zigbee2MQTT + bridge)"
 run = "scripts/destroy-zigbee.sh"
 
-[tasks.deploy-cnpg-hindsight]
-description = "Deploy CNPG cluster Hindsight via helmfile"
-run = "scripts/deploy-cnpg-hindsight.sh"
-
-[tasks.destroy-cnpg-hindsight]
-description = "Destroy CNPG cluster Hindsight"
-run = "scripts/destroy-cnpg-hindsight.sh"
-
 [tasks.list-ingresses]
 description = "List all virtual hosts exposed by Ingress and IngressRoute (internal vs public)"
 run = "scripts/list-ingresses.sh"
@@ -271,14 +241,6 @@ run = "scripts/list-outdated.sh"
 [tasks.security-outdated]
 description = "List security risks in outdated cluster components (k3s, Traefik)"
 run = "scripts/list-outdated.sh --security"
-
-[tasks.deploy-hindsight]
-description = "Deploy Hindsight agent memory system at https://hindsight.sklein.internal"
-run = "fnox exec --only 'HINDSIGHT_*,CNPG_BACKUPS_*' -- scripts/deploy-hindsight.sh"
-
-[tasks.destroy-hindsight]
-description = "Destroy Hindsight"
-run = "scripts/destroy-hindsight.sh"
 
 [tasks.deploy-coredns-custom]
 description = "Configure CoreDNS rewrite: sklein.internal → k8s service DNS"

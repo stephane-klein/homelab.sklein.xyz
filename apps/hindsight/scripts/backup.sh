@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")/../"
+
 TIMESTAMP=$(date +%s)
 JOB_NAME="hindsight-logical-backup-manual-${TIMESTAMP}"
 
@@ -11,4 +13,4 @@ kubectl create job --from=cronjob/hindsight-logical-backup \
 echo ""
 echo "  Job created: ${JOB_NAME}"
 echo "  Watch: kubectl get jobs -n hindsight -w | grep hindsight-logical"
-echo "  List:  mise run list-hindsight-backups"
+echo "  List:  mise run //apps/hindsight:list-backups"

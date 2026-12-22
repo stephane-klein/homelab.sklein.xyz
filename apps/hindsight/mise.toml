@@ -1,0 +1,33 @@
+[tasks.deploy]
+description = "Deploy Hindsight + its CNPG database (https://hindsight.sklein.internal)"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Hindsight and its CNPG database (destructive)"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Hindsight and report drift"
+run = "scripts/diff.sh"
+
+[tasks.list-backups]
+description = "List Hindsight logical backups (S3 + jobs)"
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/list-backups.sh"
+
+[tasks.backup]
+description = "Trigger immediate Hindsight logical backup"
+run = "scripts/backup.sh"
+
+[tasks.verify-backup]
+description = "Verify a Hindsight logical backup (default: latest)"
+usage = '''
+arg "<file>" help="Backup filename (default: latest)" default=""
+'''
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/verify-backup.sh"
+
+[tasks.try-restore-backup]
+description = "Restore a Hindsight backup into a temporary local ParadeDB container and open psql"
+usage = '''
+arg "<file>" help="Backup filename (default: latest)" default=""
+'''
+run = "fnox exec --only 'CNPG_BACKUPS_*' -- scripts/try-restore-backup.sh"

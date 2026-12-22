@@ -16,10 +16,6 @@ after `helmfile apply` (so Helm does not delete them on upgrade).
 |---|---|---|---|
 | [`memex`](./memex/) | `nuc-i3-gen5` | backs https://memex.sklein.xyz | CNPG nightly S3 (`homelab-cnpg-backups/memex/`, 30 d) |
 
-> **Legacy:** the `hindsight-cnpg-cluster` (Hindsight's ParadeDB) is not yet
-> migrated out of the monolithic `helmfile/helmfile.yaml.gotmpl`; it will move
-> to `databases/` (or into `apps/hindsight/`) when Hindsight is refactored.
-
 ## Exception: app-private databases in `apps/<app>/`
 
 A database that is an **internal detail of a single app** is colocated inside
@@ -27,7 +23,7 @@ that app's self-contained directory instead of under `databases/` — the
 database is not a shared resource, so it does not get its own top-level
 directory.
 
-Today there are two cases:
+Today there are three cases:
 
 - **Forgejo** (see `apps/forgejo/README.md`): its CNPG cluster
   (`forgejo-cluster`, namespace `forgejo`, node `nuc-i7-gen11`) is declared as
@@ -38,6 +34,10 @@ Today there are two cases:
   (`the-artifact-cluster`, namespace `the-artifact`, node `nuc-i3-gen5`) is the
   first release of `apps/the-artifact/helmfile.yaml`, followed by the RustFS
   bucket that holds the published pages.
+- **Hindsight** (see [`apps/hindsight/README.md`](../apps/hindsight/README.md)):
+  its CNPG cluster (`hindsight-cnpg-cluster`, namespace `hindsight`, node
+  `nuc-i7-gen11`) is the first release of `apps/hindsight/helmfile.yaml`, with
+  logical backup CronJob and backup/restore scripts under `apps/hindsight/`.
 
 If a database starts being shared by several apps, migrate it into a
 `databases/<db>/` directory (as was done for `memex`).

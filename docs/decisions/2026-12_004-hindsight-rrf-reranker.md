@@ -87,4 +87,4 @@ produced by the retrieval stages instead of a cross-encoder rerank.
 ## More Information
 
 - [Hindsight reranker configuration](https://github.com/hindsightai/hindsight/blob/v1.4.0/hindsight-docs/docs/developer/configuration.mdx)
-- [Hindsight deployment values](../../helmfile/values/hindsight.yaml)
+- [Hindsight deployment values](../../apps/hindsight/values.yaml)
