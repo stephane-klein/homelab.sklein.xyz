@@ -1,0 +1,810 @@
+{
+  "title": "incus-server1 LXC",
+  "uid": "incus-server1-lxc",
+  "tags": ["incus", "lxc", "incus-server1"],
+  "schemaVersion": 39,
+  "version": 0,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "refresh": "",
+  "templating": {
+    "list": [
+      {
+        "name": "container",
+        "label": "Container",
+        "type": "query",
+        "datasource": "Prometheus",
+        "query": "label_values(incus_cpu_seconds_total{job=\"incus-metrics\", type=\"container\"}, name)",
+        "refresh": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Overview",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Running containers",
+      "description": "Running LXC instances reported by Incus. Stopped instances do not publish metrics.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "count(incus_time_seconds{job=\"incus-metrics\", type=\"container\", name=~\"$container\"})",
+          "legendFormat": "Running",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 1 }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "CPU used",
+      "description": "CPU time used by the selected containers, in cores, compared with the host CPU limit. A value of 1 means one core is fully used.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(incus_cpu_seconds_total{job=\"incus-metrics\", type=\"container\", name=~\"$container\"}[$__rate_interval]))",
+          "legendFormat": "Used",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "count(node_cpu_seconds_total{mode=\"idle\", instance=\"incus-server1\", job=\"node-exporter-static\"})",
+          "legendFormat": "Limit",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 1 }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Memory used",
+      "description": "Memory used by the selected containers compared with the incus-server1 memory total.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "sum(incus_memory_MemTotal_bytes{job=\"incus-metrics\", type=\"container\", name=~\"$container\"} - incus_memory_MemAvailable_bytes{job=\"incus-metrics\", type=\"container\", name=~\"$container\"})",
+          "legendFormat": "Used",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "max(node_memory_MemTotal_bytes{instance=\"incus-server1\", job=\"node-exporter-static\"})",
+          "legendFormat": "Host limit",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 1 }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Filesystem used",
+      "description": "Root filesystem space used by the selected containers compared with the shared LVM thin pool size. This is not the per-container volume limit.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "sum(incus_filesystem_size_bytes{job=\"incus-metrics\", type=\"container\", mountpoint=\"/\", name=~\"$container\"} - incus_filesystem_avail_bytes{job=\"incus-metrics\", type=\"container\", mountpoint=\"/\", name=~\"$container\"})",
+          "legendFormat": "Used",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "max(homelab_lvm_thinpool_size_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"})",
+          "legendFormat": "Pool limit",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 1 }
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "Shared LVM pool",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Pool free",
+      "description": "Free data space in the shared LVM thin pool: pool size minus data used. Every container on incus-server1 draws from this pool.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_lvm_thinpool_size_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"} - homelab_lvm_thinpool_data_used_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "Free",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 7 }
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "Pool free (%)",
+      "description": "Share of the shared thin pool data space still free. Below 30 percent is a warning, below 15 percent is critical.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 15 },
+              { "color": "green", "value": 30 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "100 - homelab_lvm_thinpool_data_percent{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "Free",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 7 }
+    },
+    {
+      "id": 24,
+      "type": "stat",
+      "title": "Metadata free (%)",
+      "description": "Share of the shared thin pool metadata space still free. A full metadata volume blocks every write.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 15 },
+              { "color": "green", "value": 30 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "100 - homelab_lvm_thinpool_metadata_percent{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "Free",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 7 }
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "Pool size",
+      "description": "Total size of the shared LVM thin pool.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "homelab_lvm_thinpool_size_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"}",
+          "legendFormat": "Size",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 7 }
+    },
+    {
+      "id": 6,
+      "type": "row",
+      "title": "CPU",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 12 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "CPU by container (cores)",
+      "description": "Stacked CPU time used per second by each container, largest consumer first. A value of 1 means one core is fully used. The dashed line shows the host CPU total.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1,
+            "fillOpacity": 30,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Host CPU limit" },
+            "properties": [
+              { "id": "custom.stacking", "value": { "group": "A", "mode": "none" } },
+              { "id": "custom.fillOpacity", "value": 0 },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } },
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "sort_desc(sum by (name) (rate(incus_cpu_seconds_total{job=\"incus-metrics\", type=\"container\", name=~\"$container\"}[$__rate_interval])))",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "count(node_cpu_seconds_total{mode=\"idle\", instance=\"incus-server1\", job=\"node-exporter-static\"})",
+          "legendFormat": "Host CPU limit",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 13 }
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "Memory",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 23 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Memory used by container (bytes)",
+      "description": "Stacked memory used by each container: MemTotal minus MemAvailable, largest consumer first. The dashed line shows the host memory total.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1,
+            "fillOpacity": 30,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Host memory limit" },
+            "properties": [
+              { "id": "custom.stacking", "value": { "group": "A", "mode": "none" } },
+              { "id": "custom.fillOpacity", "value": 0 },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } },
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "sort_desc(incus_memory_MemTotal_bytes{job=\"incus-metrics\", type=\"container\", name=~\"$container\"} - incus_memory_MemAvailable_bytes{job=\"incus-metrics\", type=\"container\", name=~\"$container\"})",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "max(node_memory_MemTotal_bytes{instance=\"incus-server1\", job=\"node-exporter-static\"})",
+          "legendFormat": "Host memory limit",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 24 }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Memory used by container (% of limit)",
+      "description": "Memory used as a share of the container memory total. Containers without a memory limit see the host total.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "100 * (incus_memory_MemTotal_bytes{job=\"incus-metrics\", type=\"container\", name=~\"$container\"} - incus_memory_MemAvailable_bytes{job=\"incus-metrics\", type=\"container\", name=~\"$container\"}) / incus_memory_MemTotal_bytes{job=\"incus-metrics\", type=\"container\", name=~\"$container\"}",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 24 }
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Disk",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Filesystem used by container (bytes)",
+      "description": "Stacked root filesystem space used by each container, largest consumer first. The dashed line shows the shared LVM thin pool size.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1,
+            "fillOpacity": 30,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Shared pool limit" },
+            "properties": [
+              { "id": "custom.stacking", "value": { "group": "A", "mode": "none" } },
+              { "id": "custom.fillOpacity", "value": 0 },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } },
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "sort_desc(incus_filesystem_size_bytes{job=\"incus-metrics\", type=\"container\", mountpoint=\"/\", name=~\"$container\"} - incus_filesystem_avail_bytes{job=\"incus-metrics\", type=\"container\", mountpoint=\"/\", name=~\"$container\"})",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "max(homelab_lvm_thinpool_size_bytes{job=\"node-exporter-static\", instance=\"incus-server1\"})",
+          "legendFormat": "Shared pool limit",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 35 }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Filesystem used by container (%)",
+      "description": "Root filesystem space used as a share of the container volume size. The LVM thin pool is shared by every instance.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "100 * (incus_filesystem_size_bytes{job=\"incus-metrics\", type=\"container\", mountpoint=\"/\", name=~\"$container\"} - incus_filesystem_avail_bytes{job=\"incus-metrics\", type=\"container\", mountpoint=\"/\", name=~\"$container\"}) / incus_filesystem_size_bytes{job=\"incus-metrics\", type=\"container\", mountpoint=\"/\", name=~\"$container\"}",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 35 }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Disk I/O by container (bytes/s)",
+      "description": "Block I/O rate per container. Incus repeats the same counter for each block device, so the query keeps the maximum per container to avoid counting it several times.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "max by (name) (rate(incus_disk_read_bytes_total{job=\"incus-metrics\", type=\"container\", name=~\"$container\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} read",
+          "datasource": "Prometheus"
+        },
+        {
+          "expr": "max by (name) (rate(incus_disk_written_bytes_total{job=\"incus-metrics\", type=\"container\", name=~\"$container\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} write",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 45 }
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "Network",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 55 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Network received by container (bytes/s)",
+      "description": "Received traffic summed over the container interfaces, excluding loopback.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "sum by (name) (rate(incus_network_receive_bytes_total{job=\"incus-metrics\", type=\"container\", device!=\"lo\", name=~\"$container\"}[$__rate_interval]))",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 56 }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Network transmitted by container (bytes/s)",
+      "description": "Transmitted traffic summed over the container interfaces, excluding loopback.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "sum by (name) (rate(incus_network_transmit_bytes_total{job=\"incus-metrics\", type=\"container\", device!=\"lo\", name=~\"$container\"}[$__rate_interval]))",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 56 }
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "Processes",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 66 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Processes by container",
+      "description": "Number of running processes in each container.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "sum by (name) (incus_procs_total{job=\"incus-metrics\", type=\"container\", name=~\"$container\"})",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 67 }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "OOM kills by container",
+      "description": "Cumulative out-of-memory kills reported by Incus for each container.",
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "lineInterpolation": "linear",
+            "spanNulls": false,
+            "showPoints": "auto",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "width": 320,
+          "calcs": ["last", "max"]
+        },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "expr": "sum by (name) (incus_memory_OOM_kills_total{job=\"incus-metrics\", type=\"container\", name=~\"$container\"})",
+          "legendFormat": "{{name}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 67 }
+    }
+  ]
+}

@@ -122,6 +122,20 @@ extraScrapeConfigs:
       - target_label: nodename
         replacement: incus-server1
 
+  # Incus instance metrics for the LXC containers on incus-server1. The
+  # metrics endpoint listens on :9101 over HTTPS with authentication disabled,
+  # and vmagent reaches it over NetBird.
+  - job_name: incus-metrics
+    metrics_path: /1.0/metrics
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
+    static_configs:
+      - targets: ['100.91.222.52:9101']
+    relabel_configs:
+      - target_label: instance
+        replacement: incus-server1
+
   # Blackbox probes. The exporter runs on nuc-i7 with hostNetwork, so each
   # probe uses the host stack and tests one protocol family, with no IPv4
   # fallback. Probe names become the instance label; the probed address stays

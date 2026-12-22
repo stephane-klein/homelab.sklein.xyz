@@ -10,6 +10,10 @@ run = "bash scripts/write-to-usb-interactive.sh"
 description = "Install node_exporter and the battery metrics on the running incus-server1"
 run = "scripts/install-node-exporter-remote.sh"
 
+[tasks.configure-incus-metrics]
+description = "Expose the Incus Prometheus metrics endpoint on the running incus-server1"
+run = "scripts/configure-incus-metrics.sh"
+
 [tasks.speedtest]
 description = "Run the network speed test on incus-server1 now"
 run = "scripts/run-speedtest.sh"

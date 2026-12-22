@@ -194,6 +194,40 @@ The script installs `node_exporter` in `/opt/node_exporter`, listens on `:9100`,
 and enables five systemd timers that publish metrics through the textfile
 collector.
 
+`incus-server1` appears in the `Node Overview` dashboard as a third column next
+to the NUC servers. It also appears in the `Node Hardware Monitoring` host list.
+These panels use the `node-exporter-static` job and the `incus-server1` instance
+label.
+
+### LXC containers
+
+Incus exposes per-instance metrics on `/1.0/metrics` over HTTPS. The metrics
+endpoint listens on `:9101` with authentication disabled, and vmagent scrapes it
+over NetBird under the `incus-metrics` job.
+
+On a running host, enable the endpoint with:
+
+```sh
+$ mise run //incus-server1:configure-incus-metrics
+```
+
+A fresh install sets the same options in the preseed. Apply the scrape config
+and the dashboard with:
+
+```sh
+$ mise run deploy-exporters
+$ mise run push-grafana-dashboards
+```
+
+The dashboard is `incus-server1 LXC`
+(`grafana/dashboards/incus-server1-lxc.json`). It shows the shared LVM thin
+pool free space and size, then CPU, memory, filesystem usage and I/O, network
+traffic, process count and OOM kills per container. The container list filters
+the `name` label from the Incus metrics. The overview stats show the CPU, memory
+and shared pool limits next to the usage. The CPU, memory and filesystem byte
+charts are stacked, with the largest consumer first, and draw the host or pool
+limit as a dashed line.
+
 ### Battery
 
 Every 5 minutes:
