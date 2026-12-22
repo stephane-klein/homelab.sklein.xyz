@@ -15,7 +15,8 @@ The instance uses the GNOME headless single-user session:
   on port `5900` and RDP on port `3389`.
 - Mesa renders the session in software on the CPU. The instance has no GPU
   device.
-- Google Chrome starts automatically and maximized when the session starts.
+- Two Google Chrome profiles start automatically and maximized when the session
+  starts: the main profile and the Hermes profile.
 
 ```text
    laptop / phone (VNC or RDP client)
@@ -25,7 +26,8 @@ The instance uses the GNOME headless single-user session:
   │ desktop1 (LXC on incus1, unprivileged)               │
   │  gnome-headless-session@stephane.service             │
   │   └── gnome-shell (Wayland headless, llvmpipe)       │
-  │        └── Google Chrome (autostart, maximized)      │
+  │        ├── Google Chrome (main profile, autostart)   │
+  │        └── Google Chrome (Hermes, autostart)         │
   │  gnome-remote-desktop-headless.service               │
   │   ├── VNC :5900 (password)                           │
   │   └── RDP :3389 (TLS certificate, homelab CA)        │
@@ -45,7 +47,9 @@ apps/desktop/
 ├── mise.toml                 # tasks
 ├── files/provision-desktop   # GNOME, VNC and RDP configuration inside the instance
 ├── files/google-chrome.desktop  # Chrome autostart entry
+├── files/google-chrome-hermes.desktop  # Chrome autostart entry for the Hermes profile
 ├── files/chrome-start         # waits for the virtual monitor, then starts Chrome maximized
+├── files/chrome-start-hermes  # same for the Hermes profile, with its own user-data-dir
 ├── files/desktop-environment.conf  # XDG_CURRENT_DESKTOP for the user manager
 ├── files/browse-extension-policy.json  # Chrome policy that installs the browse extension
 ├── files/browse-relay-proxy.socket  # local proxy to the browse relay on the devbox
@@ -88,8 +92,9 @@ mise run //apps/desktop:apply
 The `apply` task renders `instance.yaml`, issues the RDP certificate from the
 homelab CA, creates the instance and waits for cloud-init. The first boot takes
 several minutes: cloud-init installs the minimal GNOME packages, PipeWire,
-Mesa, fonts, Netbird and Google Chrome. The task then pushes the session files
-and configures GNOME, VNC and RDP.
+Mesa, fonts, Netbird and Google Chrome. The task then pushes the session files,
+the two Chrome autostart entries and the Hermes launcher. It configures GNOME,
+VNC and RDP, then checks the browse extension in the Hermes profile.
 
 No OpenTofu change is needed: the Netbird policy already allows traffic
 between `user-devices` and `incus`.
@@ -99,7 +104,7 @@ between `user-devices` and `incus`.
 ```sh
 mise run //apps/desktop:ssh      # shell as stephane through incus exec
 mise run //apps/desktop:logs     # GNOME session and remote desktop journal
-mise run //apps/desktop:status   # session state, VNC/RDP settings, ports
+mise run //apps/desktop:status   # session state, VNC/RDP settings, ports, Chrome profiles
 mise run //apps/desktop:browse-pair  # install and pair the browse Chrome extension
 mise run //apps/desktop:delete   # deregister Netbird, then delete the instance (destructive)
 ```
@@ -148,14 +153,19 @@ The RDP client chooses the desktop size. In Remmina, set the resolution to
 
 ## Browse remote Chrome
 
-The [browse](https://github.com/anomalyco/browse) extension lets agents on
-the devbox drive the Chrome of `desktop1` through the `browse` MCP server. The
-devbox needs the `browse` CLI and its MCP entry in the agent configuration.
+The [browse](https://github.com/anomalyco/browse) extension lets agents drive
+Chrome through the `browse` MCP server. The desktop has two Chrome profiles,
+each with its own cookies, sessions and extension pairing. The Chrome policy
+installs the extension in both profiles.
 
-The `apply` task installs the extension with a Chrome policy and starts a local
-proxy in `desktop1`. The proxy listens on `127.0.0.1:19988` and forwards to the
-browse relay on the devbox (`sklein-devbox-dev.devbox.sklein.xyz:19988`) over
-Netbird.
+### Main profile
+
+The main profile is `~/.config/google-chrome`. It serves agents on the devbox.
+The devbox needs the `browse` CLI and its MCP entry in the agent configuration.
+
+The `apply` task starts a local proxy in `desktop1`. The proxy listens on
+`127.0.0.1:19988` and forwards to the browse relay on the devbox
+(`sklein-devbox-dev.devbox.sklein.xyz:19988`) over Netbird.
 
 After `apply`, pair the extension once:
 
@@ -164,8 +174,8 @@ mise run //apps/desktop:browse-pair
 ```
 
 The task gets a one-time code from `browse pair`, opens the extension pairing
-page in `desktop1` Chrome, and checks that the new browser appears in
-`browse status`. It is idempotent.
+page in the main Chrome profile, and checks that the new browser appears in
+`browse status`. It is idempotent. It only pairs the main profile.
 
 Agents target the new browser with its id from `browse status`:
 
@@ -176,10 +186,29 @@ browse navigate https://example.com --browser <browser-id>
 The default browse browser is not changed by this task. To make the Chrome of
 `desktop1` the default browser, run `browse set browser <browser-id>`.
 
-The extension drives the Chrome profile of `desktop1`, so it can read any site
-where that profile is logged in. The relay is reachable over Netbird, and the
-extension link is not encrypted by browse itself. Netbird provides the tunnel
-encryption.
+### Hermes profile
+
+The Hermes profile is `~/.config/google-chrome-hermes`. It starts automatically
+at session start, next to the main profile. It connects directly to the browse
+relay on `hermes1` at `hermes1.homelab.stephane-klein.info:19988` (or
+`100.91.251.25:19988`) over Netbird. It does not use the local proxy of the
+main profile.
+
+The `apply` task checks that the policy installed the browse extension in this
+profile. The `status` task shows the state of the extension in both profiles.
+
+Pair this profile with a one-time code from `hermes1`. Open the extension
+pairing page in the Hermes Chrome window, choose **Connect an agent on another
+computer**, and enter the relay address and the pairing code.
+
+To make the profile easier to identify, rename it to `Hermes` in
+`chrome://settings/people` of the Hermes Chrome window. The autostart entry is
+already named `Google Chrome (Hermes)`.
+
+The extension drives the Chrome profile where it is paired, so it can read any
+site where that profile is logged in. The Hermes profile has no login from the
+main profile. The relay is reachable over Netbird, and the extension link is
+not encrypted by browse itself. Netbird provides the tunnel encryption.
 
 ## Desktop behavior
 
@@ -188,10 +217,14 @@ encryption.
 - Animations and the hot corner are disabled to save CPU.
 - The background is plain.
 - Chrome is the only favorite application. `/usr/local/bin/chrome-start` waits
-  for the VNC or RDP virtual monitor before it starts Chrome maximized, with
-  `--disable-gpu`, `--password-store=basic`, `--no-first-run` and
-  `--no-default-browser-check`.
-- If Chrome is closed, open it again from the GNOME overview.
+  for the VNC or RDP virtual monitor before it starts the main Chrome profile
+  maximized, with `--disable-gpu`, `--password-store=basic`, `--no-first-run`
+  and `--no-default-browser-check`.
+- `/usr/local/bin/chrome-start-hermes` waits for the monitor in the same way.
+  It starts the Hermes profile with `--user-data-dir=/home/stephane/.config/google-chrome-hermes`
+  and the same Chrome options.
+- If a Chrome window is closed, open it again from the GNOME overview. The
+  Hermes entry is named `Google Chrome (Hermes)`.
 - No terminal, file manager or other application is added. Use
   `mise run //apps/desktop:ssh` for administration.
 
@@ -217,7 +250,7 @@ details.
 - Rendering is done by the CPU with llvmpipe. Video playback at 1080p is slow.
 - Chrome stores its secrets with the basic password store, not in a keyring.
   The keyring is locked in a headless session.
-- Chrome does not restart automatically after it is closed.
+- Chrome profiles do not restart automatically after they are closed.
 - VNC authentication uses an 8-character password. Keep port `5900` restricted
   to Netbird clients.
 - The RDP certificate expires after 825 days. Re-run
@@ -225,7 +258,10 @@ details.
 - Do not enable `gdm.service` in the instance. `tv-browser1` owns the GPU on
   `incus-server1`.
 - The browse relay proxy points at
-  `sklein-devbox-dev.devbox.sklein.xyz:19988`. Update
-  `files/browse-relay-proxy.service` if the devbox relay address changes.
+  `sklein-devbox-dev.devbox.sklein.xyz:19988`. It only serves the main profile.
+  Update `files/browse-relay-proxy.service` if the devbox relay address changes.
 - If the browse extension is revoked on the devbox (`browse pair --revoke`),
-  run `mise run //apps/desktop:browse-pair` again to pair it.
+  run `mise run //apps/desktop:browse-pair` again to pair the main profile.
+- The Hermes profile needs a Netbird route to `hermes1`. Both peers must be in
+  groups allowed by the Netbird policies. The `incus` and `homelab-servers`
+  groups can reach each other with the existing policies.

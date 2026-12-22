@@ -23,6 +23,9 @@ incus exec "${INSTANCE}" -- bash -c "
         /home/${USER_NAME}/.config/dconf \
         /home/${USER_NAME}/.config/environment.d \
         /home/${USER_NAME}/.config/systemd/user \
+        /home/${USER_NAME}/.local \
+        /home/${USER_NAME}/.local/share \
+        /home/${USER_NAME}/.local/share/applications \
         /home/${USER_NAME}/.local/share/gnome-remote-desktop
     chown -R ${USER_NAME}:${USER_NAME} \
         /home/${USER_NAME}/.config \
@@ -41,16 +44,24 @@ incus file push files/browse-relay-proxy.service \
     "${INSTANCE}/etc/systemd/system/browse-relay-proxy.service" --mode 0644
 incus file push files/chrome-start \
     "${INSTANCE}/usr/local/bin/chrome-start" --mode 0755
+incus file push files/chrome-start-hermes \
+    "${INSTANCE}/usr/local/bin/chrome-start-hermes" --mode 0755
 
 incus exec "${INSTANCE}" -- systemctl daemon-reload </dev/null
 incus exec "${INSTANCE}" -- systemctl enable --now browse-relay-proxy.socket </dev/null
 incus exec "${INSTANCE}" -- systemctl try-restart browse-relay-proxy.service </dev/null
 incus file push files/google-chrome.desktop \
     "${INSTANCE}/home/${USER_NAME}/.config/autostart/google-chrome.desktop" --mode 0644
+incus file push files/google-chrome-hermes.desktop \
+    "${INSTANCE}/home/${USER_NAME}/.config/autostart/google-chrome-hermes.desktop" --mode 0644
+incus file push files/google-chrome-hermes.desktop \
+    "${INSTANCE}/home/${USER_NAME}/.local/share/applications/google-chrome-hermes.desktop" --mode 0644
 incus file push files/desktop-environment.conf \
     "${INSTANCE}/home/${USER_NAME}/.config/environment.d/90-desktop.conf" --mode 0644
 incus exec "${INSTANCE}" -- chown "${USER_NAME}:${USER_NAME}" \
     "/home/${USER_NAME}/.config/autostart/google-chrome.desktop" \
+    "/home/${USER_NAME}/.config/autostart/google-chrome-hermes.desktop" \
+    "/home/${USER_NAME}/.local/share/applications/google-chrome-hermes.desktop" \
     "/home/${USER_NAME}/.config/environment.d/90-desktop.conf" </dev/null
 
 incus file push rdp-cert.pem \
@@ -71,5 +82,24 @@ incus exec "${INSTANCE}" -- env \
     /root/provision-desktop </dev/null
 
 incus exec "${INSTANCE}" -- rm -f /root/provision-desktop </dev/null
+
+echo "=== Checking the Hermes Chrome profile ==="
+EXTENSION_ID="mfnicocicmmlkpjnaffgihfjhdgjkdjg"
+hermes_extension_ready() {
+    incus exec "${INSTANCE}" -- bash -c \
+        "ls /home/stephane/.config/google-chrome-hermes/Default/Extensions/${EXTENSION_ID}/*/manifest.json >/dev/null 2>&1" \
+        </dev/null
+}
+for _ in $(seq 1 60); do
+    if hermes_extension_ready; then
+        break
+    fi
+    sleep 1
+done
+if hermes_extension_ready; then
+    echo "  Browse extension installed in the Hermes profile"
+else
+    echo "WARNING: the browse extension is not installed in the Hermes profile yet; check the Chrome policy and restart the desktop session" >&2
+fi
 
 echo "Done. Connect over Netbird with VNC on port 5900 or RDP on port 3389."

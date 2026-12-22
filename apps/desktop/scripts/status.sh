@@ -25,3 +25,20 @@ incus exec "$INSTANCE" -- bash -c '
 echo ""
 echo "=== Listening ports ==="
 incus exec "$INSTANCE" -- bash -c 'ss -ltn | grep -E ":(5900|3389)\b"' || true
+
+echo ""
+echo "=== Chrome profiles ==="
+incus exec "$INSTANCE" -- bash -c '
+  extension_id="mfnicocicmmlkpjnaffgihfjhdgjkdjg"
+  for profile in google-chrome google-chrome-hermes; do
+    dir="/home/stephane/.config/${profile}/Default/Extensions/${extension_id}"
+    if compgen -G "${dir}/*/manifest.json" >/dev/null; then
+      state="installed"
+    else
+      state="missing"
+    fi
+    printf "  %-22s browse extension: %s\n" "$profile" "$state"
+  done
+  printf "\n  Chrome processes:\n"
+  pgrep -af "^/usr/bin/google-chrome-stable" | sed "s/^/    /" || true
+' || true

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Google Chrome (Hermes)
+Comment=Web browser with the Hermes profile
+Exec=/usr/local/bin/chrome-start-hermes
+Icon=google-chrome
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true
+X-GNOME-Autostart-enabled=true
