@@ -29,9 +29,22 @@ incus exec "${INSTANCE}" -- bash -c "
         /home/${USER_NAME}/.local
 " </dev/null
 incus exec "${INSTANCE}" -- mkdir -p /etc/systemd/system/gnome-headless-session@.service.d </dev/null
+incus exec "${INSTANCE}" -- mkdir -p /etc/opt/chrome/policies/managed </dev/null
 
 incus file push files/gnome-headless-session@.service.d/10-restart.conf \
     "${INSTANCE}/etc/systemd/system/gnome-headless-session@.service.d/10-restart.conf" --mode 0644
+incus file push files/browse-extension-policy.json \
+    "${INSTANCE}/etc/opt/chrome/policies/managed/browse-extension.json" --mode 0644
+incus file push files/browse-relay-proxy.socket \
+    "${INSTANCE}/etc/systemd/system/browse-relay-proxy.socket" --mode 0644
+incus file push files/browse-relay-proxy.service \
+    "${INSTANCE}/etc/systemd/system/browse-relay-proxy.service" --mode 0644
+incus file push files/chrome-start \
+    "${INSTANCE}/usr/local/bin/chrome-start" --mode 0755
+
+incus exec "${INSTANCE}" -- systemctl daemon-reload </dev/null
+incus exec "${INSTANCE}" -- systemctl enable --now browse-relay-proxy.socket </dev/null
+incus exec "${INSTANCE}" -- systemctl try-restart browse-relay-proxy.service </dev/null
 incus file push files/google-chrome.desktop \
     "${INSTANCE}/home/${USER_NAME}/.config/autostart/google-chrome.desktop" --mode 0644
 incus file push files/desktop-environment.conf \

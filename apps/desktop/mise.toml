@@ -26,6 +26,10 @@ run = "scripts/logs.sh"
 description = "Show the desktop session and VNC/RDP status"
 run = "scripts/status.sh"
 
+[tasks.browse-pair]
+description = "Pair the Chrome extension in desktop1 with the browse relay on the devbox"
+run = "scripts/browse-pair.sh"
+
 [tasks.delete]
 description = "Delete the desktop instance from incus1 (destructive)"
 run = "scripts/delete.sh"

@@ -1,0 +1,8 @@
+[Unit]
+Description=Browse relay proxy socket
+
+[Socket]
+ListenStream=127.0.0.1:19988
+
+[Install]
+WantedBy=sockets.target

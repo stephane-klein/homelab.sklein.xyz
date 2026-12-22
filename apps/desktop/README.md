@@ -45,12 +45,17 @@ apps/desktop/
 ├── mise.toml                 # tasks
 ├── files/provision-desktop   # GNOME, VNC and RDP configuration inside the instance
 ├── files/google-chrome.desktop  # Chrome autostart entry
+├── files/chrome-start         # waits for the virtual monitor, then starts Chrome maximized
 ├── files/desktop-environment.conf  # XDG_CURRENT_DESKTOP for the user manager
+├── files/browse-extension-policy.json  # Chrome policy that installs the browse extension
+├── files/browse-relay-proxy.socket  # local proxy to the browse relay on the devbox
+├── files/browse-relay-proxy.service
 ├── files/gnome-headless-session@.service.d/10-restart.conf
 ├── scripts/create-credentials.sh
 ├── scripts/render.sh
 ├── scripts/issue-rdp-cert.sh
 ├── scripts/apply.sh
+├── scripts/browse-pair.sh
 ├── scripts/ssh.sh
 ├── scripts/logs.sh
 ├── scripts/status.sh
@@ -95,6 +100,7 @@ between `user-devices` and `incus`.
 mise run //apps/desktop:ssh      # shell as stephane through incus exec
 mise run //apps/desktop:logs     # GNOME session and remote desktop journal
 mise run //apps/desktop:status   # session state, VNC/RDP settings, ports
+mise run //apps/desktop:browse-pair  # install and pair the browse Chrome extension
 mise run //apps/desktop:delete   # deregister Netbird, then delete the instance (destructive)
 ```
 
@@ -140,14 +146,50 @@ The RDP client chooses the desktop size. In Remmina, set the resolution to
 `1920x1200` or to `Use client resolution`. Otherwise Remmina can request the
 1024x768 default size.
 
+## Browse remote Chrome
+
+The [browse](https://github.com/anomalyco/browse) extension lets agents on
+the devbox drive the Chrome of `desktop1` through the `browse` MCP server. The
+devbox needs the `browse` CLI and its MCP entry in the agent configuration.
+
+The `apply` task installs the extension with a Chrome policy and starts a local
+proxy in `desktop1`. The proxy listens on `127.0.0.1:19988` and forwards to the
+browse relay on the devbox (`sklein-devbox-dev.devbox.sklein.xyz:19988`) over
+Netbird.
+
+After `apply`, pair the extension once:
+
+```sh
+mise run //apps/desktop:browse-pair
+```
+
+The task gets a one-time code from `browse pair`, opens the extension pairing
+page in `desktop1` Chrome, and checks that the new browser appears in
+`browse status`. It is idempotent.
+
+Agents target the new browser with its id from `browse status`:
+
+```sh
+browse navigate https://example.com --browser <browser-id>
+```
+
+The default browse browser is not changed by this task. To make the Chrome of
+`desktop1` the default browser, run `browse set browser <browser-id>`.
+
+The extension drives the Chrome profile of `desktop1`, so it can read any site
+where that profile is logged in. The relay is reachable over Netbird, and the
+extension link is not encrypted by browse itself. Netbird provides the tunnel
+encryption.
+
 ## Desktop behavior
 
 - The keyboard layout is `fr` with the `bepo` variant.
 - The screen does not lock and the session does not go idle.
 - Animations and the hot corner are disabled to save CPU.
 - The background is plain.
-- Chrome is the only favorite application. It starts maximized at session start
-  with `--disable-gpu`, `--password-store=basic`, `--no-first-run` and
+- Chrome is the only favorite application. `/usr/local/bin/chrome-start` waits
+  for the VNC or RDP virtual monitor before it starts Chrome maximized, with
+  `--disable-gpu`, `--password-store=basic`, `--no-first-run` and
   `--no-default-browser-check`.
 - If Chrome is closed, open it again from the GNOME overview.
 - No terminal, file manager or other application is added. Use
@@ -182,3 +224,8 @@ details.
   `mise run //apps/desktop:apply` to issue a new certificate.
 - Do not enable `gdm.service` in the instance. `tv-browser1` owns the GPU on
   `incus-server1`.
+- The browse relay proxy points at
+  `sklein-devbox-dev.devbox.sklein.xyz:19988`. Update
+  `files/browse-relay-proxy.service` if the devbox relay address changes.
+- If the browse extension is revoked on the devbox (`browse pair --revoke`),
+  run `mise run //apps/desktop:browse-pair` again to pair it.

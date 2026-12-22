@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# GNOME starts the headless session without a monitor. If Chrome starts
+# before the VNC or RDP client creates the virtual monitor, it opens at the
+# default 1024x768 size and stays small. Wait for the monitor first so
+# --start-maximized uses the real desktop size.
+while true; do
+    state="$(gdbus call --session \
+        --dest org.gnome.Mutter.DisplayConfig \
+        --object-path /org/gnome/Mutter/DisplayConfig \
+        --method org.gnome.Mutter.DisplayConfig.GetCurrentState 2>/dev/null || true)"
+    if printf '%s' "$state" | grep -q "Meta-"; then
+        break
+    fi
+    sleep 1
+done
+
+exec /usr/bin/google-chrome-stable \
+    --start-maximized \
+    --disable-gpu \
+    --password-store=basic \
+    --no-first-run \
+    --no-default-browser-check

@@ -1,0 +1,8 @@
+[Unit]
+Description=Browse relay proxy to the devbox
+Requires=browse-relay-proxy.socket
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd sklein-devbox-dev.devbox.sklein.xyz:19988
