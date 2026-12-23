@@ -29,7 +29,8 @@ The `websecure` and `websecure4` entrypoints apply the same chain, in order:
    ranges are excluded from `X-Forwarded-For` so proxied clients get their own
    bucket.
 3. `body-limit@file` — `buffering` with a 20 MiB request body limit (2 MiB in
-   memory).
+   memory). Response buffering is disabled so streaming responses such as
+   Server-Sent Events reach the client as they are produced.
 4. `security-headers@file` — HSTS (1 year, includeSubdomains, no preload),
    `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
    `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
@@ -189,6 +190,9 @@ mise run //apps/crowdsec:status
 ```
 
 For the body limit, a POST body larger than 20 MiB must return `413`.
+
+For streaming responses, an SSE endpoint must send its first bytes right
+away instead of waiting for the stream to end.
 
 ## Rollback
 

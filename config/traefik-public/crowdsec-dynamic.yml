@@ -24,6 +24,9 @@ http:
         # The Artifact pages can reach 10 MiB; 20 MiB leaves headroom.
         maxRequestBodyBytes: 20971520
         memRequestBodyBytes: 2097152
+        # Forward the response as it is produced so streaming endpoints such
+        # as Server-Sent Events are not held in the buffer forever.
+        disableResponseBuffer: true
 
     security-headers:
       headers:
