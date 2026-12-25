@@ -1,0 +1,9 @@
+repositories: []
+
+releases:
+  - name: rustrak
+    namespace: rustrak
+    createNamespace: true
+    chart: ./chart
+    values:
+      - values.yaml

@@ -1,0 +1,21 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+RUSTRAK_SESSION_SECRET_KEY = { provider = "gopass", value = "homelab/rustrak/session-secret-key", description = "Rustrak session cookie signing key (at least 64 characters)" }
+RUSTRAK_CREATE_SUPERUSER = { provider = "gopass", value = "homelab/rustrak/create-superuser", description = "Rustrak first owner login in email:password format" }
+RUSTRAK_DEPLOY_TOKEN = { provider = "gopass", value = "homelab/rustrak/deploy-token", description = "Rustrak instance API token used by deploy automation" }
+RUSTRAK_MCP_TOKEN = { provider = "gopass", value = "homelab/rustrak/mcp-token", description = "Rustrak instance API token for MCP clients" }

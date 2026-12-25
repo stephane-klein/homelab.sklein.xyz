@@ -1,0 +1,20 @@
+[env]
+# Email of the first Rustrak account. The password stays in Gopass
+# (homelab/rustrak/create-superuser).
+RUSTRAK_ADMIN_EMAIL = "contact@stephane-klein.info"
+
+[tasks.create-credentials]
+description = "Create the Rustrak session key and admin credentials in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.deploy]
+description = "Deploy Rustrak (SQLite, no backup) at https://rustrak.sklein.internal"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Rustrak and its SQLite volume (destructive: data is lost)"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Rustrak and report drift"
+run = "scripts/diff.sh"

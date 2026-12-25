@@ -1,0 +1,15 @@
+# Declarative bootstrap file for Rustrak (RUSTRAK_CONFIG).
+#
+# Tokens are read from files under /etc/rustrak/tokens, mounted from the
+# rustrak-bootstrap-tokens Secret created by scripts/deploy.sh from Gopass.
+# No secret value is stored in the repository.
+
+[[bootstrap.tokens]]
+name = "deploy"
+token_file = "/etc/rustrak/tokens/deploy-token"
+description = "Deploy automation (enables the MCP server through the API)"
+
+[[bootstrap.tokens]]
+name = "mcp"
+token_file = "/etc/rustrak/tokens/mcp-token"
+description = "MCP clients (Claude Code, OpenCode, ...)"

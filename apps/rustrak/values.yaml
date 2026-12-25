@@ -1,0 +1,63 @@
+# Helm values for Rustrak (SQLite, no backup) at https://rustrak.sklein.internal.
+#
+# The release is rendered by the local chart in ./chart, because upstream
+# publishes no Helm chart.
+
+image:
+  repository: rustrak/rustrak-server
+  # SQLite image tag. Do not use the `postgres` tag: it expects PostgreSQL.
+  tag: "v0.40.2"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# Pin the pod and its local-path PVC to the control-plane node next to the
+# internal ingress.
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  # Holds the SQLite database, the ingest queue, source maps and replays.
+  size: 5Gi
+
+# Created by scripts/deploy.sh from Gopass. Keys: session-secret-key and
+# create-superuser. The values stay in Gopass and in the Kubernetes Secret.
+existingSecret: rustrak-secret
+# Created by scripts/deploy.sh from Gopass. Mounted as the token_file sources
+# declared in chart/files/rustrak.toml.
+bootstrapTokensSecret: rustrak-bootstrap-tokens
+
+env:
+  # PUBLIC_URL is written into every project DSN.
+  publicUrl: https://rustrak.sklein.internal
+  # TLS ends at the internal Traefik, so session cookies must be secure.
+  sslProxy: "true"
+  # Send the anonymous telemetry report to the Rustrak author (upstream default).
+  telemetry: "on"
+  # Declarative bootstrap file mounted from the rustrak-config ConfigMap.
+  configPath: /etc/rustrak/rustrak.toml
+
+service:
+  port: 8080
+
+ingress:
+  enabled: true
+  # Internal ingress only: clients on the Netbird VPN resolve *.sklein.internal.
+  className: traefik
+  host: rustrak.sklein.internal
+  annotations:
+    # No Authelia middleware: Rustrak manages its own accounts, and the SDK
+    # ingestion endpoints must be reachable without a browser session.
+    cert-manager.io/cluster-issuer: homelab-ca
+  tls:
+    secretName: rustrak-tls
+
+resources:
+  # Initial values from the upstream notes: the server idles under 100Mi.
+  # Measure after one week and update docs/agents/resource-sizing.md.
+  requests:
+    cpu: 25m
+    memory: 128Mi
+  limits:
+    memory: 512Mi

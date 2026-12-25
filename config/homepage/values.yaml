@@ -84,6 +84,9 @@ config:
             icon: si-invidious
             href: https://invidious.sklein.internal
             description: Private YouTube Front-End
+        - Rustrak:
+            href: https://rustrak.sklein.internal
+            description: Self-Hosted Error Tracking
         - Zigbee2MQTT:
             href: https://zigbee2mqtt.sklein.internal
             description: Zigbee Coordinator

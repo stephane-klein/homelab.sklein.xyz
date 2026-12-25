@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rustrak-config
+  labels:
+    app.kubernetes.io/name: rustrak
+data:
+  rustrak.toml: |-
+{{- .Files.Get "files/rustrak.toml" | nindent 4 }}

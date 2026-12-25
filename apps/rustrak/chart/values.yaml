@@ -1,0 +1,44 @@
+# Default values for the local rustrak chart.
+# The app values file (apps/rustrak/values.yaml) overrides these settings.
+
+image:
+  repository: rustrak/rustrak-server
+  tag: "v0.40.2"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  size: 5Gi
+
+existingSecret: rustrak-secret
+bootstrapTokensSecret: rustrak-bootstrap-tokens
+
+env:
+  publicUrl: https://rustrak.sklein.internal
+  sslProxy: "true"
+  telemetry: "on"
+  configPath: /etc/rustrak/rustrak.toml
+
+service:
+  port: 8080
+
+ingress:
+  enabled: true
+  className: traefik
+  host: rustrak.sklein.internal
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+  tls:
+    secretName: rustrak-tls
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
