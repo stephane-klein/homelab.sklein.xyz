@@ -29,6 +29,7 @@ resource "netbird_dns_zone" "sklein_internal" {
     # The Forgejo Actions runner LXC instance (on incus-server1) needs to
     # resolve *.sklein.internal (forgejo.sklein.internal) over Netbird.
     netbird_group.incus.id,
+    netbird_group.sarah_fairphone.id,
   ]
 }
 

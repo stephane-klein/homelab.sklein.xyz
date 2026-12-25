@@ -59,3 +59,10 @@ resource "netbird_group" "sarah_fairphone_targets" {
     ignore_changes = [peers]
   }
 }
+
+resource "netbird_group" "sarah_fairphone_internal_ingress" {
+  name = "sarah-fairphone-internal-ingress"
+  peers = [
+    data.netbird_peer.nuc_i7_gen11.id,
+  ]
+}

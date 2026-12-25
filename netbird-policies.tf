@@ -135,3 +135,20 @@ resource "netbird_policy" "sarah_fairphone_access" {
     destinations  = [netbird_group.sarah_fairphone_targets.id]
   }
 }
+
+resource "netbird_policy" "sarah_fairphone_internal_ingress" {
+  name        = "Sarah Fairphone Internal Ingress"
+  description = "Allow Sarah Fairphone to reach the internal ingress on nuc-i7-gen11"
+  enabled     = true
+
+  rule {
+    name          = "Internal Ingress HTTP and HTTPS"
+    action        = "accept"
+    bidirectional = false
+    enabled       = true
+    protocol      = "tcp"
+    ports         = ["80", "443"]
+    sources       = [netbird_group.sarah_fairphone.id]
+    destinations  = [netbird_group.sarah_fairphone_internal_ingress.id]
+  }
+}
