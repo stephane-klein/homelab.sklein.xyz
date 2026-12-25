@@ -29,7 +29,10 @@ resource "cloudflare_dns_record" "prosody_xmpps_client_srv" {
   name    = "_xmpps-client._tcp.xmpp.stephane-klein.info"
   type    = "SRV"
   ttl     = 300
-  comment = "Prosody direct TLS on port 443 (traefik-public)"
+  # The API returns priority both at top level and in data.
+  # Setting it in both places avoids a permanent diff.
+  priority = 0
+  comment  = "Prosody direct TLS on port 443 (traefik-public)"
   data = {
     priority = 0
     weight   = 5

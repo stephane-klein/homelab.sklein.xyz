@@ -8,6 +8,12 @@ resource "netbird_group" "homelab_servers" {
     data.netbird_peer.nuc_i3_gen5.id,
     data.netbird_peer.nuc_i7_gen11.id,
   ]
+
+  # Workaround for unstable peer order in the Netbird API.
+  # Remove after a provider release includes PR #263.
+  lifecycle {
+    ignore_changes = [peers]
+  }
 }
 
 resource "netbird_group" "user_devices" {
@@ -46,4 +52,10 @@ resource "netbird_group" "sarah_fairphone_targets" {
     data.netbird_peer.hermes1.id,
     data.netbird_peer.tv_browser1.id,
   ]
+
+  # Workaround for unstable peer order in the Netbird API.
+  # Remove after a provider release includes PR #263.
+  lifecycle {
+    ignore_changes = [peers]
+  }
 }
