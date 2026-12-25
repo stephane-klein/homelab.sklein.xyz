@@ -51,3 +51,10 @@ paths = [
     "apps/tv-browser/ip-token$",
     "apps/tv-browser/wayvnc-key\\.pem$"
 ]
+
+[[allowlists]]
+description = "Allow gitignored desktop rendered files (secrets rendered from Gopass)"
+paths = [
+    "apps/desktop/instance\\.yaml$",
+    "apps/desktop/rdp-key\\.pem$"
+]
