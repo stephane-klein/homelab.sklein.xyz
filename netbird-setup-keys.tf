@@ -67,3 +67,13 @@ resource "netbird_setup_key" "sarah_framework_12" {
   ephemeral              = false
   usage_limit            = 0 # unlimited
 }
+
+resource "netbird_setup_key" "sarah_fairphone" {
+  name                   = "sarah-fairphone.homelab.stephane-klein.info"
+  expiry_seconds         = 0 # unlimited
+  type                   = "reusable"
+  allow_extra_dns_labels = true
+  auto_groups            = [netbird_group.sarah_fairphone.id]
+  ephemeral              = false
+  usage_limit            = 0 # unlimited
+}

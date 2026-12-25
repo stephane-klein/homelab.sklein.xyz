@@ -119,3 +119,19 @@ resource "netbird_policy" "fp5_to_t14s" {
     destinations  = [netbird_group.t14s_device.id]
   }
 }
+
+resource "netbird_policy" "sarah_fairphone_access" {
+  name        = "Sarah Fairphone Access"
+  description = "Allow Sarah Fairphone to access hermes1 and tv-browser1 only"
+  enabled     = true
+
+  rule {
+    name          = "All Protocols"
+    action        = "accept"
+    bidirectional = false
+    enabled       = true
+    protocol      = "all"
+    sources       = [netbird_group.sarah_fairphone.id]
+    destinations  = [netbird_group.sarah_fairphone_targets.id]
+  }
+}

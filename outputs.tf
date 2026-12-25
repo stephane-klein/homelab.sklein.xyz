@@ -49,3 +49,9 @@ output "setup_key_sarah_framework_12" {
   sensitive   = true
   description = "Netbird setup key for sarah-framework-12"
 }
+
+output "setup_key_sarah_fairphone" {
+  value       = netbird_setup_key.sarah_fairphone.key
+  sensitive   = true
+  description = "Netbird setup key for sarah-fairphone"
+}

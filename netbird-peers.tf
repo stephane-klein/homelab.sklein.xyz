@@ -53,3 +53,11 @@ resource "netbird_peer" "t14s" {
   inactivity_expiration_enabled = false
   approval_required             = false
 }
+
+data "netbird_peer" "hermes1" {
+  name = "hermes1.homelab.stephane-klein.info"
+}
+
+data "netbird_peer" "tv_browser1" {
+  name = "tv-browser1.homelab.stephane-klein.info"
+}

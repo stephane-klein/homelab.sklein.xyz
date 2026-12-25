@@ -35,3 +35,15 @@ resource "netbird_group" "t14s_device" {
     netbird_peer.t14s.id,
   ]
 }
+
+resource "netbird_group" "sarah_fairphone" {
+  name = "sarah-fairphone"
+}
+
+resource "netbird_group" "sarah_fairphone_targets" {
+  name = "sarah-fairphone-targets"
+  peers = [
+    data.netbird_peer.hermes1.id,
+    data.netbird_peer.tv_browser1.id,
+  ]
+}
