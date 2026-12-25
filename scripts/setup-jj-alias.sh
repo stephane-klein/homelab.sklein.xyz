@@ -11,7 +11,7 @@ fi
 
 echo "Setting up jj publish alias..."
 
-jj config set --repo aliases.publish '["util", "exec", "--", "bash", "-c", "jj bookmark set main -r @- && cd \"$(jj root)\" && scripts/gitleaks-check-push.sh && jj git push"]'
+jj config set --repo aliases.publish '["util", "exec", "--", "bash", "-c", "jj bookmark set main -r @- && cd \"$(jj root)\" && scripts/betterleaks-check-push.sh && jj git push"]'
 
 echo "  -> jj publish alias written to $JJ_REPO_CONFIG"
 echo ""

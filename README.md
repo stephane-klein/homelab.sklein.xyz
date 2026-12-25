@@ -1053,21 +1053,24 @@ RustFS volume is not backed up yet).
 
 ## Contribution
 
-### Secret detection with gitleaks
+### Secret detection with betterleaks
 
-[Gitleaks](https://github.com/gitleaks/gitleaks) scans for secrets before they
-reach the remote repository. It runs at two points:
+[Betterleaks](https://github.com/betterleaks/betterleaks) scans for secrets
+before they reach the remote repository. It runs at two points:
 
-- **`git commit`** — the `git-hooks/pre-commit` hook checks staged files.
-- **`jj publish`** — local alias that runs `mise run gitleaks-check-push` before
-  `jj git push`.
+- **`git commit`** — the `git-hooks/pre-commit` hook checks staged files by
+  piping `git diff --cached` into `betterleaks stdin --git-diff`.
+- **`jj publish`** — local alias that runs `mise run betterleaks-check-push`
+  before `jj git push`.
 
-Both scans skip known safe paths (`certs/`, `*.tfstate*`, `k3s.kubeconfig`,
-`README.md`) and use a lowered entropy threshold (2.0 vs 3.5) for the
-`generic-api-key` rule. The temporary `.secret` allowlist is removed once the
-local `.secret` file is deleted after migration.
+The scans skip known safe paths with the `.betterleaks.toml` `prefilter`
+(`.jj/`, `.git/`, `certs/`, `*.tfstate*`, `k3s.kubeconfig`, local rendered
+files). A `filter` skips the generic API key rule for the safe placeholder
+values in `scripts/deploy-authelia-demo.sh`. The temporary `.secret` prefilter
+entry is removed once the local `.secret` file is deleted after migration.
 
-Configuration is in `.gitleaks.toml`.
+Configuration is in `.betterleaks.toml`. Betterleaks is pinned to version
+`2.0.3`.
 
 **One-time setup after clone:**
 
@@ -1080,6 +1083,6 @@ mise run setup-jj-alias
 **Manual scan** (outside of hooks):
 
 ```
-mise run gitleaks-scan        # full project scan
-mise run gitleaks-check-push  # pre-push scan (called by `jj publish`)
+mise run betterleaks-scan        # full project scan
+mise run betterleaks-check-push  # pre-push scan (called by `jj publish`)
 ```

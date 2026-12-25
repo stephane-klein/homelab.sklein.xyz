@@ -137,22 +137,23 @@ Helmfile (`helmfile/helmfile.yaml.gotmpl`) at `https://grafana.sklein.internal`
 does not require authentication. Dashboards are provisioned from JSON files in
 `grafana/dashboards/` via ConfigMaps labeled `grafana_dashboard: "1"`.
 
-### Secret detection with gitleaks
+### Secret detection with betterleaks
 
-[Gitleaks](https://github.com/gitleaks/gitleaks) prevents committing secrets
-accidentally. It runs as:
+[Betterleaks](https://github.com/betterleaks/betterleaks) prevents committing
+secrets accidentally. It runs as:
 
 - **Git pre-commit hook** (`git-hooks/pre-commit`) — checks staged files on `git commit`.
-- **`mise run gitleaks-check-push`** — scan the whole project before `jj git push`.
-- **`jj publish`** — local alias that updates the `main` bookmark, runs gitleaks, then pushes.
+- **`mise run betterleaks-check-push`** — scan the whole project before `jj git push`.
+- **`jj publish`** — local alias that updates the `main` bookmark, runs betterleaks, then pushes.
 
 Configuration:
 
-- `.gitleaks.toml` — extends default rules with lower entropy threshold (2.0 vs 3.5)
-  for `generic-api-key`, and allowlists for known safe paths (`certs/`,
-  `*.tfstate*`, `README.md`). The temporary `.secret` allowlist is removed once
-  the local `.secret` file is deleted after migration.
-- Gitleaks is installed via `mise` and pinned to version `8.30.1`.
+- `.betterleaks.toml` — extends default rules with a `prefilter` for known safe
+  paths (`certs/`, `*.tfstate*`, `.jj/`, `.git/`, local rendered files) and a
+  `filter` for the safe placeholder values in `scripts/deploy-authelia-demo.sh`.
+  The temporary `.secret` prefilter entry is removed once the local `.secret`
+  file is deleted after migration.
+- Betterleaks is installed via `mise` and pinned to version `2.0.3`.
 
 Setup (one-time, after clone):
 

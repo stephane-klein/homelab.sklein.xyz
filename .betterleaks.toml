@@ -1,0 +1,41 @@
+# Betterleaks v2 scans files such as .git and renders many files by default.
+# These paths are local-only files or files already reviewed as safe.
+prefilter = '''
+matchesAny(attributes["path"], [
+    `(?:^|/)\.jj/`,
+    `(?:^|/)\.git/`,
+    `(?:^|/)\.terraform/`,
+    `(?:^|/)\.opencode/node_modules/`,
+    `(?:^|/)\.opencode/vibeguard\.config\.json$`,
+    `\.secret$`,
+    `(?:^|/)certs/`,
+    `(?:^|/)images/`,
+    `(?:^|/)backups/`,
+    `(?:^|/)\.helmfile/`,
+    `\.tfstate`,
+    `\.tfplan$`,
+    `\.terraform\.lock\.hcl$`,
+    `(?:^|/)k3s\.kubeconfig$`,
+    `(?:^|/)apps/tv-browser/(?:instance\.yaml|wayvnc\.conf|ip-token|wayvnc-key\.pem)$`,
+    `(?:^|/)apps/desktop/(?:instance\.yaml|rdp-key\.pem)$`,
+])
+'''
+
+# The demo script contains safe placeholder values. Only the generic API key
+# rule is skipped for this file, like the old gitleaks allowlist.
+# The Invidious deploy script only prints the name of a Gopass entry.
+filter = '''
+(
+    matchesAny(attributes["path"], [`(?:^|/)scripts/deploy-authelia-demo\.sh$`]) &&
+    finding.rule_id == "generic-api-key"
+)
+||
+(
+    matchesAny(attributes["path"], [`(?:^|/)apps/invidious/scripts/deploy\.sh$`]) &&
+    finding.rule_id == "generic-password" &&
+    containsAny(finding.line, ["homelab/invidious/user-password"])
+)
+'''
+
+[extend]
+useDefault = true
