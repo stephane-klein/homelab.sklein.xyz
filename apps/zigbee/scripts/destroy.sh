@@ -10,8 +10,7 @@ kubectl delete deployment mqtt-bridge -n "$NAMESPACE" --ignore-not-found > /dev/
 kubectl delete configmap mqtt-bridge -n "$NAMESPACE" --ignore-not-found > /dev/null
 
 echo "=== Destroying Mosquitto + Zigbee2MQTT ==="
-helm uninstall mosquitto --namespace "$NAMESPACE" --ignore-not-found > /dev/null
-helm uninstall zigbee2mqtt --namespace "$NAMESPACE" --ignore-not-found > /dev/null
+helmfile -f helmfile.yaml destroy
 
 kubectl delete namespace "$NAMESPACE" --ignore-not-found > /dev/null
 

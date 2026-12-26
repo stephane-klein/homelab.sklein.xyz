@@ -199,14 +199,6 @@ run = "fnox exec --only CLOUDFLARE_API_TOKEN -- scripts/deploy-external-dns.sh"
 description = "Destroy external-dns"
 run = "scripts/destroy-external-dns.sh"
 
-[tasks.deploy-zigbee]
-description = "Deploy Mosquitto + Zigbee2MQTT + MQTT bridge in k3s for temperature monitoring"
-run = "scripts/deploy-zigbee.sh"
-
-[tasks.destroy-zigbee]
-description = "Destroy Zigbee monitoring stack (Mosquitto + Zigbee2MQTT + bridge)"
-run = "scripts/destroy-zigbee.sh"
-
 [tasks.list-ingresses]
 description = "List all virtual hosts exposed by Ingress and IngressRoute (internal vs public)"
 run = "scripts/list-ingresses.sh"

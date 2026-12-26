@@ -127,6 +127,7 @@ Each application is a self-contained directory under
 - [`apps/maddy/`](./apps/maddy/) — Maddy receive-only SMTP and IMAP server at `mail.stephane-klein.info` for forwarded mail (SQLite, no backup; read through a local IMAP MCP)
 - [`apps/rustrak/`](./apps/rustrak/) — self-hosted error tracking at `https://rustrak.sklein.internal` (SQLite, no backup)
 - [`apps/homepage/`](./apps/homepage/) — application dashboard at `https://homepage.sklein.internal`
+- [`apps/zigbee/`](./apps/zigbee/) — Zigbee environment monitoring (Mosquitto, Zigbee2MQTT and MQTT bridge) at `https://zigbee2mqtt.sklein.internal`
 
 My databases (see [`databases/README.md`](databases/README.md)):
 
@@ -991,7 +992,8 @@ See [`apps/homepage/README.md`](apps/homepage/README.md) for details.
 
 ## Zigbee Environment Monitoring
 
-Temperature and humidity monitoring via Zigbee sensors, deployed in the `zigbee` namespace.
+Temperature and humidity monitoring via Zigbee sensors, deployed in the
+`zigbee` namespace.
 
 **Architecture:** Zigbee2MQTT (k3s StatefulSet) → Mosquitto (k3s Service) → Python bridge → VictoriaMetrics
 
@@ -1002,28 +1004,17 @@ Temperature and humidity monitoring via Zigbee sensors, deployed in the `zigbee`
 **Deploy:**
 
 ```sh
-$ mise run deploy-zigbee
+$ mise run //apps/zigbee:deploy
 ```
-
-**Pair a sensor:**
-
-1. Open `https://zigbee2mqtt.sklein.internal`
-2. Click **Permit Join**
-3. Hold the button on the back of the SNZB-02D for 5 seconds
-4. The sensor appears in the UI within a few seconds
-5. Disable Permit Join
 
 **Destroy:**
 
 ```sh
-$ mise run destroy-zigbee
+$ mise run //apps/zigbee:destroy
 ```
 
-**Configuration files:**
-
-- `helmfile/values/zigbee2mqtt.yaml` — Zigbee2MQTT Helm values
-- `helmfile/values/mosquitto.yaml` — Mosquitto Helm values
-- `config/zigbee/bridge.py` — Python bridge script (MQTT → VictoriaMetrics)
+See [`apps/zigbee/README.md`](apps/zigbee/README.md) for the sensor pairing
+steps and the configuration files.
 
 ## Managed databases
 

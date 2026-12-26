@@ -1,0 +1,11 @@
+[tasks.deploy]
+description = "Deploy Mosquitto + Zigbee2MQTT + MQTT bridge in k3s for temperature monitoring"
+run = "scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Zigbee monitoring stack (Mosquitto + Zigbee2MQTT + bridge)"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Zigbee and report drift"
+run = "scripts/diff.sh"

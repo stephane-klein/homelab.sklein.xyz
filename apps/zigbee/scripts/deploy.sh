@@ -7,16 +7,18 @@ NAMESPACE="zigbee"
 
 echo "=== Deploying Mosquitto + Zigbee2MQTT via Helmfile ==="
 
-helmfile -f helmfile/helmfile.yaml.gotmpl apply
+kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
+
+helmfile -f helmfile.yaml apply
 
 echo ""
 echo "=== Deploying MQTT → VictoriaMetrics bridge ==="
 
 kubectl create configmap mqtt-bridge -n "$NAMESPACE" \
-  --from-file=bridge.py=config/zigbee/bridge.py \
+  --from-file=bridge.py=mqtt-bridge/bridge.py \
   --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
-kubectl apply -n "$NAMESPACE" -f manifests/zigbee/
+kubectl apply -n "$NAMESPACE" -f mqtt-bridge/deployment.yaml
 
 echo ""
 echo "  Waiting for Zigbee2MQTT to be ready..."
