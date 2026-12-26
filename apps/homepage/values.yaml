@@ -26,6 +26,15 @@ resources:
   limits:
     memory: 320Mi
 
+# Mount the host /var directory for the Storage widget (mounted at /host/var).
+persistence:
+  host-var:
+    enabled: true
+    type: hostPath
+    hostPath: /var
+    mountPath: /host/var
+    readOnly: true
+
 env:
   - name: HOMEPAGE_ALLOWED_HOSTS
     value: homepage.sklein.internal

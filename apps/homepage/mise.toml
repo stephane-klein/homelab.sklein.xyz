@@ -1,0 +1,11 @@
+[tasks.deploy]
+description = "Deploy Homepage (application dashboard) at https://homepage.sklein.internal"
+run = "scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Homepage"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Homepage and report drift"
+run = "scripts/diff.sh"

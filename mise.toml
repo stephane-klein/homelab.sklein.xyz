@@ -163,14 +163,6 @@ run = "scripts/backup-k3s-control-plane.sh"
 description = "Restore k3s control-plane state from the latest backup (requires K3S_TOKEN, destructive)"
 run = "fnox exec --only K3S_TOKEN -- scripts/restore-k3s-control-plane.sh"
 
-[tasks.deploy-homepage]
-description = "Deploy Homepage at https://homepage.sklein.internal"
-run = "scripts/deploy-homepage.sh"
-
-[tasks.destroy-homepage]
-description = "Destroy Homepage"
-run = "scripts/destroy-homepage.sh"
-
 [tasks.assign-static-ipv6]
 description = "Add static IPv6 address ::1000 to nuc-i7-gen11 via nmcli"
 run = "nuc-i7-gen11/scripts/assign-static-ipv6.sh"

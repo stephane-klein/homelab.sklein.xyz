@@ -1,0 +1,12 @@
+repositories:
+  - name: jameswynn
+    url: https://jameswynn.github.io/helm-charts
+
+releases:
+  - name: homepage
+    namespace: homepage
+    createNamespace: true
+    chart: jameswynn/homepage
+    version: 2.1.0
+    values:
+      - values.yaml

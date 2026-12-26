@@ -126,6 +126,7 @@ Each application is a self-contained directory under
 - [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)
 - [`apps/maddy/`](./apps/maddy/) — Maddy receive-only SMTP and IMAP server at `mail.stephane-klein.info` for forwarded mail (SQLite, no backup; read through a local IMAP MCP)
 - [`apps/rustrak/`](./apps/rustrak/) — self-hosted error tracking at `https://rustrak.sklein.internal` (SQLite, no backup)
+- [`apps/homepage/`](./apps/homepage/) — application dashboard at `https://homepage.sklein.internal`
 
 My databases (see [`databases/README.md`](databases/README.md)):
 
@@ -961,21 +962,23 @@ There are two ways to update a dashboard:
 Deploy:
 
 ```sh
-$ mise run deploy-homepage
+$ mise run //apps/homepage:deploy
 ```
 
 Destroy:
 
 ```sh
-$ mise run destroy-homepage
+$ mise run //apps/homepage:destroy
 ```
 
 ### Configuration
 
-The YAML configuration lives in `config/homepage/values.yaml`.
+The YAML configuration lives in `apps/homepage/values.yaml`.
 Deployed behind Traefik, Homepage automatically benefits from TLS
 certificates (cert-manager) and Authelia authentication
 (`forwardauth-authelia` middleware).
+
+See [`apps/homepage/README.md`](apps/homepage/README.md) for details.
 
 ## Zigbee Environment Monitoring
 
