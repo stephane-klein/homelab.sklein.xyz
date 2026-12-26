@@ -130,7 +130,7 @@ spec:
                   EOF
           containers:
             - name: blocklist-import
-              image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:3.9.0
+              image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:3.10.0
               envFrom:
                 - configMapRef:
                     name: blocklist-import-config
