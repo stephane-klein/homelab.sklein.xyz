@@ -5,7 +5,8 @@
 
 - URL: <https://auth.sklein.internal>
 - Namespace: `authelia`
-- Chart: `authelia/authelia` 0.11.6
+- Chart: `authelia/authelia` 0.11.23
+- Image: `ghcr.io/authelia/authelia:4.39.28`
 
 ## Layout
 

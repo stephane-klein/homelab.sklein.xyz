@@ -1,3 +1,10 @@
+# Chart 0.11.23 declares appVersion 4.39.24. Pin the latest Authelia image
+# separately and align the rendered configuration version with the image.
+image:
+  tag: "4.39.28"
+
+versionOverride: "4.39.28"
+
 secret:
   # The OIDC HMAC secret and the JWKS private key come from Gopass. The deploy
   # script creates this Kubernetes Secret before Helm runs.

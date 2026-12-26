@@ -7,11 +7,11 @@ releases:
     namespace: authelia
     createNamespace: true
     chart: authelia/authelia
-    # Pinned to the release installed before the migration. Keep the release
-    # name and namespace: the chart reuses its generated Secret through lookup,
-    # so the session and storage keys stay valid.
+    # Pinned to the latest published chart. Keep the release name and
+    # namespace: the chart reuses its generated Secret through lookup, so the
+    # session and storage keys stay valid.
     # The chart values schema uses external $ref entries. The deploy and diff
     # tasks pass --skip-schema-validation for this reason.
-    version: 0.11.6
+    version: 0.11.23
     values:
       - values.yaml

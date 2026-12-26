@@ -98,8 +98,8 @@ kubectl create secret generic authelia-oidc \
   --from-file=jwks.pem="$JWKS_TMP" | kubectl apply -f - > /dev/null
 
 echo "  Applying Helmfile..."
-# Chart 0.11.6 uses a values schema with external $ref entries. Helm cannot
-# resolve them, so skip schema validation for the diff and the upgrade.
+# The Authelia chart uses a values schema with external $ref entries. Helm
+# cannot resolve them, so skip schema validation for the diff and the upgrade.
 helmfile -f helmfile.yaml apply --skip-schema-validation --diff-args='--skip-schema-validation'
 
 if [ "$secret_changed" -eq 1 ]; then
