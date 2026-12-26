@@ -22,14 +22,12 @@ kubectl apply -n "$NAMESPACE" -f mqtt-bridge/deployment.yaml
 
 echo ""
 echo "  Waiting for Zigbee2MQTT to be ready..."
-kubectl wait --for=condition=Ready pod \
-  -n "$NAMESPACE" -l app.kubernetes.io/instance=zigbee2mqtt \
-  --timeout=120s > /dev/null
+kubectl rollout status statefulset/zigbee2mqtt \
+  -n "$NAMESPACE" --timeout=120s > /dev/null
 
 echo "  Waiting for Mosquitto to be ready..."
-kubectl wait --for=condition=Ready pod \
-  -n "$NAMESPACE" -l app.kubernetes.io/instance=mosquitto \
-  --timeout=120s > /dev/null
+kubectl rollout status deployment/mosquitto \
+  -n "$NAMESPACE" --timeout=120s > /dev/null
 
 echo ""
 echo "=== Done ==="

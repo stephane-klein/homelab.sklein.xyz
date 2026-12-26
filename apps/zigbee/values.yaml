@@ -1,3 +1,7 @@
+# Chart 2.14.4 still defaults the yq migration init container to 4.45.1.
+secretesMigratorContainer:
+  tag: "4.55.1"
+
 statefulset:
   # Measured over 14 days: p95 below 1m CPU, 81Mi memory.
   # No CPU limit: the old 200m limit throttled 14% of periods at peak.
@@ -6,7 +10,6 @@ statefulset:
       cpu: 10m
       memory: 128Mi
     limits:
-      cpu: null
       memory: 256Mi
   nodeSelector:
     kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info

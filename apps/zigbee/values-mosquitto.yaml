@@ -1,3 +1,7 @@
+# Chart 0.1.1 declares appVersion 2.0.22. Pin the latest image separately.
+image:
+  tag: "2.0.23"
+
 # Measured over 14 days: p95 below 1m CPU, 23Mi memory.
 resources:
   requests:

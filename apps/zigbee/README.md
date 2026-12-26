@@ -4,8 +4,8 @@ Zigbee environment monitoring for temperature and humidity sensors.
 
 - UI: <https://zigbee2mqtt.sklein.internal> (internal Traefik + Authelia)
 - Namespace: `zigbee`
-- Chart: `sintef-mosquitto/mosquitto` 0.1.1 (`eclipse-mosquitto:2.0.22`)
-- Chart: `zigbee2mqtt/zigbee2mqtt` 2.12.0 (`koenkk/zigbee2mqtt:2.12.0`, `mikefarah/yq:4.45.1`)
+- Chart: `sintef-mosquitto/mosquitto` 0.1.1 (`eclipse-mosquitto:2.0.23`)
+- Chart: `zigbee2mqtt/zigbee2mqtt` 2.14.4 (`koenkk/zigbee2mqtt:2.14.4`, `mikefarah/yq:4.55.1`)
 
 The architecture is Zigbee2MQTT (StatefulSet) → Mosquitto (Service) → Python
 bridge (Deployment) → VictoriaMetrics. The Grafana dashboard is `Zigbee
