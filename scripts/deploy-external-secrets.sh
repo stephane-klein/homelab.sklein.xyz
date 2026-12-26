@@ -9,6 +9,7 @@ helm repo add external-secrets https://charts.external-secrets.io --force-update
 
 helm upgrade --install external-secrets external-secrets/external-secrets \
   --namespace external-secrets --create-namespace \
+  --version 3.0.0 \
   --values config/external-secrets/helm-values.yaml > /dev/null
 
 echo "  Waiting for external-secrets to be ready..."
