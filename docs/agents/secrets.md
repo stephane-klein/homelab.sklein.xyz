@@ -14,6 +14,7 @@ one `fnox.toml` per application or host provisioning directory:
 ```text
 fnox.toml
 apps/desktop/fnox.toml
+apps/authelia/fnox.toml
 apps/searxng/fnox.toml
 apps/forgejo/fnox.toml
 apps/forgejo/runner/fnox.toml
@@ -232,9 +233,6 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `K3S_KUBECONFIG` | `homelab/k3s.kubeconfig` |
 | `HOMELAB_CA_CERT` | `homelab/certs/ca/ca.crt` |
 | `HOMELAB_CA_KEY` | `homelab/certs/ca/ca.key` |
-| `AUTHELIA_PASSWORD` | `auth.sklein.internal/stephane/password` |
-| `AUTHELIA_OIDC_HMAC_SECRET` | `homelab/authelia/oidc/hmac-secret` |
-| `AUTHELIA_JWKS_PRIVATE_KEY` | `homelab/authelia/oidc/jwks-key` |
 | `CLOUDFLARE_API_TOKEN` | `homelab/cloudflare/stephane-klein.info/api-token` |
 | `GRAFANA_ADMIN_PASSWORD` | `homelab/grafana/admin/password` |
 | `CNPG_BACKUPS_ACCESS_KEY` | `homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY` |
@@ -247,6 +245,7 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | File | Variables |
 |:---|:---|
 | `apps/desktop/fnox.toml` | `HOMELAB_CA_CERT`, `HOMELAB_CA_KEY`, `NETBIRD_SETUP_KEY`, `RDP_PASSWORD`, `VNC_PASSWORD` |
+| `apps/authelia/fnox.toml` | `AUTHELIA_PASSWORD`, `AUTHELIA_OIDC_HMAC_SECRET`, `AUTHELIA_JWKS_PRIVATE_KEY` |
 | `apps/searxng/fnox.toml` | `SEARXNG_SECRET_KEY` |
 | `apps/forgejo/fnox.toml` | `FORGEJO_ADMIN_USERNAME`, `FORGEJO_ADMIN_PASSWORD`, `FORGEJO_CONTAINER_REGISTRY_TOKEN`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/forgejo/runner/fnox.toml` | `FORGEJO_RUNNER_SECRET`, `FORGEJO_RUNNER_UUID`, `NETBIRD_SETUP_KEY`, `HOMELAB_CA_CERT`, `INCUS_IMAGES_SCW_ACCESS_KEY`, `INCUS_IMAGES_SCW_SECRET_KEY` |

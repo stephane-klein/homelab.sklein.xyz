@@ -191,8 +191,8 @@ with `values.yaml` alongside. Deploy/destroy run as
 
 [Authelia](https://www.authelia.com/) provides SSO authentication before
 Traefik via a `ForwardAuth` middleware. It runs as a k3s workload in the
-`authelia` namespace, deployed via `scripts/deploy-authelia.sh`. Configuration
-lives in `config/authelia/`. Access control rules use a wildcard
+`authelia` namespace, deployed via `mise run //apps/authelia:deploy`.
+Configuration lives in `apps/authelia/`. Access control rules use a wildcard
 (`*.sklein.internal`, `one_factor`) so any new subdomain is automatically
 protected.
 

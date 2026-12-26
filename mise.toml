@@ -131,22 +131,6 @@ run = "scripts/deploy-victoria-metrics.sh"
 description = "Destroy VictoriaMetrics"
 run = "scripts/destroy-victoria-metrics.sh"
 
-[tasks.deploy-authelia]
-description = "Deploy Authelia at https://auth.sklein.internal"
-run = "fnox exec --only 'AUTHELIA_*' -- scripts/deploy-authelia.sh"
-
-[tasks.destroy-authelia]
-description = "Destroy Authelia"
-run = "scripts/destroy-authelia.sh"
-
-[tasks.add-authelia-user]
-description = "Add or update a user in Authelia"
-run = "scripts/add-authelia-user.sh"
-
-[tasks.push-authelia-config]
-description = "Push config/authelia/users.yml to the authelia-users ConfigMap"
-run = "scripts/push-authelia-config.sh"
-
 [tasks.deploy-cnpg]
 description = "Deploy CloudNativePG operator on nuc-i7-gen11"
 run = "scripts/deploy-cnpg.sh"

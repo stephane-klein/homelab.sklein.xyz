@@ -1,0 +1,23 @@
+[tasks.deploy]
+description = "Deploy Authelia at https://auth.sklein.internal"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Authelia (deletes the PVC and local user database)"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the Helm diff for Authelia and report drift"
+run = "scripts/diff.sh"
+
+[tasks.status]
+description = "Show Authelia status (release, versions, pods, ingress, TLS, secrets, middleware, health)"
+run = "scripts/status.sh"
+
+[tasks.add-user]
+description = "Add or update a user in Authelia"
+run = "scripts/add-user.sh"
+
+[tasks.push-config]
+description = "Push users.yml to the authelia-users ConfigMap"
+run = "scripts/push-config.sh"

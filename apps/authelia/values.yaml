@@ -1,3 +1,14 @@
+secret:
+  # The OIDC HMAC secret and the JWKS private key come from Gopass. The deploy
+  # script creates this Kubernetes Secret before Helm runs.
+  additionalSecrets:
+    authelia-oidc:
+      items:
+        - key: hmac-secret
+          path: hmac-secret
+        - key: jwks.pem
+          path: jwks.pem
+
 configMap:
   server:
     port: 9091
@@ -43,12 +54,16 @@ configMap:
     oidc:
       enabled: true
 
+      hmac_secret:
+        secret_name: authelia-oidc
+        path: hmac-secret
+
       jwks:
         - key_id: authelia-key
           algorithm: RS256
           use: sig
           key:
-            value: ""
+            path: /secrets/authelia-oidc/jwks.pem
 
       cors:
         allowed_origins_from_client_redirect_uris: true
@@ -94,6 +109,10 @@ persistence:
 pod:
   kind: Deployment
   replicas: 1
+  # Single replica. Stop the old pod before starting the new one so a rollout
+  # does not need two inotify instances on the node at the same time.
+  strategy:
+    type: Recreate
   # Measured over 14 days: p95 below 1m CPU, 68Mi memory.
   resources:
     requests:

@@ -1,0 +1,20 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+AUTHELIA_PASSWORD = { provider = "gopass", value = "auth.sklein.internal/stephane/password", description = "Authelia password for stephane" }
+AUTHELIA_OIDC_HMAC_SECRET = { provider = "gopass", value = "homelab/authelia/oidc/hmac-secret", description = "Authelia OIDC HMAC secret" }
+AUTHELIA_JWKS_PRIVATE_KEY = { provider = "gopass", value = "homelab/authelia/oidc/jwks-key", description = "Authelia OIDC JWKS private key (PEM)" }

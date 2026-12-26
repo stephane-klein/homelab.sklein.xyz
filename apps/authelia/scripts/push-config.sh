@@ -3,11 +3,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../"
 
-USERS_FILE="config/authelia/users.yml"
+USERS_FILE="users.yml"
 
 if [ ! -f "$USERS_FILE" ]; then
   echo "  ERROR: $USERS_FILE not found"
-  echo "  Run 'mise run deploy-authelia' first to generate it"
+  echo "  Run 'mise run //apps/authelia:deploy' first to generate it"
   exit 1
 fi
 

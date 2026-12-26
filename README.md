@@ -682,16 +682,25 @@ annotation `traefik.ingress.kubernetes.io/router.middlewares:
 traefik-forwardauth-authelia@kubernetescrd` to any Ingress to protect it.
 
 ```sh
-$ mise run deploy-authelia
+$ mise run //apps/authelia:deploy
 ```
 
 Users (credentials in Gopass, injected by fnox) authenticate via `https://auth.sklein.internal`.
-The user database lives in `config/authelia/users.yml` (gitignored). After
+The user database lives in `apps/authelia/users.yml` (gitignored). After
 manual edits, push changes to the running pod:
 
 ```sh
-$ mise run push-authelia-config
+$ mise run //apps/authelia:push-config
 ```
+
+To add or update a user from the command line:
+
+```sh
+$ mise run //apps/authelia:add-user -- <username> <password> [display_name]
+```
+
+Run `mise run //apps/authelia:status` for a read-only overview and
+`mise run //apps/authelia:destroy` to remove the release and its PVC.
 
 > See [`playground/README.md`](./playground/README.md) for an Authelia authentication demo.
 

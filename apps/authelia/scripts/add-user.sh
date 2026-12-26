@@ -7,7 +7,7 @@ if [ $# -lt 2 ]; then
   echo "Usage: $0 <username> <password> [display_name]"
   echo ""
   echo "  Add or update a user in Authelia's file-based authentication."
-  echo "  Updates config/authelia/users.yml and pushes to the ConfigMap."
+  echo "  Updates apps/authelia/users.yml and pushes to the ConfigMap."
   exit 1
 fi
 
@@ -15,7 +15,7 @@ username="$1"
 password="$2"
 display_name="${3:-$username}"
 
-USERS_FILE="config/authelia/users.yml"
+USERS_FILE="users.yml"
 
 echo "=== Adding Authelia user: $username ==="
 
