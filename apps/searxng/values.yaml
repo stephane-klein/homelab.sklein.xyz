@@ -2,7 +2,7 @@ image:
   repository: searxng/searxng
   # The chart default is `latest` and its appVersion is not the SearXNG
   # release, so the image tag is pinned here explicitly.
-  tag: "2026.10.23-629368e40"
+  tag: "2026.12.26-b034a411c"
   # The chart template reads `pullPolicy` while its values documentation and
   # defaults use `imagePullPolicy`; only the former is rendered.
   pullPolicy: IfNotPresent
