@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../"
 
 SERVER="${SERVER:-nuc-i7-gen11.homelab.stephane-klein.info}"
 SSH_USER="${SSH_USER:-stephane}"
-TRAEFIK_CHART_VERSION="43.3.0"
+TRAEFIK_CHART_VERSION="43.4.0"
 
 # Comma-separated entrypoint middleware chain. The commas are escaped when
 # passed through helm --set-string below (helm splits unescaped commas).

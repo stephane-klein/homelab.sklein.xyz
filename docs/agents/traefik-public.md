@@ -3,8 +3,8 @@
 Operational snapshot of the public ingress `traefik-public`. It runs on
 `nuc-i7-gen11` with `hostNetwork` and listens on the public IPv6 address
 `2001:861:8b91:6620::1000` and on the LAN IPv4 address `192.168.1.126`
-(forwarded by the Bouygues Bbox). The Traefik chart is pinned to `43.3.0`
-(application `v3.8.2`) in `scripts/deploy-traefik-public.sh`.
+(forwarded by the Bouygues Bbox). The Traefik chart is pinned to `43.4.0`
+(application `v3.8.3`) in `scripts/deploy-traefik-public.sh`.
 
 ## Configuration files
 

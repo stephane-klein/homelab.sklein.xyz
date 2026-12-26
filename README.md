@@ -716,7 +716,7 @@ The `websecure` and `websecure4` entrypoints apply a middleware chain: CrowdSec,
 of 20 requests per second per client (burst 50), a request body limit of
 20 MiB, and security headers (HSTS, nosniff, referrer policy and permissions
 policy). TLS requires version 1.2 or newer. The Traefik chart is pinned to
-43.3.0 in `scripts/deploy-traefik-public.sh`.
+43.4.0 in `scripts/deploy-traefik-public.sh`.
 
 Traefik metrics are exposed on `192.168.1.126:9102` and scraped by vmagent.
 The `Traefik public` Grafana dashboard shows the request rate, 429 rate-limit

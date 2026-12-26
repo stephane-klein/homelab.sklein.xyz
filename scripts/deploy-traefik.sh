@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../"
 
-TRAEFIK_CHART_VERSION="43.3.0"
+TRAEFIK_CHART_VERSION="43.4.0"
 
 echo "=== Deploying cert-manager ==="
 helm repo add jetstack https://charts.jetstack.io --force-update > /dev/null
