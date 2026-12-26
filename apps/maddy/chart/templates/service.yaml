@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: maddy
+  labels:
+    app.kubernetes.io/name: maddy
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: maddy
+  ports:
+    - name: imaps
+      port: {{ .Values.service.imapsPort }}
+      targetPort: imaps
+      protocol: TCP

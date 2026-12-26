@@ -1,0 +1,29 @@
+[env]
+# Fastmail account and envelope used by the test-pipeline task.
+MADDY_TEST_IMAP_HOST = "mail.sklein.internal"
+MADDY_TEST_FASTMAIL_SMTP_USER = "stephane_klein@fastmail.com"
+MADDY_TEST_FROM = "contact@stephane-klein.info"
+
+[tasks.create-credentials]
+description = "Create the Maddy mailbox password in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.deploy]
+description = "Deploy Maddy receive-only mail server on k3s"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.diff]
+description = "Show the Helm diff for Maddy and report drift"
+run = "scripts/diff.sh"
+
+[tasks.destroy]
+description = "Destroy Maddy (wipes the mailbox volume)"
+run = "scripts/destroy.sh"
+
+[tasks.status]
+description = "Show Maddy status (pods, certificate, TCP route, DNS, TLS, logs)"
+run = "scripts/status.sh"
+
+[tasks.test-pipeline]
+description = "Send test mails through Fastmail SMTP and verify them in all three Maddy mailboxes"
+run = "fnox exec --only 'MADDY_SIMONE_PASSWORD,MADDY_WILSON_PASSWORD,MADDY_OSCAR_PASSWORD,MADDY_TEST_FASTMAIL_SMTP_PASSWORD' -- scripts/test-pipeline.py"

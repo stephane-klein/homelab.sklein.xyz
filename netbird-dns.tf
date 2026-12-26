@@ -70,3 +70,8 @@ resource "netbird_dns_record" "prosody_chat" {
   content = "100.91.106.71"
   ttl     = 300
 }
+
+# Local IMAP MCP clients (on the devbox and Hermes hosts) resolve the internal
+# Maddy hostname through the Netbird *.sklein.internal wildcard. The internal
+# Traefik serves the SNI route on its Netbird IP with the homelab-ca
+# certificate. The old mail.stephane-klein.info split-DNS override is gone.

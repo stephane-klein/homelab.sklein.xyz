@@ -1,0 +1,8 @@
+repositories: []
+releases:
+  - name: maddy
+    namespace: mail
+    createNamespace: true
+    chart: ./chart
+    values:
+      - values.yaml

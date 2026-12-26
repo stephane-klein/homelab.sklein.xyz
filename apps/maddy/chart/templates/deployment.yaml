@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maddy
+  labels:
+    app.kubernetes.io/name: maddy
+spec:
+  replicas: 1
+  # The SQLite databases and the local-path PVC allow only one writer.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: maddy
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: maddy
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      terminationGracePeriodSeconds: 30
+      nodeSelector:
+{{ toYaml .Values.nodeSelector | indent 8 }}
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: maddy
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: smtp
+              containerPort: 25
+              hostPort: 25
+              protocol: TCP
+            - name: imaps
+              containerPort: 993
+              protocol: TCP
+          startupProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 10
+            timeoutSeconds: 2
+          livenessProbe:
+            tcpSocket:
+              port: smtp
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - NET_BIND_SERVICE
+          resources:
+{{ toYaml .Values.resources | indent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: config
+              mountPath: /data/maddy.conf
+              subPath: maddy.conf
+              readOnly: true
+            - name: tls
+              mountPath: /data/tls
+              readOnly: true
+            - name: tls-internal
+              mountPath: /data/tls-internal
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: maddy-data
+        - name: config
+          configMap:
+            name: maddy-config
+        - name: tls
+          secret:
+            secretName: {{ .Values.certificate.secretName }}
+        - name: tls-internal
+          secret:
+            secretName: {{ .Values.internalCertificate.secretName }}
+        - name: tmp
+          emptyDir: {}

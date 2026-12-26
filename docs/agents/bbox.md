@@ -1,7 +1,7 @@
 # Bbox (Bouygues Telecom) network inventory
 
 Current operational snapshot of the Bouygues Bbox `Fast5330b-r1` in front of
-the homelab, as of 2026-12-15. Read this before changing a NAT rule, a
+the homelab, as of 2026-12-26. Read this before changing a NAT rule, a
 firewall rule, or the DHCP settings.
 
 ## Identity
@@ -62,18 +62,20 @@ The Bbox answers on the LAN only. The LAN admin redirects to
 
 ## IPv4 port forwarding
 
-NAT/PAT is on. Two TCP rules forward IPv4 traffic to `nuc-i7-gen11`
+NAT/PAT is on. Three TCP rules forward IPv4 traffic to `nuc-i7-gen11`
 (`192.168.1.126`), the public ingress host:
 
 | Rule | Protocol | External port | Internal IP | Internal port |
 | --- | --- | --- | --- | --- |
 | HTTP | TCP | 80 | 192.168.1.126 | 80 |
 | HTTPS | TCP | 443 | 192.168.1.126 | 443 |
+| SMTP | TCP | 25 | 192.168.1.126 | 25 |
 
 The NAT rules are a manual step: the Bbox has no API or IaC interface.
 Traefik listens on `192.168.1.126:80` and `192.168.1.126:443` through the
 `web4` and `websecure4` entrypoints (see
-[`traefik-public.md`](traefik-public.md)).
+[`traefik-public.md`](traefik-public.md)). Maddy receives mail on
+`192.168.1.126:25` (see [`apps/maddy/README.md`](../../apps/maddy/README.md)).
 
 ## DHCP
 
@@ -168,3 +170,5 @@ To stop the alerts, add two static leases in `openwrt-ap/config/dhcp`:
   Traefik ingress rule.
 - 2026-12-15: Added two IPv4 NAT/PAT rules: TCP 80 (`HTTP`) and TCP 443
   (`HTTPS`) to `192.168.1.126`.
+- 2026-12-26: Added one IPv4 NAT/PAT rule: TCP 25 (`SMTP`) to
+  `192.168.1.126` for Maddy.

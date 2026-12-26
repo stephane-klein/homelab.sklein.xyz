@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.internalCertificate.secretName }}
+  labels:
+    app.kubernetes.io/name: maddy
+spec:
+  secretName: {{ .Values.internalCertificate.secretName }}
+  dnsNames:
+    - {{ .Values.mail.internalHost }}
+  issuerRef:
+    name: {{ .Values.internalCertificate.issuerRef }}
+    kind: ClusterIssuer
+    group: cert-manager.io

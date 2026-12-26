@@ -1,0 +1,21 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+MADDY_SIMONE_PASSWORD = { provider = "gopass", value = "homelab/mail/simone-password", description = "IMAP password for simone@mail.stephane-klein.info (shared with its local MCP client)" }
+MADDY_WILSON_PASSWORD = { provider = "gopass", value = "homelab/mail/wilson-password", description = "IMAP password for wilson@mail.stephane-klein.info (shared with its local MCP client)" }
+MADDY_OSCAR_PASSWORD = { provider = "gopass", value = "homelab/mail/oscar-password", description = "IMAP password for oscar@mail.stephane-klein.info (shared with its local MCP client)" }
+MADDY_TEST_FASTMAIL_SMTP_PASSWORD = { provider = "gopass", value = "fastmail.com/homelab-test/smtp-password", description = "Fastmail app password used by the Maddy pipeline test to send a real message" }

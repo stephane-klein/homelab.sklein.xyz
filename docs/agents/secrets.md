@@ -21,6 +21,7 @@ apps/crowdsec/fnox.toml
 apps/invidious/fnox.toml
 apps/the-artifact/fnox.toml
 apps/nextcloud/fnox.toml
+apps/maddy/fnox.toml
 apps/toggl-pg-mirror/fnox.toml
 databases/memex/fnox.toml
 incus-server1/fnox.toml
@@ -162,8 +163,8 @@ restarts or the cache expires.
 A new machine needs the Gopass entries before the deploy tasks can run. On a
 fresh install, `secrets-check` reports the entries that the credential-creation
 tasks have not created yet: the CrowdSec bouncer keys, the desktop VNC and RDP
-passwords, the Forgejo registry token, and the runner secret and UUID. That is
-expected.
+passwords, the Forgejo registry token, the runner secret and UUID, and the
+Maddy mailbox passwords. That is expected.
 
 Run the one-shot credential-creation tasks:
 
@@ -172,6 +173,7 @@ $ mise run //apps/crowdsec:create-credentials
 $ mise run //apps/desktop:create-credentials
 $ mise run //apps/forgejo:container-registry-token
 $ mise run //apps/forgejo/runner:register-runner
+$ mise run //apps/maddy:create-credentials
 ```
 
 `apps/crowdsec:create-credentials` applies the CrowdSec Helmfile, waits for the
@@ -184,6 +186,11 @@ and the RDP password in Gopass. Run it before `//apps/desktop:apply`.
 `//apps/forgejo:container-registry-token` and
 `//apps/forgejo/runner:register-runner` need a running Forgejo. Run them after
 `//apps/forgejo:deploy`.
+
+`//apps/maddy:create-credentials` generates the IMAP passwords for
+`simone@mail.stephane-klein.info`, `wilson@mail.stephane-klein.info` and
+`oscar@mail.stephane-klein.info` in Gopass. Run it before
+`//apps/maddy:deploy`. Each local MCP client uses the password of its mailbox.
 
 Then run `mise run secrets-check` again. It should pass everywhere.
 
@@ -248,6 +255,7 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `apps/the-artifact/fnox.toml` | `ARTIFACT_S3_ACCESS_KEY`, `ARTIFACT_S3_SECRET_KEY`, `ARTIFACT_ENCRYPTION_KEY`, `ARTIFACT_SETUP_CODE`, `ARTIFACT_SMTP_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/nextcloud/fnox.toml` | `NEXTCLOUD_ADMIN_USERNAME`, `NEXTCLOUD_ADMIN_PASSWORD`, `NEXTCLOUD_REDIS_PASSWORD`, `NEXTCLOUD_SMTP_PASSWORD`, `NEXTCLOUD_RESTIC_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/hindsight/fnox.toml` | `HINDSIGHT_LLM_API_KEY`, `HINDSIGHT_MCP_TOKEN`, `HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
+| `apps/maddy/fnox.toml` | `MADDY_SIMONE_PASSWORD`, `MADDY_WILSON_PASSWORD`, `MADDY_OSCAR_PASSWORD`, `MADDY_TEST_FASTMAIL_SMTP_PASSWORD` |
 | `apps/toggl-pg-mirror/fnox.toml` | `TOGGL_API_TOKEN`, `TOGGL_ADMIN_TOKEN`, `TOGGL_SMTP_PASSWORD`, `TOGGL_USERS_JSON`, `MCP_READER_POSTGRES_PASSWORD` |
 | `databases/memex/fnox.toml` | `MCP_READER_POSTGRES_PASSWORD`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `incus-server1/fnox.toml` | `INCUS_SERVER1_STEPHANE_PASSWORD`, `INCUS_SERVER1_WIFI_PSK`, `INCUS_SERVER1_INCUS_CLIENT_CERT` |

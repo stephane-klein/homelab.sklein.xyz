@@ -1,0 +1,59 @@
+# Helm values for the Maddy receive-only mail server (namespace mail).
+#
+# Maddy receives forwarded mail on port 25 and stores it for the read-only
+# IMAP MCP. IMAP is reachable only through the internal Traefik TCP route.
+
+mail:
+  hostname: mail.stephane-klein.info
+  # Internal ingress hostname for IMAP through the internal Traefik.
+  internalHost: mail.sklein.internal
+  domain: mail.stephane-klein.info
+  # Only these recipients are accepted. Forwarding verification messages
+  # arrive at these addresses.
+  recipients:
+    - simone@mail.stephane-klein.info
+    - wilson@mail.stephane-klein.info
+    - oscar@mail.stephane-klein.info
+
+image:
+  repository: foxcpp/maddy
+  # Pin the exact release. Maddy publishes security fixes for IMAP
+  # regularly. Read the release notes and re-test IMAP after each upgrade.
+  tag: "0.9.8"
+  pullPolicy: IfNotPresent
+
+# Pin the pod and its local-path PVC to the control-plane node next to the
+# public ingress.
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  # Holds the SQLite databases, messages and credentials table.
+  size: 10Gi
+
+certificate:
+  secretName: mail-tls
+  issuerRef: letsencrypt-public
+
+internalCertificate:
+  secretName: mail-internal-tls
+  issuerRef: homelab-ca
+
+service:
+  imapsPort: 993
+
+ingressRouteTCP:
+  # Internal Traefik only. traefik-public watches the xmpp namespace only,
+  # so it does not see this route.
+  entryPoints:
+    - websecure
+
+resources:
+  # Initial values for one low-volume mailbox. Measure over 14 days and
+  # update docs/agents/resource-sizing.md.
+  requests:
+    cpu: 25m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

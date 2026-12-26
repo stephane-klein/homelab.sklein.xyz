@@ -1,0 +1,6 @@
+apiVersion: v2
+name: maddy
+description: Maddy receive-only SMTP and IMAP server for the homelab
+type: application
+version: 0.1.0
+appVersion: "0.9.8"
