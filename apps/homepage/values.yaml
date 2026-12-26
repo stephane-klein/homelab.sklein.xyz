@@ -16,7 +16,7 @@ ingress:
           - *host
 
 image:
-  tag: v1.13.2
+  tag: v2.11.0
 
 # Measured over a short window: p95 below 1m CPU, 139Mi memory.
 resources:
