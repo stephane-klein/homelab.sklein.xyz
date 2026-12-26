@@ -9,7 +9,7 @@ echo "=== Deploying cert-manager ==="
 helm repo add jetstack https://charts.jetstack.io --force-update > /dev/null
 helm upgrade --install cert-manager jetstack/cert-manager \
   --namespace cert-manager --create-namespace \
-  --version v1.21.3 \
+  --version v1.22.0 \
   -f config/cert-manager/values.yaml \
   --set crds.enabled=true > /dev/null
 
