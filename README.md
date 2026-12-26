@@ -887,7 +887,7 @@ $ mise run destroy-victoria-metrics
 ### Grafana
 
 Grafana is deployed via Helmfile (`helmfile/helmfile.yaml.gotmpl`) with the
-official [grafana/grafana](https://github.com/grafana/helm-charts/tree/main/charts/grafana)
+official [grafana/grafana](https://github.com/grafana-community/helm-charts/tree/main/charts/grafana)
 Helm chart. Configuration lives in `helmfile/values/grafana.yaml`.
 
 **Deploy:**
