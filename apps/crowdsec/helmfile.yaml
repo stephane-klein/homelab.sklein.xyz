@@ -6,7 +6,7 @@ releases:
     namespace: crowdsec
     createNamespace: true
     chart: crowdsec/crowdsec
-    version: 0.24.0
+    version: 0.24.3
     # Patch the agent register init container to be idempotent. This is a Helm 4
     # post-renderer plugin (see helm-plugins/crowdsec-agent-register). Install it
     # with: helm plugin install ./apps/crowdsec/helm-plugins/crowdsec-agent-register

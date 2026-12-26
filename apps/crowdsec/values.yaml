@@ -1,6 +1,10 @@
 # CrowdSec LAPI + agent: protects the public Traefik (traefik-public) ingress
 container_runtime: containerd
 
+image:
+  # Chart 0.24.3 ships appVersion v1.8.2; pin the latest v1.8.x patch.
+  tag: v1.8.3
+
 lapi:
   replicas: 1
   # Measured over 14 days: p95 52m CPU, 201Mi memory. Keep the request close to

@@ -59,6 +59,9 @@ data:
   CONSOLIDATE_ALERTS: "true"
   TELEMETRY_ENABLED: "false"
   METRICS_ENABLED: "false"
+  # Keep new upstream feeds disabled until they are explicitly enabled here.
+  # Every feed enabled below stays enabled through its explicit ENABLE_* value.
+  BLOCKLISTS_OPT_IN: "true"
   # Auto-fetch GitHub ranges.
   ALLOWLIST_GITHUB: "true"
   # Safety cap: keeps the LAPI SQLite datastore responsive. The bouncer stream
@@ -71,7 +74,9 @@ data:
   # sync before (not the active decision count).
   ENABLE_IPSUM: "true"
   ENABLE_SPAMHAUS: "true"
-  ENABLE_FIREHOL: "true"
+  ENABLE_FIREHOL_LEVEL1: "true"
+  ENABLE_FIREHOL_LEVEL2: "true"
+  ENABLE_FIREHOL_LEVEL3: "true"
   ENABLE_ABUSE_CH: "true"
   ENABLE_BLOCKLIST_DE: "true"
   ENABLE_EMERGING_THREATS: "true"
@@ -87,7 +92,6 @@ data:
   ENABLE_DSHIELD: "false"
   ENABLE_ABUSE_IPDB: "false"
   ENABLE_CYBERCRIME_TRACKER: "false"
-  ENABLE_MONTY_SECURITY_C2: "false"
   ENABLE_VXVAULT: "false"
   ENABLE_SENTINEL: "false"
 ---
@@ -126,7 +130,7 @@ spec:
                   EOF
           containers:
             - name: blocklist-import
-              image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:3.7.1
+              image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:3.9.0
               envFrom:
                 - configMapRef:
                     name: blocklist-import-config

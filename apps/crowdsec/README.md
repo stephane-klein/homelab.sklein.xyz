@@ -162,7 +162,8 @@ bouncer then enforces. This avoids the paid console blocklists.
   the expired-decisions backlog bounded (the backlog, not the active count, is
   what broke the bouncer sync — see [Maintenance](#maintenance)). Tor, scanners,
   StopForumSpam and the other large/aggressive feeds remain disabled. Toggle via
-  `ENABLE_*`.
+  `ENABLE_*`. `BLOCKLISTS_OPT_IN=true` keeps any new upstream feed disabled
+  until it is enabled explicitly.
 - **The owner's own IPs are deliberately NOT allowlisted** — a future block
   (e.g. a feed range covering them) is immediately visible instead of silently
   masked. If it happens, remove the decision and run `mise run
