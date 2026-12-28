@@ -10,6 +10,7 @@ echo "=== Deploying Authelia ==="
 
 : "${AUTHELIA_OIDC_HMAC_SECRET:?AUTHELIA_OIDC_HMAC_SECRET is missing (run through fnox exec)}"
 : "${AUTHELIA_JWKS_PRIVATE_KEY:?AUTHELIA_JWKS_PRIVATE_KEY is missing (run through fnox exec)}"
+: "${AUTHELIA_SMTP_PASSWORD:?AUTHELIA_SMTP_PASSWORD is missing (run through fnox exec)}"
 
 echo "  Ensuring namespace..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
@@ -97,13 +98,28 @@ kubectl create secret generic authelia-oidc \
   --from-literal=hmac-secret="$AUTHELIA_OIDC_HMAC_SECRET" \
   --from-file=jwks.pem="$JWKS_TMP" | kubectl apply -f - > /dev/null
 
+smtp_secret_changed=0
+if kubectl -n "$NAMESPACE" get secret authelia-smtp >/dev/null 2>&1; then
+  current_smtp_b64="$(kubectl -n "$NAMESPACE" get secret authelia-smtp \
+    -o jsonpath='{.data.password}' 2>/dev/null || true)"
+  desired_smtp_b64="$(printf '%s' "$AUTHELIA_SMTP_PASSWORD" | base64 -w0)"
+  if [ "$current_smtp_b64" != "$desired_smtp_b64" ]; then
+    smtp_secret_changed=1
+  fi
+fi
+
+echo "  Creating SMTP Secret..."
+kubectl create secret generic authelia-smtp \
+  --namespace "$NAMESPACE" --dry-run=client -o yaml \
+  --from-literal=password="$AUTHELIA_SMTP_PASSWORD" | kubectl apply -f - > /dev/null
+
 echo "  Applying Helmfile..."
 # The Authelia chart uses a values schema with external $ref entries. Helm
 # cannot resolve them, so skip schema validation for the diff and the upgrade.
 helmfile -f helmfile.yaml apply --skip-schema-validation --diff-args='--skip-schema-validation'
 
-if [ "$secret_changed" -eq 1 ]; then
-  echo "  Restarting Authelia to load the updated OIDC Secret..."
+if [ "$secret_changed" -eq 1 ] || [ "$smtp_secret_changed" -eq 1 ]; then
+  echo "  Restarting Authelia to load the updated secrets..."
   kubectl rollout restart deployment/authelia -n "$NAMESPACE" > /dev/null
 fi
 

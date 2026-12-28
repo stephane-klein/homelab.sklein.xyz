@@ -16,5 +16,7 @@ type = "gopass"
 
 [secrets]
 AUTHELIA_PASSWORD = { provider = "gopass", value = "auth.sklein.internal/stephane/password", description = "Authelia password for stephane" }
+AUTHELIA_SARAH_PASSWORD = { provider = "gopass", value = "auth.sklein.internal/sarah/password", description = "Authelia password for sarah" }
+AUTHELIA_SMTP_PASSWORD = { provider = "gopass", value = "homelab/authelia/smtp-password", description = "Fastmail SMTP app password for Authelia notifications" }
 AUTHELIA_OIDC_HMAC_SECRET = { provider = "gopass", value = "homelab/authelia/oidc/hmac-secret", description = "Authelia OIDC HMAC secret" }
 AUTHELIA_JWKS_PRIVATE_KEY = { provider = "gopass", value = "homelab/authelia/oidc/jwks-key", description = "Authelia OIDC JWKS private key (PEM)" }

@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../"
 
 if [ $# -lt 2 ]; then
-  echo "Usage: $0 <username> <password> [display_name]"
+  echo "Usage: $0 <username> <password> [display_name] [email]"
   echo ""
   echo "  Add or update a user in Authelia's file-based authentication."
   echo "  Updates apps/authelia/users.yml and pushes to the ConfigMap."
@@ -14,6 +14,7 @@ fi
 username="$1"
 password="$2"
 display_name="${3:-$username}"
+email="${4:-${username}@sklein.internal}"
 
 USERS_FILE="users.yml"
 
@@ -45,20 +46,20 @@ if [ ! -f "$USERS_FILE" ]; then
   echo "users: {}" > "$USERS_FILE"
 fi
 
-python3 -c "
-import sys, yaml
+USERNAME="$username" DISPLAY_NAME="$display_name" PASSWORD_HASH="$hash" EMAIL="$email" python3 -c "
+import os, yaml
 
-with open('$USERS_FILE') as f:
+with open('users.yml') as f:
     data = yaml.safe_load(f) or {'users': {}}
 
-data['users']['$username'] = {
-    'displayname': '$display_name',
-    'password': '$hash',
-    'email': '${username}@sklein.internal',
+data['users'][os.environ['USERNAME']] = {
+    'displayname': os.environ['DISPLAY_NAME'],
+    'password': os.environ['PASSWORD_HASH'],
+    'email': os.environ['EMAIL'],
     'groups': ['users'],
 }
 
-with open('$USERS_FILE', 'w') as f:
+with open('users.yml', 'w') as f:
     yaml.dump(data, f, default_flow_style=False)
 "
 

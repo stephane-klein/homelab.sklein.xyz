@@ -15,6 +15,10 @@ secret:
           path: hmac-secret
         - key: jwks.pem
           path: jwks.pem
+    authelia-smtp:
+      items:
+        - key: password
+          path: password
 
 configMap:
   server:
@@ -94,11 +98,48 @@ configMap:
             - code
           token_endpoint_auth_method: client_secret_basic
 
+        - client_id: "actual-budget"
+          client_name: "Actual Budget"
+          client_secret:
+            value: "$pbkdf2-sha512$310000$cGa/snOrhLbSqtIEvLj3xw$T7KIOUhOIp8M1KZRM1QJ6ejMqqyth1MBJGVXY4QzyldnUHeKZoNtm2Z0rxz9PmII0XGoa7CGPO.DFHM/sLcrJw"
+          authorization_policy: two_factor
+          require_pkce: false
+          pkce_challenge_method: ""
+          redirect_uris:
+            - "https://actual.sklein.internal/openid/callback"
+          scopes:
+            - openid
+            - profile
+            - email
+            - groups
+          grant_types:
+            - authorization_code
+          response_types:
+            - code
+          access_token_signed_response_alg: none
+          userinfo_signed_response_alg: none
+          token_endpoint_auth_method: client_secret_basic
+
   notifier:
-    disable_startup_check: true
-    filesystem:
+    disable_startup_check: false
+    smtp:
       enabled: true
-      filename: /config/notification.txt
+      address: "submissions://smtp.fastmail.com:465"
+      timeout: "5 seconds"
+      username: "stephane_klein@fastmail.com"
+      sender: "Authelia <contact@stephane-klein.info>"
+      identifier: "auth.sklein.internal"
+      subject: "[Authelia] {title}"
+      startup_check_address: "contact@stephane-klein.info"
+      disable_html_emails: false
+      disable_require_tls: false
+      disable_starttls: false
+      password:
+        disabled: false
+        secret_name: authelia-smtp
+        path: password
+      tls:
+        server_name: "smtp.fastmail.com"
 
 ingress:
   enabled: true

@@ -55,6 +55,15 @@ The Deployment uses `strategy.type: Recreate`. Authelia runs one replica. A
 rolling update starts a second pod, and the node inotify limit can reject that
 second pod.
 
+## Notifications
+
+Authelia sends notifications through Fastmail SMTP.
+The SMTP server is `submissions://smtp.fastmail.com:465`.
+The username is `stephane_klein@fastmail.com` and the sender is
+`contact@stephane-klein.info`.
+The Fastmail app password lives in Gopass at `homelab/authelia/smtp-password`.
+The deploy script stores it in the `authelia-smtp` Kubernetes Secret.
+
 ## Dependencies
 
 - Internal Traefik with the `traefik` ingress class and the ForwardAuth CRD.
@@ -89,6 +98,14 @@ The `status` task is read-only. It reports the release, current and latest
 chart and image versions, workloads, service, PVC, ingress, certificate,
 generated resources, Middleware and endpoint health. It exits `0` when
 `https://auth.sklein.internal/api/health` answers `200`, and `1` otherwise.
+
+## OIDC clients
+
+The OIDC clients include the Actual Budget client `actual-budget` with the `two_factor` policy.
+It redirects to `https://actual.sklein.internal/openid/callback`.
+
+The `sarah` user is stored in the local `users.yml` file.
+Her password is in Gopass at `auth.sklein.internal/sarah/password`.
 
 ## Users
 
