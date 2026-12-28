@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sklein-xyz-webapp
+  labels:
+    app.kubernetes.io/name: sklein-xyz-webapp
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sklein-xyz-webapp
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sklein-xyz-webapp
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      {{- with .Values.main.webapp.nodeSelector }}
+      nodeSelector:
+{{ toYaml . | indent 8 }}
+      {{- end }}
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: webapp
+          image: "{{ .Values.main.webapp.image.repository }}:{{ .Values.main.webapp.image.tag }}"
+          imagePullPolicy: {{ .Values.main.webapp.image.pullPolicy }}
+          env:
+            - name: POSTGRES_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.main.webapp.databaseSecretName }}
+                  key: {{ .Values.main.webapp.databaseSecretKey }}
+            - name: PUBLIC_GOATCOUNTER_URL
+              value: {{ .Values.main.webapp.publicGoatcounterUrl | quote }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          # Use TCP probes because the HTTP routes query PostgreSQL. This avoids
+          # a restart loop before the data restore creates the tables.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+            timeoutSeconds: 2
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+{{ toYaml .Values.main.webapp.resources | indent 12 }}

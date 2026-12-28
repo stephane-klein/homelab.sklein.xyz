@@ -1,0 +1,6 @@
+apiVersion: v2
+name: sklein-xyz
+description: sklein.xyz site and companion services for the homelab
+type: application
+version: 0.1.0
+appVersion: "prod"

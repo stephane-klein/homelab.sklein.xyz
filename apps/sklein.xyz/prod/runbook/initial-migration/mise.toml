@@ -1,0 +1,19 @@
+[tasks.import-images]
+hide = true
+description = "Copy the current production images from triton into the Forgejo registry"
+run = "fnox exec --only FORGEJO_CONTAINER_REGISTRY_TOKEN -- scripts/import-images.sh"
+
+[tasks.dump-prod-db]
+hide = true
+description = "Dump the production PostgreSQL database from triton to a private local file"
+run = "scripts/dump-prod-db.sh"
+
+[tasks.restore-db]
+hide = true
+description = "Restore the local PostgreSQL dump into the sklein-xyz CloudNativePG cluster"
+run = "scripts/restore-db.sh"
+
+[tasks.sync-goatcounter]
+hide = true
+description = "Copy the GoatCounter data from triton into the sklein-xyz PVC"
+run = "scripts/sync-goatcounter.sh"

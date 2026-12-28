@@ -1,0 +1,145 @@
+# Helm values for the production sklein.xyz instance.
+#
+# The release uses the shared chart in ../chart and the CloudNativePG cluster
+# from values-cnpg.yaml.
+#
+# Before the DNS cutover, the Ingress resources include all production hosts
+# for Traefik and cert-manager, but external-dns only publishes the temporary
+# alias hosts under stephane-klein.info. This keeps the production DNS records
+# on triton while the k3s instance is tested.
+
+main:
+  webapp:
+    image:
+      repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-webapp
+      tag: prod
+      pullPolicy: Always
+    nodeSelector:
+      kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+    databaseSecretName: sklein-xyz-cluster-app
+    databaseSecretKey: uri
+    publicGoatcounterUrl: https://stats.sklein.xyz
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+  nginx:
+    image:
+      repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-nginx
+      tag: prod
+      pullPolicy: Always
+    nodeSelector:
+      kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+
+goatcounter:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-goatcounter
+    tag: prod
+    pullPolicy: Always
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  domain: stats.sklein.xyz
+  email: contact@stephane-klein.info
+  existingSecret: sklein-xyz-goatcounter
+  passwordKey: password
+  persistence:
+    storageClass: local-path
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 256Mi
+
+archives:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-archives
+    tag: prod
+    pullPolicy: Always
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+data:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-data
+    tag: prod
+    pullPolicy: Always
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+ingress:
+  main:
+    enabled: true
+    className: traefik-public
+    hosts:
+      - sklein.xyz
+      - stephane-klein.info
+      - garden.stephane-klein.info
+      - cv.stephane-klein.info
+      - sklein-xyz.ipv6.ingress.homelab.public.stephane-klein.info
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-public
+      external-dns.alpha.kubernetes.io/target: "176.142.86.141,2001:861:8b91:6620::1000"
+      external-dns.alpha.kubernetes.io/hostname: sklein-xyz.ipv6.ingress.homelab.public.stephane-klein.info
+    tls:
+      secretName: sklein-xyz-tls
+  stats:
+    enabled: true
+    className: traefik-public
+    hosts:
+      - stats.sklein.xyz
+      - stats-sklein-xyz.ipv6.ingress.homelab.public.stephane-klein.info
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-public
+      external-dns.alpha.kubernetes.io/target: "176.142.86.141,2001:861:8b91:6620::1000"
+      external-dns.alpha.kubernetes.io/ingress-hostname-source: annotation-only
+      external-dns.alpha.kubernetes.io/hostname: stats-sklein-xyz.ipv6.ingress.homelab.public.stephane-klein.info
+    tls:
+      secretName: sklein-xyz-stats-tls
+  archives:
+    enabled: true
+    className: traefik-public
+    hosts:
+      - archives.sklein.xyz
+      - archives-sklein-xyz.ipv6.ingress.homelab.public.stephane-klein.info
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-public
+      external-dns.alpha.kubernetes.io/target: "176.142.86.141,2001:861:8b91:6620::1000"
+      external-dns.alpha.kubernetes.io/ingress-hostname-source: annotation-only
+      external-dns.alpha.kubernetes.io/hostname: archives-sklein-xyz.ipv6.ingress.homelab.public.stephane-klein.info
+    tls:
+      secretName: sklein-xyz-archives-tls
+  data:
+    enabled: true
+    className: traefik-public
+    hosts:
+      - data.sklein.xyz
+      - data-sklein-xyz.ipv6.ingress.homelab.public.stephane-klein.info
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-public
+      external-dns.alpha.kubernetes.io/target: "176.142.86.141,2001:861:8b91:6620::1000"
+      external-dns.alpha.kubernetes.io/ingress-hostname-source: annotation-only
+      external-dns.alpha.kubernetes.io/hostname: data-sklein-xyz.ipv6.ingress.homelab.public.stephane-klein.info
+    tls:
+      secretName: sklein-xyz-data-tls

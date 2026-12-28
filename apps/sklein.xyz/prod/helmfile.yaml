@@ -1,0 +1,32 @@
+# Helmfile for production sklein.xyz on k3s.
+#
+# Two releases, applied in order:
+#   1. `sklein-xyz-cluster` — CNPG PostgreSQL 16 cluster (chart `cnpg/cluster`).
+#      The release name gives the Cluster resource its name, so the generated
+#      app secret is `sklein-xyz-cluster-app`.
+#   2. `sklein-xyz` — the local chart in ../chart (webapp, nginx, GoatCounter,
+#      archives and data).
+#
+# Secrets are created by scripts/deploy.sh from Gopass, never by Helm:
+#   - sklein-xyz-goatcounter              (GoatCounter password)
+#   - sklein-xyz-cluster-backup-s3-creds  (CNPG S3 credentials)
+
+repositories:
+  - name: cnpg
+    url: https://cloudnative-pg.github.io/charts
+
+releases:
+  - name: sklein-xyz-cluster
+    namespace: sklein-xyz
+    createNamespace: true
+    chart: cnpg/cluster
+    version: 0.7.0
+    values:
+      - values-cnpg.yaml
+
+  - name: sklein-xyz
+    namespace: sklein-xyz
+    createNamespace: true
+    chart: ../chart
+    values:
+      - values.yaml

@@ -1,0 +1,139 @@
+{{- if .Values.ingress.main.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sklein-xyz
+  labels:
+    app.kubernetes.io/name: sklein-xyz
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  {{- with .Values.ingress.main.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.main.className }}
+  tls:
+    - secretName: {{ .Values.ingress.main.tls.secretName }}
+      hosts:
+{{- range .Values.ingress.main.hosts }}
+        - {{ . | quote }}
+{{- end }}
+  rules:
+{{- range .Values.ingress.main.hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sklein-xyz-nginx
+                port:
+                  number: 80
+{{- end }}
+{{- end }}
+---
+{{- if .Values.ingress.stats.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sklein-xyz-stats
+  labels:
+    app.kubernetes.io/name: sklein-xyz-stats
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  {{- with .Values.ingress.stats.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.stats.className }}
+  tls:
+    - secretName: {{ .Values.ingress.stats.tls.secretName }}
+      hosts:
+{{- range .Values.ingress.stats.hosts }}
+        - {{ . | quote }}
+{{- end }}
+  rules:
+{{- range .Values.ingress.stats.hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sklein-xyz-goatcounter
+                port:
+                  number: 8080
+{{- end }}
+{{- end }}
+---
+{{- if .Values.ingress.archives.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sklein-xyz-archives
+  labels:
+    app.kubernetes.io/name: sklein-xyz-archives
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  {{- with .Values.ingress.archives.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.archives.className }}
+  tls:
+    - secretName: {{ .Values.ingress.archives.tls.secretName }}
+      hosts:
+{{- range .Values.ingress.archives.hosts }}
+        - {{ . | quote }}
+{{- end }}
+  rules:
+{{- range .Values.ingress.archives.hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sklein-xyz-archives
+                port:
+                  number: 80
+{{- end }}
+{{- end }}
+---
+{{- if .Values.ingress.data.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sklein-xyz-data
+  labels:
+    app.kubernetes.io/name: sklein-xyz-data
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  {{- with .Values.ingress.data.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.data.className }}
+  tls:
+    - secretName: {{ .Values.ingress.data.tls.secretName }}
+      hosts:
+{{- range .Values.ingress.data.hosts }}
+        - {{ . | quote }}
+{{- end }}
+  rules:
+{{- range .Values.ingress.data.hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sklein-xyz-data
+                port:
+                  number: 80
+{{- end }}
+{{- end }}

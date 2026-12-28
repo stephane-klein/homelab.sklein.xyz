@@ -1,0 +1,65 @@
+# Helm values for the CloudNativePG cluster backing sklein.xyz
+# (release `sklein-xyz-cluster`, chart `cnpg/cluster` 0.7.0).
+#
+# The chart names the Cluster resource after the release, so the operator
+# generates the application secret `sklein-xyz-cluster-app`. The webapp reads
+# its `uri` key as POSTGRES_URL.
+#
+# Backups go to the shared Scaleway bucket `homelab-cnpg-backups` under the
+# `/sklein-xyz` prefix. The credentials secret
+# `sklein-xyz-cluster-backup-s3-creds` is created by scripts/deploy.sh from
+# Gopass.
+
+type: postgresql
+mode: standalone
+version:
+  postgresql: "16"
+
+cluster:
+  instances: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 112Mi
+    limits:
+      memory: 256Mi
+  storage:
+    size: 10Gi
+  enableSuperuserAccess: true
+  monitoring:
+    enabled: true
+    podMonitor:
+      enabled: false
+    prometheusRule:
+      enabled: false
+  # local-path binds the volume to the node, so pin the cluster to the same
+  # node as the application workloads.
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  initdb:
+    database: sklein_xyz
+    owner: sklein_xyz
+  postgresql:
+    parameters:
+      max_wal_size: "256MB"
+      min_wal_size: "64MB"
+      wal_compression: "on"
+
+backups:
+  enabled: true
+  provider: s3
+  destinationPath: "s3://homelab-cnpg-backups/sklein-xyz/"
+  endpointURL: "https://s3.fr-par.scw.cloud"
+  s3:
+    bucket: homelab-cnpg-backups
+    region: fr-par
+    path: /sklein-xyz
+  retentionPolicy: "30d"
+  scheduledBackups:
+    - name: nightly-backup
+      schedule: "0 15 2 * * *"
+      backupOwnerReference: self
+  secret:
+    create: false
+    name: sklein-xyz-cluster-backup-s3-creds

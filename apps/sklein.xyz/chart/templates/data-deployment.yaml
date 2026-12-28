@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sklein-xyz-data
+  labels:
+    app.kubernetes.io/name: sklein-xyz-data
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sklein-xyz-data
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sklein-xyz-data
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      {{- with .Values.data.nodeSelector }}
+      nodeSelector:
+{{ toYaml . | indent 8 }}
+      {{- end }}
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: data
+          image: "{{ .Values.data.image.repository }}:{{ .Values.data.image.tag }}"
+          imagePullPolicy: {{ .Values.data.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+          resources:
+{{ toYaml .Values.data.resources | indent 12 }}

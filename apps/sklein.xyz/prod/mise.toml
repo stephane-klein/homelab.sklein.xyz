@@ -1,0 +1,15 @@
+[tasks.deploy]
+description = "Deploy production sklein.xyz and its companion sites on k3s"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.diff]
+description = "Show the Helm diff for sklein.xyz and report drift"
+run = "scripts/diff.sh"
+
+[tasks.status]
+description = "Show sklein.xyz status (pods, PVCs, ingress, TLS, DNS, database)"
+run = "scripts/status.sh"
+
+[tasks.destroy]
+description = "Destroy sklein.xyz on k3s and its volumes (destructive)"
+run = "scripts/destroy.sh"

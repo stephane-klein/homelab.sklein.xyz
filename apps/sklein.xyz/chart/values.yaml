@@ -1,0 +1,115 @@
+# Default values for the local sklein-xyz chart.
+# The instance values file overrides these settings.
+
+main:
+  webapp:
+    image:
+      repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-webapp
+      tag: prod
+      pullPolicy: Always
+    nodeSelector: {}
+    databaseSecretName: sklein-xyz-cluster-app
+    databaseSecretKey: uri
+    publicGoatcounterUrl: ""
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+  nginx:
+    image:
+      repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-nginx
+      tag: prod
+      pullPolicy: Always
+    nodeSelector: {}
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+
+goatcounter:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-goatcounter
+    tag: prod
+    pullPolicy: Always
+  nodeSelector: {}
+  domain: stats.sklein.xyz
+  email: contact@stephane-klein.info
+  existingSecret: sklein-xyz-goatcounter
+  passwordKey: password
+  persistence:
+    storageClass: local-path
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 256Mi
+
+archives:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-archives
+    tag: prod
+    pullPolicy: Always
+  nodeSelector: {}
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+data:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-xyz-data
+    tag: prod
+    pullPolicy: Always
+  nodeSelector: {}
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+ingress:
+  main:
+    enabled: true
+    className: traefik-public
+    hosts:
+      - sklein.xyz
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-public
+    tls:
+      secretName: sklein-xyz-tls
+  stats:
+    enabled: true
+    className: traefik-public
+    hosts:
+      - stats.sklein.xyz
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-public
+    tls:
+      secretName: sklein-xyz-stats-tls
+  archives:
+    enabled: true
+    className: traefik-public
+    hosts:
+      - archives.sklein.xyz
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-public
+    tls:
+      secretName: sklein-xyz-archives-tls
+  data:
+    enabled: true
+    className: traefik-public
+    hosts:
+      - data.sklein.xyz
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-public
+    tls:
+      secretName: sklein-xyz-data-tls

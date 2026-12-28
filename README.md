@@ -122,6 +122,7 @@ Each application is a self-contained directory under
 - [`apps/desktop/`](./apps/desktop/) — minimal GNOME desktop with Chrome on incus-server1 (LXC instance, headless Wayland session, VNC and RDP)
 - [`apps/the-artifact/`](./apps/the-artifact/) — self-hosted hosting for the HTML pages coding agents publish over MCP, at `https://artifact.stephane-klein.info` (with its own CloudNativePG database and RustFS bucket)
 - [`apps/notes.sklein.xyz/`](./apps/notes.sklein.xyz/) — Notes site (`sklein-pkm-engine`) at `https://notes.sklein.xyz` (Elasticsearch, webapp and nginx on k3s; staging deployment files under [`apps/notes.sklein.xyz/staging/`](./apps/notes.sklein.xyz/staging/))
+- [`apps/sklein.xyz/`](./apps/sklein.xyz/) — personal site `https://sklein.xyz` with its `stephane-klein.info` aliases, plus GoatCounter at `https://stats.sklein.xyz` and the `archives.sklein.xyz` and `data.sklein.xyz` sites (SvelteKit webapp, nginx and PostgreSQL on k3s)
 - [`apps/nextcloud/`](./apps/nextcloud/) — Nextcloud file sync and share at `https://nextcloud.sklein.internal` (with its own CloudNativePG database, Redis and backups on Scaleway Object Storage)
 - [`apps/hindsight/`](./apps/hindsight/) — Hindsight agent memory system at `https://hindsight.sklein.internal` (with its own ParadeDB/CNPG database and logical backups on Scaleway Object Storage)
 - [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)

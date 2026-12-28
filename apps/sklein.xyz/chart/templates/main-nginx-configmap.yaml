@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sklein-xyz-nginx-config
+  labels:
+    app.kubernetes.io/name: sklein-xyz-nginx
+    app.kubernetes.io/instance: {{ .Release.Name }}
+data:
+  default.conf: |-
+{{ .Files.Get "files/nginx-default.conf" | indent 4 }}
