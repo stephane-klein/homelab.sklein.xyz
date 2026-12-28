@@ -1,0 +1,65 @@
+# Default values for the local notes-sklein-xyz chart.
+# The instance values file overrides these settings.
+
+elasticsearch:
+  image:
+    repository: docker.elastic.co/elasticsearch/elasticsearch
+    tag: "8.15.2"
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  nodeSelector: {}
+  persistence:
+    storageClass: local-path
+    size: 20Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+  env:
+    clusterName: docker-cluster
+    nodeName: node-1
+    corsAllowOrigin: '"http://localhost:8080"'
+
+webapp:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-pkm-engine-webapp
+    tag: prod
+    pullPolicy: Always
+  replicaCount: 1
+  nodeSelector: {}
+  digitalGardenName: "Stéphane Klein"
+  elasticsearchUrl: "http://elasticsearch:9200"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+nginx:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-pkm-engine-nginx
+    tag: prod
+    pullPolicy: Always
+  replicaCount: 1
+  nodeSelector: {}
+  staticPersistence:
+    storageClass: local-path
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: staging.notes.sklein.internal
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+  tls:
+    secretName: notes-staging-tls

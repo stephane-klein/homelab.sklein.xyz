@@ -1,0 +1,9 @@
+repositories: []
+
+releases:
+  - name: notes-staging
+    namespace: notes-staging
+    createNamespace: true
+    chart: ../chart
+    values:
+      - values.yaml

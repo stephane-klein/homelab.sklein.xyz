@@ -1,0 +1,15 @@
+[tasks.deploy]
+description = "Deploy staging Notes at https://staging.notes.sklein.internal"
+run = "scripts/deploy.sh"
+
+[tasks.diff]
+description = "Show the Helm diff for staging Notes and report drift"
+run = "scripts/diff.sh"
+
+[tasks.status]
+description = "Show staging Notes status (pods, PVCs, ingress, TLS, Elasticsearch health)"
+run = "scripts/status.sh"
+
+[tasks.destroy]
+description = "Destroy staging Notes and its volumes (destructive)"
+run = "scripts/destroy.sh"

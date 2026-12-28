@@ -49,6 +49,14 @@ resource "netbird_dns_record" "api_hindsight" {
   ttl     = 300
 }
 
+resource "netbird_dns_record" "staging_notes" {
+  zone_id = netbird_dns_zone.sklein_internal.id
+  name    = "staging.notes.sklein.internal"
+  type    = "CNAME"
+  content = "nuc-i7-gen11.homelab.stephane-klein.info"
+  ttl     = 300
+}
+
 # Local XMPP clients (Hermes agents) resolve the Prosody hostname to the
 # internal Traefik websecure entrypoint on the Netbird IP. This avoids the
 # Bbox IPv4 NAT hairpin and does not depend on public IPv6.

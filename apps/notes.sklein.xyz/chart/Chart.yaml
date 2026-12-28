@@ -1,0 +1,6 @@
+apiVersion: v2
+name: notes-sklein-xyz
+description: sklein-pkm-engine (Notes) for the homelab
+type: application
+version: 0.1.0
+appVersion: "prod"

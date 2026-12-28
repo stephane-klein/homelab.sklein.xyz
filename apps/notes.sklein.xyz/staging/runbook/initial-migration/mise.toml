@@ -1,0 +1,19 @@
+[tasks.import-images]
+hide = true
+description = "Copy the current production images from triton into the Forgejo registry"
+run = "fnox exec --only FORGEJO_CONTAINER_REGISTRY_TOKEN -- scripts/import-images.sh"
+
+[tasks.sync-static]
+hide = true
+description = "Copy the static files from triton into the staging nginx PVC"
+run = "scripts/sync-static.sh"
+
+[tasks.dump-prod-es]
+hide = true
+description = "Export the production notes index from triton to a private local dump"
+run = "scripts/dump-prod-es.sh"
+
+[tasks.restore-es]
+hide = true
+description = "Restore the local Elasticsearch dump into staging Elasticsearch (replaces the staging index)"
+run = "scripts/restore-es.sh"

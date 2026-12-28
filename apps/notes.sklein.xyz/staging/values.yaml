@@ -1,0 +1,73 @@
+# Helm values for the staging Notes instance at
+# https://staging.notes.sklein.internal.
+#
+# The release uses the shared chart in ../chart. The production images are
+# copied from triton into the Forgejo registry during the initial migration.
+# See runbook/initial-migration/README.md.
+
+elasticsearch:
+  image:
+    repository: docker.elastic.co/elasticsearch/elasticsearch
+    tag: "8.15.2"
+    pullPolicy: IfNotPresent
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  persistence:
+    storageClass: local-path
+    size: 20Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+  env:
+    clusterName: docker-cluster
+    nodeName: node-1
+    corsAllowOrigin: '"http://localhost:8080"'
+
+webapp:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-pkm-engine-webapp
+    tag: prod
+    # The tag is reused when the images are copied from triton.
+    pullPolicy: Always
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  digitalGardenName: "Stéphane Klein"
+  elasticsearchUrl: "http://elasticsearch:9200"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+nginx:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-pkm-engine-nginx
+    tag: prod
+    # The tag is reused when the images are copied from triton.
+    pullPolicy: Always
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  staticPersistence:
+    storageClass: local-path
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+ingress:
+  enabled: true
+  # Internal ingress only: clients on the Netbird VPN resolve *.sklein.internal.
+  className: traefik
+  host: staging.notes.sklein.internal
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-forwardauth-authelia@kubernetescrd
+  tls:
+    secretName: notes-staging-tls

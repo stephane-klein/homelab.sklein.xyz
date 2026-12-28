@@ -8,6 +8,8 @@ lockfile = true
 config_roots = [
     "apps/*",
     "apps/forgejo/runner",
+    "apps/notes.sklein.xyz/staging",
+    "apps/notes.sklein.xyz/staging/runbook/initial-migration",
     "databases/*",
     "playground/*",
     "playground",
