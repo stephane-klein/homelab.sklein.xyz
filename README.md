@@ -121,6 +121,7 @@ Each application is a self-contained directory under
 - [`apps/tv-browser/`](./apps/tv-browser/) — web browser on the living-room Samsung The Frame (LXC instance on incus-server1, sway + LibreWolf, phone control over VNC)
 - [`apps/desktop/`](./apps/desktop/) — minimal GNOME desktop with Chrome on incus-server1 (LXC instance, headless Wayland session, VNC and RDP)
 - [`apps/the-artifact/`](./apps/the-artifact/) — self-hosted hosting for the HTML pages coding agents publish over MCP, at `https://artifact.stephane-klein.info` (with its own CloudNativePG database and RustFS bucket)
+- [`apps/notes.sklein.xyz/`](./apps/notes.sklein.xyz/) — Notes site (`sklein-pkm-engine`) at `https://notes.sklein.xyz` (Elasticsearch, webapp and nginx on k3s; staging deployment files under [`apps/notes.sklein.xyz/staging/`](./apps/notes.sklein.xyz/staging/))
 - [`apps/nextcloud/`](./apps/nextcloud/) — Nextcloud file sync and share at `https://nextcloud.sklein.internal` (with its own CloudNativePG database, Redis and backups on Scaleway Object Storage)
 - [`apps/hindsight/`](./apps/hindsight/) — Hindsight agent memory system at `https://hindsight.sklein.internal` (with its own ParadeDB/CNPG database and logical backups on Scaleway Object Storage)
 - [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)

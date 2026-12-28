@@ -1,0 +1,15 @@
+[tasks.deploy]
+description = "Deploy production Notes at https://notes.sklein.xyz"
+run = "scripts/deploy.sh"
+
+[tasks.diff]
+description = "Show the Helm diff for production Notes and report drift"
+run = "scripts/diff.sh"
+
+[tasks.status]
+description = "Show production Notes status (pods, PVCs, ingress, TLS, DNS, Elasticsearch health)"
+run = "scripts/status.sh"
+
+[tasks.destroy]
+description = "Destroy production Notes on k3s and its volumes (destructive)"
+run = "scripts/destroy.sh"

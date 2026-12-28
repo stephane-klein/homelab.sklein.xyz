@@ -10,6 +10,8 @@ config_roots = [
     "apps/forgejo/runner",
     "apps/notes.sklein.xyz/staging",
     "apps/notes.sklein.xyz/staging/runbook/initial-migration",
+    "apps/notes.sklein.xyz/prod",
+    "apps/notes.sklein.xyz/prod/runbook/initial-migration",
     "databases/*",
     "playground/*",
     "playground",

@@ -1,0 +1,72 @@
+# Helm values for the production Notes instance at https://notes.sklein.xyz.
+#
+# The release uses the shared chart in ../chart. The production images are
+# already in the Forgejo registry after the staging migration.
+
+elasticsearch:
+  image:
+    repository: docker.elastic.co/elasticsearch/elasticsearch
+    tag: "8.15.2"
+    pullPolicy: IfNotPresent
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  persistence:
+    storageClass: local-path
+    size: 20Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+  env:
+    clusterName: docker-cluster
+    nodeName: node-1
+    corsAllowOrigin: '"http://localhost:8080"'
+
+webapp:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-pkm-engine-webapp
+    tag: prod
+    pullPolicy: Always
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  digitalGardenName: "Stéphane Klein"
+  elasticsearchUrl: "http://elasticsearch:9200"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+nginx:
+  image:
+    repository: forgejo.sklein.internal/stephane-klein/sklein-pkm-engine-nginx
+    tag: prod
+    pullPolicy: Always
+  nodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  staticPersistence:
+    storageClass: local-path
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+ingress:
+  enabled: true
+  # Public ingress. external-dns manages only the alias under stephane-klein.info.
+  # The CNAME notes.sklein.xyz is switched by hand at cutover.
+  className: traefik-public
+  hosts:
+    - notes.ipv6.ingress.homelab.public.stephane-klein.info
+    - notes.sklein.xyz
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-public
+    external-dns.alpha.kubernetes.io/target: "176.142.86.141,2001:861:8b91:6620::1000"
+  tls:
+    secretName: notes-prod-tls

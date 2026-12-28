@@ -15,9 +15,12 @@ spec:
   tls:
     - secretName: {{ .Values.ingress.tls.secretName }}
       hosts:
-        - {{ .Values.ingress.host | quote }}
+{{- range .Values.ingress.hosts }}
+        - {{ . | quote }}
+{{- end }}
   rules:
-    - host: {{ .Values.ingress.host | quote }}
+{{- range .Values.ingress.hosts }}
+    - host: {{ . | quote }}
       http:
         paths:
           - path: /
@@ -27,4 +30,5 @@ spec:
                 name: nginx
                 port:
                   number: 80
+{{- end }}
 {{- end }}

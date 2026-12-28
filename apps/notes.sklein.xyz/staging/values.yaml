@@ -65,7 +65,8 @@ ingress:
   enabled: true
   # Internal ingress only: clients on the Netbird VPN resolve *.sklein.internal.
   className: traefik
-  host: staging.notes.sklein.internal
+  hosts:
+    - staging.notes.sklein.internal
   annotations:
     cert-manager.io/cluster-issuer: homelab-ca
     traefik.ingress.kubernetes.io/router.middlewares: traefik-forwardauth-authelia@kubernetescrd

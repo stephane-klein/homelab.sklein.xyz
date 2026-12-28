@@ -1,0 +1,9 @@
+repositories: []
+
+releases:
+  - name: notes-prod
+    namespace: notes-prod
+    createNamespace: true
+    chart: ../chart
+    values:
+      - values.yaml

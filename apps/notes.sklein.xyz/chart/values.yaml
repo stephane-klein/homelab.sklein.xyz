@@ -58,7 +58,8 @@ nginx:
 ingress:
   enabled: true
   className: traefik
-  host: staging.notes.sklein.internal
+  hosts:
+    - staging.notes.sklein.internal
   annotations:
     cert-manager.io/cluster-issuer: homelab-ca
   tls:

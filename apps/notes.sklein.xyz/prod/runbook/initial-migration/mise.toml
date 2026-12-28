@@ -1,0 +1,14 @@
+[tasks.sync-static]
+hide = true
+description = "Copy the static files from triton into the production nginx PVC"
+run = "scripts/sync-static.sh"
+
+[tasks.dump-prod-es]
+hide = true
+description = "Export the production notes index from triton to a private local dump"
+run = "scripts/dump-prod-es.sh"
+
+[tasks.restore-es]
+hide = true
+description = "Restore the local Elasticsearch dump into production Elasticsearch on k3s"
+run = "scripts/restore-es.sh"
