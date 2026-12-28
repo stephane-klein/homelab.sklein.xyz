@@ -1,0 +1,64 @@
+# Helm values for Actual Budget at https://actual.sklein.internal.
+#
+# Internal ingress only: clients on the Netbird VPN resolve *.sklein.internal.
+# Actual manages its own authentication. Authelia is the OpenID provider.
+# There is no Authelia ForwardAuth middleware on the ingress: mobile clients,
+# sync and the API need to reach the server directly.
+
+image:
+  repository: ghcr.io/actualbudget/actual
+  tag: "26.12.0"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# Pin the pod and its local-path PVC to the control-plane node next to the
+# internal ingress.
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  # Holds server-files (server settings and account.sqlite) and user-files
+  # (budget blobs). No automatic backup yet.
+  size: 5Gi
+
+# Created by scripts/deploy.sh from Gopass. Key: openid-client-secret.
+existingSecret: actual-budget-secrets
+clientSecretKey: openid-client-secret
+
+# Created by scripts/deploy.sh from certs/ca/ca.crt. Mounted as
+# NODE_EXTRA_CA_CERTS so Actual trusts the internal Authelia certificate.
+caConfigMap: actual-budget-ca
+
+env:
+  port: "5006"
+  dataDir: /data
+  nodeExtraCaCerts: /etc/ssl/homelab-ca/ca.crt
+  # Authelia OIDC discovery. Actual uses authMethod oauth2 as documented by
+  # the Authelia Actual Budget integration.
+  openidDiscoveryUrl: https://auth.sklein.internal/.well-known/openid-configuration
+  openidClientId: actual-budget
+  openidServerHostname: https://actual.sklein.internal
+  openidAuthMethod: oauth2
+  # OpenID is the only login method. The first OpenID user becomes owner.
+  openidEnforce: "true"
+
+service:
+  port: 5006
+
+ingress:
+  enabled: true
+  className: traefik
+  host: actual.sklein.internal
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+  tls:
+    secretName: actual-budget-tls
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 1Gi

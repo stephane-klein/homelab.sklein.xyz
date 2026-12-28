@@ -85,6 +85,9 @@ config:
         - Hindsight:
             href: https://hindsight.sklein.internal
             description: Agent Memory System
+        - Actual Budget:
+            href: https://actual.sklein.internal
+            description: Envelope Budgeting
         - SearXNG:
             icon: si-searxng
             href: https://searxng.sklein.internal

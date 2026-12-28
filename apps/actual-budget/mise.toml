@@ -1,0 +1,15 @@
+[tasks.create-credentials]
+description = "Create the Actual Budget OIDC client secret in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.deploy]
+description = "Deploy Actual Budget at https://actual.sklein.internal"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Actual Budget and its SQLite volume (destructive: budgets are lost)"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Actual Budget and report drift"
+run = "scripts/diff.sh"

@@ -45,6 +45,8 @@ Deployed services:
     — agent memory system with pgvector + pg_search (ParadeDB)
 - **Mail**
   - [Maddy](https://github.com/foxcpp/maddy) at `mail.stephane-klein.info` — receive-only SMTP and IMAP server for mail forwarded from Fastmail and Gmail. There is no antivirus or antispam. Agents read the mailbox with a local read-only IMAP MCP.
+- **Budget**
+  - [Actual Budget](https://actualbudget.org/) at `https://actual.sklein.internal` — envelope budgeting, with OpenID Connect through Authelia (`two_factor`). SQLite on local-path, no backup yet.
 - **Software development**
   - [Forgejo](https://forgejo.org/) at `https://forgejo.sklein.internal` — self-hosted
     Git forge (repositories, issues, pull requests, wiki) with its own
@@ -127,6 +129,7 @@ Each application is a self-contained directory under
 - [`apps/hindsight/`](./apps/hindsight/) — Hindsight agent memory system at `https://hindsight.sklein.internal` (with its own ParadeDB/CNPG database and logical backups on Scaleway Object Storage)
 - [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)
 - [`apps/maddy/`](./apps/maddy/) — Maddy receive-only SMTP and IMAP server at `mail.stephane-klein.info` for forwarded mail (SQLite, no backup; read through a local IMAP MCP)
+- [`apps/actual-budget/`](./apps/actual-budget/) — Actual Budget envelope budgeting at `https://actual.sklein.internal` (SQLite, no backup; OpenID Connect via Authelia with `two_factor`)
 - [`apps/rustrak/`](./apps/rustrak/) — self-hosted error tracking at `https://rustrak.sklein.internal` (SQLite, no backup)
 - [`apps/homepage/`](./apps/homepage/) — application dashboard at `https://homepage.sklein.internal`
 - [`apps/zigbee/`](./apps/zigbee/) — Zigbee environment monitoring (Mosquitto, Zigbee2MQTT and MQTT bridge) at `https://zigbee2mqtt.sklein.internal`

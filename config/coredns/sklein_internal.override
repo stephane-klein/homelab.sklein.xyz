@@ -1,3 +1,4 @@
+rewrite name actual.sklein.internal traefik.traefik.svc.cluster.local
 rewrite name auth.sklein.internal traefik.traefik.svc.cluster.local
 rewrite name nextcloud.sklein.internal traefik.traefik.svc.cluster.local
 rewrite name rustrak.sklein.internal traefik.traefik.svc.cluster.local

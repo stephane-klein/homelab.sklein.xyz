@@ -1,0 +1,6 @@
+apiVersion: v2
+name: actual-budget
+description: Actual Budget self-hosted sync server and web client for the homelab
+type: application
+version: 0.1.0
+appVersion: "26.12.0"

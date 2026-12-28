@@ -1,0 +1,9 @@
+repositories: []
+
+releases:
+  - name: actual-budget
+    namespace: actual-budget
+    createNamespace: true
+    chart: ./chart
+    values:
+      - values.yaml
