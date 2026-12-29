@@ -24,8 +24,8 @@ This application uses a small local chart in [`chart/`](./chart/), like
 - [`backup/snapshot.js`](./backup/snapshot.js) — consistent SQLite snapshot script.
 - [`backup/verify-snapshot.js`](./backup/verify-snapshot.js) — SQLite verification script.
 - [`fnox.toml`](./fnox.toml) — Gopass references for OIDC and backup secrets.
-- [`mise.toml`](./mise.toml) — short tasks for credentials, deploy, diff, destroy and backups.
-- [`scripts/`](./scripts/) — deploy, diff, destroy, credential and backup helper scripts.
+- [`mise.toml`](./mise.toml) — short tasks for credentials, deploy, diff, status, destroy and backups.
+- [`scripts/`](./scripts/) — deploy, diff, status, destroy, credential and backup helper scripts.
 
 ## Configuration
 
@@ -149,6 +149,10 @@ Check the service:
 ```sh
 $ curl --cacert certs/ca/ca.crt https://actual.sklein.internal/health
 ```
+
+`mise run //apps/actual-budget:status` shows a read-only overview of the
+instance: release, versions, pods, storage, configuration, secrets, backups,
+recent errors and endpoint health.
 
 `mise run //apps/actual-budget:diff` shows drift.
 `mise run //apps/actual-budget:destroy` is destructive: it removes the PVC and

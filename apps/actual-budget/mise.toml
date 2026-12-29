@@ -14,6 +14,10 @@ run = "scripts/destroy.sh"
 description = "Show the helm diff for Actual Budget and report drift"
 run = "scripts/diff.sh"
 
+[tasks.status]
+description = "Show Actual Budget status (release, pods, storage, configuration, backups, health)"
+run = "scripts/status.sh"
+
 [tasks.backup]
 description = "Trigger an immediate Actual Budget backup (PVC snapshot -> Scaleway S3)"
 run = "scripts/backup.sh"
