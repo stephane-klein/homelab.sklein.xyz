@@ -1,0 +1,132 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: actual-budget-backup
+  namespace: actual-budget
+spec:
+  # Daily at 03:30 Europe/Paris, after the Nextcloud and Hindsight backups.
+  schedule: "30 3 * * *"
+  timeZone: "Europe/Paris"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 86400
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          # The actual-budget-data PVC is local-path on nuc-i7-gen11.
+          nodeSelector:
+            kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+          securityContext:
+            fsGroup: 1001
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: snapshot-sqlite
+              image: ghcr.io/actualbudget/actual:26.12.0
+              imagePullPolicy: IfNotPresent
+              command: ["node", "/scripts/snapshot.js"]
+              env:
+                - name: SOURCE_DIR
+                  value: /data
+                - name: SNAPSHOT_DIR
+                  value: /snapshot
+                - name: NODE_PATH
+                  value: /app/node_modules
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 1001
+                runAsGroup: 1001
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+                - name: snapshot
+                  mountPath: /snapshot
+                - name: snapshot-script
+                  mountPath: /scripts
+                  readOnly: true
+          containers:
+            - name: restic
+              image: docker.io/restic/restic:0.20.0
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                runAsUser: 1001
+                runAsGroup: 1001
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: "s3:https://s3.fr-par.scw.cloud/homelab-actual-budget-backups/restic"
+                - name: AWS_DEFAULT_REGION
+                  value: fr-par
+                - name: HOME
+                  value: /tmp
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/restic-cache
+                - name: RESTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: actual-budget-restic
+                      key: restic-password
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: actual-budget-backup-s3-creds
+                      key: ACCESS_KEY_ID
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: actual-budget-backup-s3-creds
+                      key: ACCESS_SECRET_KEY
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+
+                  # The repository is created on the first run. Later runs
+                  # reuse it; snapshots are incremental and deduplicated.
+                  restic cat config > /dev/null 2>&1 || restic init
+
+                  restic backup /snapshot --host actual-budget
+
+                  # Keep 14 daily, 8 weekly and 12 monthly snapshots.
+                  restic forget --prune \
+                    --keep-daily 14 \
+                    --keep-weekly 8 \
+                    --keep-monthly 12
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: snapshot
+                  mountPath: /snapshot
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: actual-budget-data
+                readOnly: true
+            - name: snapshot
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
+            - name: snapshot-script
+              configMap:
+                name: actual-budget-backup-snapshot
+                defaultMode: 0444

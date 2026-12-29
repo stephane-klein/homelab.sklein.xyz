@@ -15,3 +15,6 @@ type = "gopass"
 
 [secrets]
 ACTUAL_OIDC_CLIENT_SECRET = { provider = "gopass", value = "homelab/actual/oidc-client-secret", description = "OIDC client secret for the Actual Budget client in Authelia" }
+ACTUAL_BUDGET_RESTIC_PASSWORD = { provider = "gopass", value = "homelab/actual-budget/restic/password", description = "Restic repository encryption password for Actual Budget backups" }
+CNPG_BACKUPS_ACCESS_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY", description = "Scaleway object storage access key for Actual Budget backups" }
+CNPG_BACKUPS_SECRET_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_SECRET_KEY", description = "Scaleway object storage secret key for Actual Budget backups" }

@@ -24,3 +24,12 @@ resource "scaleway_object_bucket" "nextcloud_backups" {
     purpose    = "nextcloud-backups"
   }
 }
+
+resource "scaleway_object_bucket" "actual_budget_backups" {
+  name   = "homelab-actual-budget-backups"
+  region = "fr-par"
+  tags = {
+    managed-by = "opentofu"
+    purpose    = "actual-budget-backups"
+  }
+}

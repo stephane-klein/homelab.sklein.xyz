@@ -20,7 +20,7 @@ nodeSelector:
 persistence:
   storageClass: local-path
   # Holds server-files (server settings and account.sqlite) and user-files
-  # (budget blobs). No automatic backup yet.
+  # (budget blobs). The backup CronJob snapshots this volume to Scaleway S3.
   size: 5Gi
 
 # Created by scripts/deploy.sh from Gopass. Key: openid-client-secret.

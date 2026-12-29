@@ -13,3 +13,15 @@ run = "scripts/destroy.sh"
 [tasks.diff]
 description = "Show the helm diff for Actual Budget and report drift"
 run = "scripts/diff.sh"
+
+[tasks.backup]
+description = "Trigger an immediate Actual Budget backup (PVC snapshot -> Scaleway S3)"
+run = "scripts/backup.sh"
+
+[tasks.list-backups]
+description = "List Actual Budget restic snapshots on Scaleway S3"
+run = "fnox exec --only 'ACTUAL_BUDGET_RESTIC_PASSWORD,CNPG_BACKUPS_*' -- scripts/list-backups.sh"
+
+[tasks.verify-backup]
+description = "Verify the latest Actual Budget backup (restic check and SQLite integrity)"
+run = "fnox exec --only 'ACTUAL_BUDGET_RESTIC_PASSWORD,CNPG_BACKUPS_*' -- scripts/verify-backup.sh"
