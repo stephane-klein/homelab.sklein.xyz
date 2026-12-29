@@ -1,0 +1,9 @@
+repositories: []
+
+releases:
+  - name: actual-budget-mcp
+    namespace: actual-budget-mcp
+    createNamespace: true
+    chart: ./chart
+    values:
+      - values.yaml

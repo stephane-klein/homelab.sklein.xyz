@@ -1,0 +1,19 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+ACTUAL_MCP_API_KEY = { provider = "gopass", value = "homelab/actual-budget-mcp/api-key", description = "Actual Budget API key used by the MCP server" }
+ACTUAL_MCP_READ_TOKEN = { provider = "gopass", value = "homelab/actual-budget-mcp/read-token", description = "Bearer token for the read-only MCP endpoint /mcp" }
+ACTUAL_MCP_WRITE_TOKEN = { provider = "gopass", value = "homelab/actual-budget-mcp/write-token", description = "Bearer token for the read/write MCP endpoint /mcp-write" }

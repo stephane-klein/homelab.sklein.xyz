@@ -1,0 +1,45 @@
+# Default values for the local actual-budget-mcp chart.
+# The app values file (apps/actual-budget-mcp/values.yaml) overrides these settings.
+
+image:
+  repository: ghcr.io/henfrydls/actual-budget-mcp
+  tag: "0.14.0"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  size: 2Gi
+
+existingSecret: actual-budget-mcp-secrets
+
+env:
+  actualServerUrl: http://actual-budget.actual-budget.svc.cluster.local:5006
+  actualBudgetId: ""
+  actualBudgetWorkers: "1"
+  httpPort: "3000"
+  httpAllowedHosts: actual-budget-mcp.sklein.internal
+  timezone: Europe/Paris
+
+service:
+  port: 3000
+
+ingress:
+  enabled: true
+  className: traefik
+  host: actual-budget-mcp.sklein.internal
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+  tls:
+    secretName: actual-budget-mcp-tls
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi

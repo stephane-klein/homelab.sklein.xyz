@@ -130,6 +130,7 @@ Each application is a self-contained directory under
 - [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)
 - [`apps/maddy/`](./apps/maddy/) — Maddy receive-only SMTP and IMAP server at `mail.stephane-klein.info` for forwarded mail (SQLite, no backup; read through a local IMAP MCP)
 - [`apps/actual-budget/`](./apps/actual-budget/) — Actual Budget envelope budgeting at `https://actual.sklein.internal` (SQLite, no backup; OpenID Connect via Authelia with `two_factor`)
+- [`apps/actual-budget-mcp/`](./apps/actual-budget-mcp/) — Actual Budget MCP server at `https://actual-budget-mcp.sklein.internal` (Bearer tokens, read and write endpoints)
 - [`apps/rustrak/`](./apps/rustrak/) — self-hosted error tracking at `https://rustrak.sklein.internal` (SQLite, no backup)
 - [`apps/homepage/`](./apps/homepage/) — application dashboard at `https://homepage.sklein.internal`
 - [`apps/zigbee/`](./apps/zigbee/) — Zigbee environment monitoring (Mosquitto, Zigbee2MQTT and MQTT bridge) at `https://zigbee2mqtt.sklein.internal`

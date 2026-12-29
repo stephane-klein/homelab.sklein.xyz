@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: actual-budget-mcp
+  labels:
+    app.kubernetes.io/name: actual-budget-mcp
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: actual-budget-mcp
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP

@@ -1,0 +1,150 @@
+# Actual Budget MCP
+
+[actual-budget-mcp](https://github.com/henfrydls/actual-budget-mcp) is a Model
+Context Protocol server for Actual Budget. It runs in the `actual-budget-mcp`
+namespace on k3s and talks to the Actual Budget server in the `actual-budget`
+namespace.
+
+- Read endpoint: <https://actual-budget-mcp.sklein.internal/mcp>
+- Write endpoint: <https://actual-budget-mcp.sklein.internal/mcp-write>
+- Namespace: `actual-budget-mcp`
+- Node: `nuc-i7-gen11.homelab.stephane-klein.info`
+- Internal ingress only (`traefik` class, `homelab-ca` issuer)
+- Authentication: Bearer tokens, no Authelia ForwardAuth
+- Storage: disposable budget cache on the `actual-budget-mcp-data` PVC
+
+## Chart choice
+
+Upstream publishes a Docker image and a Kubernetes example. It does not publish
+a Helm chart. This application uses a small local chart in
+[`chart/`](./chart/), like [`apps/actual-budget/`](../actual-budget/).
+
+## Endpoints and tokens
+
+The server exposes the same process on two HTTP paths:
+
+| Endpoint | Token | Access |
+|:--|:--|:--|
+| `/mcp` | `read-token` | Read, analysis and reports only |
+| `/mcp-write` | `write-token` | All tools, including writes |
+
+Sending the read token to `/mcp-write` is refused. Sending the write token to
+`/mcp` only gives the read tools.
+
+The write endpoint can modify transactions, categories, payees and rules. Give
+it only to the agent or session that needs to make changes.
+
+## Configuration
+
+- **Image**: `ghcr.io/henfrydls/actual-budget-mcp:0.14.0`.
+- **Replicas**: one, with `strategy: Recreate`. Two processes must not share the
+  same budget cache.
+- **Storage**: a 2 Gi `local-path` PVC named `actual-budget-mcp-data`, mounted
+  on `/data`. It is a cache of the Actual budget and can be rebuilt from Actual.
+- **Security**: the image runs as uid/gid 1000. An init container fixes the
+  ownership of a new local-path volume before the server starts.
+- **Actual connection**: `ACTUAL_SERVER_URL` points to
+  `http://actual-budget.actual-budget.svc.cluster.local:5006` inside the
+  cluster. TLS is not needed on this internal service.
+- **Actual authentication**: `ACTUAL_SESSION_TOKEN` comes from the Secret key
+  `api-key`. The key is an Actual API key created for the budget.
+- **Budget**: `ACTUAL_BUDGET_ID` is the Actual Sync ID
+  `ebb88dd8-b54d-4b92-939f-aee205b3d4eb`. It is not the Budget ID.
+- **Allowed hosts**: `ACTUAL_HTTP_ALLOWED_HOSTS` is
+  `actual-budget-mcp.sklein.internal`.
+- **Probes**: `tcpSocket` on port 3000. Every HTTP path answers `401` without a
+  token, so a TCP probe is the correct health check.
+- **Resources**: requests `50m` CPU / `128Mi` memory, memory limit `512Mi`.
+  Measure after one week and update
+  [`docs/agents/resource-sizing.md`](../../docs/agents/resource-sizing.md).
+
+## Dependencies
+
+- Internal Traefik (`mise run deploy-traefik`) and cert-manager with the
+  `homelab-ca` ClusterIssuer.
+- The Actual Budget server in namespace `actual-budget`.
+- Netbird DNS wildcard `*.sklein.internal`.
+
+## Secrets
+
+| Gopass entry | Variable | Kubernetes key | Content |
+|:---|:---|:---|:---|
+| `homelab/actual-budget-mcp/api-key` | `ACTUAL_MCP_API_KEY` | `actual-budget-mcp-secrets/api-key` | Actual API key for the budget |
+| `homelab/actual-budget-mcp/read-token` | `ACTUAL_MCP_READ_TOKEN` | `actual-budget-mcp-secrets/read-token` | Bearer token for `/mcp` |
+| `homelab/actual-budget-mcp/write-token` | `ACTUAL_MCP_WRITE_TOKEN` | `actual-budget-mcp-secrets/write-token` | Bearer token for `/mcp-write` |
+
+Create the read and write tokens once:
+
+```sh
+$ mise run //apps/actual-budget-mcp:create-credentials
+$ mise run secrets-check
+```
+
+The Actual API key is created in the Actual interface: open the budget, then
+**Settings → General → Security → API keys → Add key**. Store it in Gopass:
+
+```sh
+$ gopass insert -f homelab/actual-budget-mcp/api-key
+```
+
+Read a token without printing it to a shared screen:
+
+```sh
+$ gopass show -o homelab/actual-budget-mcp/read-token
+$ gopass show -o homelab/actual-budget-mcp/write-token
+```
+
+## Deploy
+
+```sh
+$ mise run //apps/actual-budget-mcp:deploy
+```
+
+The task runs `scripts/deploy.sh` through `fnox exec`. The script:
+
+1. Creates the namespace and the `actual-budget-mcp-secrets` Secret.
+2. Applies the Helmfile.
+3. Restarts the pod on redeploy, so the server reads the current Secret.
+4. Waits for the Deployment to be ready.
+
+`mise run //apps/actual-budget-mcp:diff` shows drift.
+`mise run //apps/actual-budget-mcp:destroy` removes the release, the cache PVC
+and the Secret. Actual keeps the real budget.
+
+## Client configuration
+
+Point an MCP client that supports Streamable HTTP at the read endpoint first:
+
+```json
+{
+  "mcpServers": {
+    "actual-budget": {
+      "url": "https://actual-budget-mcp.sklein.internal/mcp",
+      "headers": {
+        "Authorization": "Bearer <read-token>"
+      }
+    }
+  }
+}
+```
+
+For changes, add a second server entry named `actual-budget-write` pointing to
+`/mcp-write` with the write token. The JSON shape depends on the MCP client; the
+two values that matter are the URL and the `Authorization` header.
+
+## Categorizing history
+
+1. Export the Actual budget before a bulk change. No automatic backup exists.
+2. Use the read endpoint to list uncategorized transactions and group them by
+   payee or imported payee.
+3. Review the proposed category mapping before applying anything.
+4. Use the write endpoint to create rules or update transactions. The server
+   previews batch updates of up to 100 transactions and rule applications before
+   writing them.
+5. Check that no unwanted transactions remain uncategorized.
+
+## Rotating tokens
+
+Write a new value to the Gopass entry with `openssl rand -hex 32`, then run
+`mise run //apps/actual-budget-mcp:deploy`. The script updates the Secret and
+restarts the pod. The old token stops working after the restart.

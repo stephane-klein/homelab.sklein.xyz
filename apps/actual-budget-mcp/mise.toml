@@ -1,0 +1,15 @@
+[tasks.create-credentials]
+description = "Create the Actual Budget MCP read and write tokens in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.deploy]
+description = "Deploy the Actual Budget MCP server at https://actual-budget-mcp.sklein.internal"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy the Actual Budget MCP server and its cache volume"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for the Actual Budget MCP server and report drift"
+run = "scripts/diff.sh"
