@@ -54,6 +54,10 @@ spec:
               value: {{ .Values.env.actualServerUrl | quote }}
             - name: ACTUAL_BUDGET_ID
               value: {{ required "env.actualBudgetId is required" .Values.env.actualBudgetId | quote }}
+            {{- if .Values.env.actualBudgetIds }}
+            - name: ACTUAL_BUDGET_IDS
+              value: {{ .Values.env.actualBudgetIds | quote }}
+            {{- end }}
             - name: ACTUAL_BUDGET_WORKERS
               value: {{ .Values.env.actualBudgetWorkers | quote }}
             - name: ACTUAL_DATA_DIR

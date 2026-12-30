@@ -45,6 +45,7 @@ window".
 
 | Workload | Requests before → after | Limits before → after | Evidence |
 |---|---|---|---|
+| Actual Budget MCP | 50m / 128Mi → 50m / 512Mi | 512Mi → 2Gi | OOMKilled (exit 137) at 512Mi with two budget workers; 572Mi working set with both budgets open (short window) |
 | CrowdSec LAPI | 500m / 500Mi → 100m / 256Mi | 500m / 500Mi → no CPU limit, 512Mi | P95 52m / 201Mi, max 71m / 263Mi |
 | CrowdSec agent | 500m / 250Mi → 25m / 96Mi | 500m / 250Mi → no CPU limit, 256Mi | P95 1.5m / 67Mi, max 6m / 68Mi |
 | CrowdSec alerts exporter | 50m / 64Mi → 10m / 96Mi | 200m / 128Mi → no CPU limit, 128Mi | P95 5m / 58Mi, max 7m / 78Mi |
@@ -98,6 +99,10 @@ remove the default limit.
 
 ## Remaining CPU and memory issues
 
+- `actual-budget-mcp` is provisionally sized from a short window after fixing
+  its `OOMKilled` restarts. Its memory depends on how many budgets are open,
+  because each open budget runs in its own Node worker. Review it after one
+  week.
 - `invidious-companion` had 16 restarts with `OOMKilled`. The new 2Gi limit
   gives room above the 687Mi observed peak.
 - `toggl-pg-mirror` had 4 restarts with reason `Error`. This is not an OOM.

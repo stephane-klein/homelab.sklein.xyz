@@ -47,15 +47,25 @@ it only to the agent or session that needs to make changes.
   `http://actual-budget.actual-budget.svc.cluster.local:5006` inside the
   cluster. TLS is not needed on this internal service.
 - **Actual authentication**: `ACTUAL_SESSION_TOKEN` comes from the Secret key
-  `api-key`. The key is an Actual API key created for the budget.
-- **Budget**: `ACTUAL_BUDGET_ID` is the Actual Sync ID
-  `ebb88dd8-b54d-4b92-939f-aee205b3d4eb`. It is not the Budget ID.
+  `api-key`. With several budgets, the Actual API key must have access to every
+  budget in `ACTUAL_BUDGET_IDS`; `homelab/actual-budget-mcp/api-key` has access
+  to both.
+- **Budgets**: the server serves two budgets in the same process.
+  `ACTUAL_BUDGET_ID` is the default Sync ID `ebb88dd8-b54d-4b92-939f-aee205b3d4eb`
+  for the `Stéphane` budget. `ACTUAL_BUDGET_IDS` lists both Sync IDs:
+  `ebb88dd8-b54d-4b92-939f-aee205b3d4eb` and `1ea7c400-2d22-43be-8f46-d884c44606b7`
+  for the `Stéphane - reboot` budget. `ACTUAL_BUDGET_WORKERS` is `2` so both
+  budgets stay open. In this mode the server exposes a `list_budgets` tool and
+  every tool takes an optional `budget_id`.
 - **Allowed hosts**: `ACTUAL_HTTP_ALLOWED_HOSTS` is
   `actual-budget-mcp.sklein.internal`.
 - **Probes**: `tcpSocket` on port 3000. Every HTTP path answers `401` without a
   token, so a TCP probe is the correct health check.
-- **Resources**: requests `50m` CPU / `128Mi` memory, memory limit `512Mi`.
-  Measure after one week and update
+- **Resources**: requests `50m` CPU / `512Mi` memory, memory limit `2Gi`.
+  With two budgets open, the pod runs the HTTP front end and two Node
+  workers, each holding a full budget in memory. A `512Mi` limit caused
+  `OOMKilled` restarts while opening a budget. After opening both budgets,
+  the working set was `572Mi`. Measure after one week and update
   [`docs/agents/resource-sizing.md`](../../docs/agents/resource-sizing.md).
 
 ## Dependencies
@@ -69,9 +79,17 @@ it only to the agent or session that needs to make changes.
 
 | Gopass entry | Variable | Kubernetes key | Content |
 |:---|:---|:---|:---|
-| `homelab/actual-budget-mcp/api-key` | `ACTUAL_MCP_API_KEY` | `actual-budget-mcp-secrets/api-key` | Actual API key for the budget |
+| `homelab/actual-budget-mcp/api-key` | `ACTUAL_MCP_API_KEY` | `actual-budget-mcp-secrets/api-key` | Actual API key for both budgets |
 | `homelab/actual-budget-mcp/read-token` | `ACTUAL_MCP_READ_TOKEN` | `actual-budget-mcp-secrets/read-token` | Bearer token for `/mcp` |
 | `homelab/actual-budget-mcp/write-token` | `ACTUAL_MCP_WRITE_TOKEN` | `actual-budget-mcp-secrets/write-token` | Bearer token for `/mcp-write` |
+
+The `homelab/actual-budget-mcp/stephane-reboot/*` entries created on
+2026-12-30 are not used by this deployment.
+
+The Actual 26.12 interface creates API keys for the current budget only. To let a
+key reach several budgets, add its `file_id` to `api_key_budgets` in the server
+account database (`/data/server-files/account.sqlite` in the `actual-budget`
+pod).
 
 Create the read and write tokens once:
 
@@ -111,6 +129,10 @@ The task runs `scripts/deploy.sh` through `fnox exec`. The script:
 `mise run //apps/actual-budget-mcp:destroy` removes the release, the cache PVC
 and the Secret. Actual keeps the real budget.
 
+If the pod has been killed or restarted while opening a budget, stop the
+deployment and clear the `/data` volume before starting it again. The server
+re-downloads both budgets from Actual and rebuilds the cache.
+
 ## Client configuration
 
 Point an MCP client that supports Streamable HTTP at the read endpoint first:
@@ -131,6 +153,10 @@ Point an MCP client that supports Streamable HTTP at the read endpoint first:
 For changes, add a second server entry named `actual-budget-write` pointing to
 `/mcp-write` with the write token. The JSON shape depends on the MCP client; the
 two values that matter are the URL and the `Authorization` header.
+
+With two budgets, call `list_budgets` to see the configured Sync IDs, then pass
+`budget_id` to any tool to choose the budget. Calls without `budget_id` use the
+default budget from `ACTUAL_BUDGET_ID`.
 
 ## Categorizing history
 

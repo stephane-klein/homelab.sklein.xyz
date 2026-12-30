@@ -29,9 +29,11 @@ existingSecret: actual-budget-mcp-secrets
 env:
   # Actual's in-cluster HTTP service. No TLS is needed inside the cluster.
   actualServerUrl: http://actual-budget.actual-budget.svc.cluster.local:5006
-  # Sync ID of the Actual budget (Settings -> Show advanced settings -> Sync ID).
+  # Sync ID of the default Actual budget (Settings -> Show advanced settings -> Sync ID).
   actualBudgetId: "ebb88dd8-b54d-4b92-939f-aee205b3d4eb"
-  actualBudgetWorkers: "1"
+  # Both budgets served by the same MCP process: Stéphane and Stéphane - reboot.
+  actualBudgetIds: "ebb88dd8-b54d-4b92-939f-aee205b3d4eb,1ea7c400-2d22-43be-8f46-d884c44606b7"
+  actualBudgetWorkers: "2"
   httpPort: "3000"
   httpAllowedHosts: actual-budget-mcp.sklein.internal
   timezone: Europe/Paris
@@ -51,6 +53,8 @@ ingress:
 resources:
   requests:
     cpu: 50m
-    memory: 128Mi
-  limits:
+    # Each open budget runs in its own Node worker. With two budgets open,
+    # the container holds the HTTP front end and two budget workers.
     memory: 512Mi
+  limits:
+    memory: 2Gi

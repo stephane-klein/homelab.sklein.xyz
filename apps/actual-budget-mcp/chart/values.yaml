@@ -20,6 +20,7 @@ existingSecret: actual-budget-mcp-secrets
 env:
   actualServerUrl: http://actual-budget.actual-budget.svc.cluster.local:5006
   actualBudgetId: ""
+  actualBudgetIds: ""
   actualBudgetWorkers: "1"
   httpPort: "3000"
   httpAllowedHosts: actual-budget-mcp.sklein.internal
@@ -40,6 +41,6 @@ ingress:
 resources:
   requests:
     cpu: 50m
-    memory: 128Mi
-  limits:
     memory: 512Mi
+  limits:
+    memory: 2Gi
