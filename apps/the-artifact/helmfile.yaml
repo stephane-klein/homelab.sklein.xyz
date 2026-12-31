@@ -16,6 +16,7 @@
 #   - rustfs-credentials                         (RUSTFS_ACCESS_KEY, RUSTFS_SECRET_KEY)
 #   - the-artifact-settings                      (ENCRYPTION_KEY, SETUP_CODE, SMTP_PASS)
 #   - the-artifact-cluster-backup-s3-creds       (ACCESS_KEY_ID, ACCESS_SECRET_KEY)
+#   - the-artifact-backup-crypt                  (CRYPT_PASSWORD, CRYPT_SALT)
 
 repositories:
   - name: cnpg

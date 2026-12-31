@@ -74,6 +74,11 @@ kubectl -n "$NS" get backups.postgresql.cnpg.io \
   --sort-by=.metadata.creationTimestamp 2>/dev/null | tail -5 || true
 echo
 
+echo "--- Content backups (RustFS bucket -> Scaleway, rclone crypt) ---"
+kubectl -n "$NS" get cronjob the-artifact-content-backup 2>/dev/null || echo "  (CronJob the-artifact-content-backup not found)"
+kubectl -n "$NS" get jobs --sort-by=.metadata.creationTimestamp 2>/dev/null \
+  | grep the-artifact-content-backup | tail -5 || echo "  (no content backup job yet)"
+echo
 echo "--- Application readiness (database + bucket) ---"
 kubectl -n "$NS" exec deploy/the-artifact -c app -- node -e '
 fetch("http://127.0.0.1:3000/readyz")

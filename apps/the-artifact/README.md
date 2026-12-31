@@ -31,7 +31,10 @@ subdomain of the same zone, which still separates the hosts and the cookies.
 - [`values-cnpg.yaml`](./values-cnpg.yaml) — database and its backup.
 - [`values-rustfs.yaml`](./values-rustfs.yaml) — object storage.
 - [`values.yaml`](./values.yaml) — application, ingress, SMTP, thumbnails.
-- [`scripts/`](./scripts/) — deploy, destroy, diff, status, seccomp install, make-admin.
+- [`backup/cronjob-backup.yaml`](./backup/cronjob-backup.yaml) — daily CronJob
+  that copies the RustFS bucket to Scaleway with rclone crypt.
+- [`scripts/`](./scripts/) — deploy, destroy, diff, status, backup, seccomp install,
+  make-admin.
 - [`../../config/seccomp/the-artifact-chromium.json`](../../config/seccomp/the-artifact-chromium.json)
   — the seccomp profile the thumbnails need, copied from the upstream
   `deploy/seccomp-chromium.json` (itself Docker's default profile plus
@@ -51,6 +54,9 @@ Shared infrastructure deployed elsewhere:
 - external-dns (creates the A and AAAA records for both hosts).
 - Scaleway Object Storage bucket `homelab-cnpg-backups` (database backups, under
   the `/the-artifact` prefix).
+- Scaleway Object Storage bucket `homelab-artifact-backups` (content backups,
+  under the `/artifact-content-encrypted` prefix). It is declared in
+  [`scaleway-buckets.tf`](../../scaleway-buckets.tf).
 
 The nodes need the Chromium seccomp profile, see below.
 
@@ -64,6 +70,7 @@ by `fnox exec`:
 | `rustfs-credentials` | `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY` | `homelab/the-artifact/s3/access-key`, `homelab/the-artifact/s3/secret-key` |
 | `the-artifact-settings` | `ENCRYPTION_KEY`, `SETUP_CODE`, `SMTP_PASS` | `homelab/the-artifact/encryption-key`, `homelab/the-artifact/setup-code`, `homelab/the-artifact/smtp-password` |
 | `the-artifact-cluster-backup-s3-creds` | `ACCESS_KEY_ID`, `ACCESS_SECRET_KEY` | `homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY`, `homelab/scaleway/CNPG_BACKUPS_SECRET_KEY` |
+| `the-artifact-backup-crypt` | `CRYPT_PASSWORD`, `CRYPT_SALT` | `homelab/the-artifact/backup-crypt-password`, `homelab/the-artifact/backup-crypt-salt` |
 
 Create them once:
 
@@ -73,8 +80,14 @@ $ gopass insert homelab/the-artifact/setup-code          # at least 12 character
 $ gopass cp toggl.sklein.internal/fastmail-smtp homelab/the-artifact/smtp-password
 $ gopass insert homelab/the-artifact/s3/access-key
 $ gopass insert homelab/the-artifact/s3/secret-key
+$ openssl rand -base64 32 | gopass insert -m homelab/the-artifact/backup-crypt-password
+$ openssl rand -base64 32 | gopass insert -m homelab/the-artifact/backup-crypt-salt
 $ mise run secrets-check
 ```
+
+The two crypt entries encrypt the content backups on the Scaleway bucket.
+Without them the bucket is unreadable. Keep them in Gopass and back Gopass up,
+like `ENCRYPTION_KEY`.
 
 `ENCRYPTION_KEY` must outlive the database: it encrypts the keys the server
 keeps in `server_secrets`, so a restored backup without it does not start.
@@ -104,7 +117,7 @@ The command is read-only. It prints the three releases and their versions, the
 pods, the volumes, the ingress, the TLS certificate and its expiry, the A and
 AAAA records of both hosts compared to `176.142.86.141` and `::1000`,
 `kubectl cnpg status` with the five
-latest backups, the application's `/readyz` answer (which covers PostgreSQL and
+latest backups, the recent content backup jobs, the application's `/readyz` answer (which covers PostgreSQL and
 the RustFS bucket together), the effective seccomp profile, the last log lines
 mentioning Chromium, and the two public endpoints.
 
@@ -170,14 +183,8 @@ unavailable.
 
 Page content lives in the RustFS bucket `artifact-content`. RustFS runs in
 standalone mode: one pod on `nuc-i3-gen5`, one 20 Gi `local-path` volume, no
-replication.
-
-**Nothing copies that volume off the node.** If the disk or the node is lost,
-every published page is lost; the PostgreSQL side stays restorable from its S3
-backups, but the content does not. This is a deliberate first step. To change
-it later, add a CronJob that mirrors the bucket to a Scaleway bucket, on the
-model of [`apps/forgejo/backup/`](../forgejo/backup/), using `rclone` or `mc`
-against `http://rustfs-svc:9000`.
+replication. The local volume alone does not survive the loss of the node or
+the disk. The daily CronJob below copies the bucket off the node.
 
 The console (port 9001) is not exposed. Reach it with a port-forward when
 needed:
@@ -195,6 +202,50 @@ CloudNativePG takes a nightly backup at 02:30 to
 $ kubectl cnpg backup the-artifact-cluster -n the-artifact
 $ kubectl get backups.postgresql.cnpg.io -n the-artifact
 ```
+
+## Content backups
+
+The CronJob `the-artifact-content-backup` runs every day at 03:45 Europe/Paris.
+It copies the RustFS bucket `artifact-content` to Scaleway:
+
+- the current copy is under `s3://homelab-artifact-backups/artifact-content-encrypted/current/`;
+- a file overwritten or deleted from RustFS moves to the directory `versions/<date>/`;
+- the version directories older than 30 days are deleted;
+- the job refuses to run when the source bucket is empty, so a broken RustFS
+  cannot wipe the copy on Scaleway.
+
+The pod encrypts the content and the file names with `rclone crypt` before
+upload. The Scaleway bucket holds only encrypted objects. The keys are in
+Gopass (`homelab/the-artifact/backup-crypt-password` and
+`homelab/the-artifact/backup-crypt-salt`).
+
+Trigger a manual run:
+
+```sh
+$ mise run //apps/the-artifact:backup
+```
+
+## Restoring the content
+
+The database comes first: restore the CNPG cluster from its backup, then copy
+the content back into a fresh RustFS bucket. On a workstation with the rclone
+configuration and the Gopass secrets, forward the RustFS service:
+
+```sh
+$ kubectl -n the-artifact port-forward svc/rustfs-svc 9000:9000
+```
+
+In another terminal, configure the `SRC` remote for RustFS and the `DST` and
+`CRYPT` remotes for Scaleway as in `backup/cronjob-backup.yaml`, then run:
+
+```sh
+$ rclone copy CRYPT:current SRC:artifact-content
+$ rclone check CRYPT:current SRC:artifact-content
+```
+
+To restore one overwritten or deleted file, copy it from
+`CRYPT:versions/<date>/<path>` instead. Delete the temporary copy from RustFS
+or the test prefix after the check.
 
 ## Upgrading
 

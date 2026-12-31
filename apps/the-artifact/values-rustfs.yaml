@@ -3,8 +3,9 @@
 #
 # Standalone mode: one Deployment, one data PVC, one Service `rustfs-svc` on
 # port 9000. There is no replication: the whole bucket lives on the
-# `local-path` volume of `nuc-i3-gen5`. A node or disk loss loses every
-# published page. See README.md, section "Storage".
+# `local-path` volume of `nuc-i3-gen5`. The daily `the-artifact-content-backup`
+# CronJob copies the bucket to Scaleway with rclone crypt, so a node or disk
+# loss no longer loses the published pages. See README.md, section "Storage".
 #
 # The credentials secret `rustfs-credentials` is created by scripts/deploy.sh
 # from Gopass, with the keys the chart and the application both expected:

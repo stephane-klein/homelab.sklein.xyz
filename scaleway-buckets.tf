@@ -33,3 +33,12 @@ resource "scaleway_object_bucket" "actual_budget_backups" {
     purpose    = "actual-budget-backups"
   }
 }
+
+resource "scaleway_object_bucket" "artifact_backups" {
+  name   = "homelab-artifact-backups"
+  region = "fr-par"
+  tags = {
+    managed-by = "opentofu"
+    purpose    = "artifact-backups"
+  }
+}
