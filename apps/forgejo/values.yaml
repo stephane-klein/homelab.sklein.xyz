@@ -77,9 +77,9 @@ backups:
 # ---------------------------------------------------------------------------
 
 image:
-  # Tag defaults to the chart's appVersion (the chart appends the `-rootless`
-  # suffix automatically). No pin needed: the chart version is pinned.
-  tag: ''
+  # Rootless image tag; the chart appends the `-rootless` suffix automatically.
+  # The chart's appVersion is 15.0.14, so pin the Forgejo image explicitly.
+  tag: '17.0.5'
 
 nodeSelector:
   kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info

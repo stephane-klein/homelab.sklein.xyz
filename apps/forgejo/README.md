@@ -25,7 +25,8 @@ exception to the `databases/<db>/` convention:
   1. `forgejo-cluster` — CNPG PostgreSQL 18 cluster (`cnpg/cluster` chart,
      version `0.7.0`). Helm release name `forgejo-cluster` → Cluster CR
      `forgejo-cluster`, services `forgejo-cluster-rw/ro/r`.
-  2. `forgejo` — the official `forgejo-helm` chart (OCI, version `17.1.5`).
+  2. `forgejo` — the official `forgejo-helm` chart (OCI, version `17.3.5`),
+     with the Forgejo image `17.0.5` pinned in `values.yaml`.
 - `values.yaml` — single values file shared by both releases (each chart
   ignores the keys of the other).
 - `scripts/` — deploy / destroy / diff + CNPG operations.

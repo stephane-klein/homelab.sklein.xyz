@@ -20,6 +20,6 @@ releases:
     createNamespace: true
     # https://artifacthub.io/packages/helm/forgejo-helm/forgejo
     chart: oci://code.forgejo.org/forgejo-helm/forgejo
-    version: 17.1.7
+    version: 17.3.5
     values:
       - values.yaml
