@@ -1,4 +1,4 @@
-# Helm values for the Invidious release (chart `bjw-s/app-template` 5.3.0).
+# Helm values for the Invidious release (chart `bjw-s/app-template` 5.5.2).
 #
 # Two controllers in one release:
 #   - `invidious`           the application (port 3000), behind the internal ingress
@@ -35,7 +35,7 @@ controllers:
         image:
           repository: quay.io/invidious/invidious
           # Pinned like every other app; the `latest` tag is not reproducible.
-          tag: "2026.11.29-577e6e6"
+          tag: "2026.12.14-1ee5530"
           pullPolicy: IfNotPresent
         # This block is duplicated on the init container through the YAML
         # anchor below: --migrate needs the same configuration to reach the
@@ -115,7 +115,7 @@ controllers:
       migrate:
         image:
           repository: quay.io/invidious/invidious
-          tag: "2026.11.29-577e6e6"
+          tag: "2026.12.14-1ee5530"
           pullPolicy: IfNotPresent
         command:
           - /invidious/invidious

@@ -14,7 +14,7 @@
 - [`helmfile.yaml`](./helmfile.yaml) — two releases, applied in order:
   1. `invidious-cluster` — CloudNativePG PostgreSQL 18 (chart `cnpg/cluster`
      0.7.0), 10 Gi `local-path`, no backups.
-  2. `invidious` — `bjw-s/app-template` 5.3.0 with two controllers:
+  2. `invidious` — `bjw-s/app-template` 5.5.2 with two controllers:
      `invidious` (port 3000) and `invidious-companion` (port 8282).
 - [`values-cnpg.yaml`](./values-cnpg.yaml) — database and its node pinning.
 - [`values.yaml`](./values.yaml) — both controllers, Service, Ingress,
@@ -120,6 +120,13 @@ Run it by hand:
 ```sh
 $ kubectl -n invidious create job --from=cronjob/invidious-restart invidious-restart-manual
 ```
+
+## SABR player
+
+Since image `2026.12.14-1ee5530`, Invidious includes an optional SABR player.
+DASH stays the default player. Select `SABR` in `/preferences`, or add
+`quality=sabr` to a watch URL, to use it. The SABR player loads streams through
+the Invidious `/proxy` route and does not need Invidious Companion.
 
 ## YouTube blocking
 
