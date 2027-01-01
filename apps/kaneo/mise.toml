@@ -1,0 +1,31 @@
+[env]
+# Administrator account and first workspace created by scripts/bootstrap.sh.
+# The password stays in Gopass (homelab/kaneo/admin-password).
+KANEO_ADMIN_NAME = "Stéphane Klein"
+KANEO_ADMIN_EMAIL = "contact@stephane-klein.info"
+KANEO_WORKSPACE_NAME = "Stéphane Klein"
+KANEO_WORKSPACE_SLUG = "stephane-klein"
+
+[tasks.create-credentials]
+description = "Create the Kaneo auth secret, database password and admin password in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.deploy]
+description = "Deploy Kaneo and its CNPG database at https://kaneo.sklein.internal (no backup)"
+run = "fnox exec --only 'KANEO_AUTH_SECRET,KANEO_DB_PASSWORD,KANEO_SMTP_PASSWORD' -- scripts/deploy.sh"
+
+[tasks.bootstrap]
+description = "Create the administrator account and first workspace in Kaneo via the API"
+run = "fnox exec --only KANEO_ADMIN_PASSWORD -- scripts/bootstrap.sh"
+
+[tasks.destroy]
+description = "Destroy Kaneo and its CNPG database (destructive: data is lost)"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Kaneo and its CNPG database and report drift"
+run = "scripts/diff.sh"
+
+[tasks.enter-in-postgres]
+description = "Enter an interactive psql session in the Kaneo database"
+run = "scripts/enter-in-postgres.sh"

@@ -1,0 +1,21 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+KANEO_AUTH_SECRET = { provider = "gopass", value = "homelab/kaneo/auth-secret", description = "Kaneo Better Auth secret (minimum 32 characters)" }
+KANEO_DB_PASSWORD = { provider = "gopass", value = "homelab/kaneo/db-password", description = "Password of the kaneo PostgreSQL role (URL-safe hex)" }
+KANEO_ADMIN_PASSWORD = { provider = "gopass", value = "homelab/kaneo/admin-password", description = "Password of the Kaneo administrator account stephane" }
+KANEO_SMTP_PASSWORD = { provider = "gopass", value = "fastmail.com/kaneo/smtp", description = "Fastmail SMTP app password for Kaneo email" }

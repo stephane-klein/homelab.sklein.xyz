@@ -23,7 +23,7 @@ that app's self-contained directory instead of under `databases/` — the
 database is not a shared resource, so it does not get its own top-level
 directory.
 
-Today there are three cases:
+Today there are four cases:
 
 - **Forgejo** (see `apps/forgejo/README.md`): its CNPG cluster
   (`forgejo-cluster`, namespace `forgejo`, node `nuc-i7-gen11`) is declared as
@@ -38,6 +38,10 @@ Today there are three cases:
   its CNPG cluster (`hindsight-cnpg-cluster`, namespace `hindsight`, node
   `nuc-i7-gen11`) is the first release of `apps/hindsight/helmfile.yaml`, with
   logical backup CronJob and backup/restore scripts under `apps/hindsight/`.
+- **Kaneo** (see [`apps/kaneo/README.md`](../apps/kaneo/README.md)): its CNPG
+  cluster (`kaneo-cluster`, namespace `kaneo`, node `nuc-i7-gen11`) is the
+  first release of `apps/kaneo/helmfile.yaml`. No backup for now (evaluation
+  deployment against Nextcloud Deck).
 
 If a database starts being shared by several apps, migrate it into a
 `databases/<db>/` directory (as was done for `memex`).

@@ -1,0 +1,25 @@
+repositories:
+  - name: cnpg
+    url: https://cloudnative-pg.github.io/charts
+
+releases:
+  # PostgreSQL cluster (CloudNativePG) backing Kaneo.
+  # Helm release name `kaneo-cluster` -> Cluster CR `kaneo-cluster`
+  # (the cnpg/cluster chart names the Cluster resource after the release).
+  - name: kaneo-cluster
+    namespace: kaneo
+    createNamespace: true
+    chart: cnpg/cluster
+    version: 0.7.0
+    values:
+      - values.yaml
+
+  # Kaneo itself. The OCI chart reference embeds the pinned version.
+  - name: kaneo
+    namespace: kaneo
+    createNamespace: true
+    # https://github.com/usekaneo/kaneo/tree/main/charts/kaneo
+    chart: oci://ghcr.io/usekaneo/charts/kaneo
+    version: 2.53.0
+    values:
+      - values.yaml

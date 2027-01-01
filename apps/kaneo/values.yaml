@@ -1,0 +1,147 @@
+# Helm values for Kaneo and its CloudNativePG database.
+#
+# Single values file referenced by both releases of helmfile.yaml (each chart
+# ignores the keys that do not belong to it):
+#   - release `kaneo-cluster` (cnpg/cluster) reads the `type`/`mode`/`version`/`cluster`/`backups` blocks
+#   - release `kaneo` (Kaneo chart) reads the `postgresql`/`kaneo`/`ingress`/`nodeSelector` blocks
+#
+# Kaneo is exposed on the internal (Netbird VPN) ingress only:
+#   https://kaneo.sklein.internal
+#
+# It is intentionally NOT behind Authelia: Kaneo manages its own accounts, API
+# is used by clients, and the built-in MCP endpoint uses OAuth 2.1. Programmatic
+# clients and MCP approvals must reach Kaneo without a browser ForwardAuth
+# session, like Meerkat CRM and Forgejo.
+
+# ---------------------------------------------------------------------------
+# CloudNativePG cluster (release `kaneo-cluster`)
+# ---------------------------------------------------------------------------
+
+type: postgresql
+mode: standalone
+version:
+  postgresql: "18"
+
+cluster:
+  instances: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 112Mi
+    limits:
+      memory: 256Mi
+  storage:
+    size: 10Gi
+  enableSuperuserAccess: true
+  monitoring:
+    enabled: true
+    podMonitor:
+      enabled: false
+    prometheusRule:
+      enabled: false
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+  initdb:
+    database: kaneo
+    owner: kaneo
+    # Secret created by scripts/deploy.sh from Gopass (keys: username, password).
+    secret:
+      name: kaneo-db-creds
+  postgresql:
+    parameters:
+      max_wal_size: "256MB"
+      min_wal_size: "64MB"
+      wal_compression: "on"
+
+# No backup for now: this is an evaluation deployment compared with Nextcloud
+# Deck. Data lives only in the CNPG PVC on nuc-i7-gen11. If the instance is
+# kept, add a `backups:` block here and a `kaneo-cluster-backup-s3-creds`
+# Secret in scripts/deploy.sh, like the other CNPG clusters.
+
+# ---------------------------------------------------------------------------
+# Kaneo (release `kaneo`)
+# ---------------------------------------------------------------------------
+
+postgresql:
+  # Use the CloudNativePG cluster declared above, not the bundled PostgreSQL.
+  enabled: false
+
+kaneo:
+  image:
+    repository: ghcr.io/usekaneo/kaneo
+    tag: "2.53.0"
+  env:
+    clientUrl: "https://kaneo.sklein.internal"
+    # Secret created by scripts/deploy.sh from Gopass:
+    #   auth-secret    <- KANEO_AUTH_SECRET
+    #   postgres_uri   <- KANEO_DB_PASSWORD
+    #   smtp-password  <- KANEO_SMTP_PASSWORD
+    existingSecret:
+      enabled: true
+      name: kaneo-secrets
+      key: auth-secret
+    # Keep registration open for the first administrator account. Set to true
+    # after the account exists, then run the deploy task again.
+    disableRegistration: false
+    # SMTP is configured, so Kaneo would switch to email OTP codes by default.
+    # Keep email/password sign-in; SMTP still sends invitations and resets.
+    disableEmailOtpSignIn: true
+    database:
+      external:
+        enabled: true
+        existingSecret:
+          enabled: true
+          name: kaneo-secrets
+          passwordKey: postgres_uri
+  extraEnv:
+    # Internal Traefik uses hostNetwork on nuc-i7-gen11 and is the only proxy
+    # in front of Kaneo. Clients on the Netbird VPN never reach the pod
+    # directly, so the k3s pod and service ranges are safe to trust.
+    - name: TRUSTED_PROXIES
+      value: "10.42.0.0/16,10.43.0.0/16"
+    # Fastmail SMTP (same account and sender as Meerkat CRM). The password
+    # comes from the kaneo-secrets Secret created by scripts/deploy.sh.
+    - name: SMTP_HOST
+      value: "smtp.fastmail.com"
+    - name: SMTP_PORT
+      value: "465"
+    - name: SMTP_SECURE
+      value: "true"
+    - name: SMTP_USER
+      value: "stephane_klein@fastmail.com"
+    - name: SMTP_FROM
+      value: "contact@stephane-klein.info"
+    - name: SMTP_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: kaneo-secrets
+          key: smtp-password
+  resources:
+    # Initial values. Measure after one week and update
+    # docs/agents/resource-sizing.md.
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+  hosts:
+    - host: kaneo.sklein.internal
+      paths:
+        - path: /
+          pathType: Prefix
+          service: kaneo
+          port: 5173
+  tls:
+    - secretName: kaneo-tls
+      hosts:
+        - kaneo.sklein.internal

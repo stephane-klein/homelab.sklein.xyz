@@ -88,6 +88,10 @@ config:
         - Actual Budget:
             href: https://actual.sklein.internal
             description: Envelope Budgeting
+        - Kaneo:
+            icon: https://kaneo.app/favicon.svg
+            href: https://kaneo.sklein.internal
+            description: Kanban and Project Management
         - SearXNG:
             icon: si-searxng
             href: https://searxng.sklein.internal

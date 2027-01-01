@@ -48,6 +48,8 @@ Deployed services:
   - [Maddy](https://github.com/foxcpp/maddy) at `mail.stephane-klein.info` — receive-only SMTP and IMAP server for mail forwarded from Fastmail and Gmail. There is no antivirus or antispam. Agents read the mailbox with a local read-only IMAP MCP.
 - **Budget**
   - [Actual Budget](https://actualbudget.org/) at `https://actual.sklein.internal` — envelope budgeting, with OpenID Connect through Authelia (`two_factor`). SQLite on local-path, daily encrypted restic backups to Scaleway S3.
+- **Project management**
+  - [Kaneo](https://kaneo.app/) at `https://kaneo.sklein.internal` — self-hosted Kanban and project management with built-in MCP, Fastmail SMTP and a CloudNativePG database (under evaluation against Nextcloud Deck, no backup yet)
 - **Software development**
   - [Forgejo](https://forgejo.org/) at `https://forgejo.sklein.internal` — self-hosted
     Git forge (repositories, issues, pull requests, wiki) with its own
@@ -136,6 +138,7 @@ Each application is a self-contained directory under
 - [`apps/actual-budget-mcp/`](./apps/actual-budget-mcp/) — Actual Budget MCP server at `https://actual-budget-mcp.sklein.internal` for the `Stéphane` and `Stéphane - reboot` budgets (Bearer tokens, read and write endpoints)
 - [`apps/rustrak/`](./apps/rustrak/) — self-hosted error tracking at `https://rustrak.sklein.internal` (SQLite, no backup)
 - [`apps/meerkat/`](./apps/meerkat/) — self-hosted personal CRM at `https://crm.sklein.internal` (SQLite, CardDAV, MCP, Fastmail SMTP, Prometheus metrics and daily restic backups to Scaleway S3)
+- [`apps/kaneo/`](./apps/kaneo/) — self-hosted Kanban and project management (Kaneo) at `https://kaneo.sklein.internal` (CNPG, MCP, Fastmail SMTP, under evaluation against Nextcloud Deck, no backup yet)
 - [`apps/homepage/`](./apps/homepage/) — application dashboard at `https://homepage.sklein.internal`
 - [`apps/keel/`](./apps/keel/) — temporary automatic image updates for k3s services before the Flux migration (dashboard at `https://keel.sklein.internal`)
 - [`apps/trivy-operator/`](./apps/trivy-operator/) — container image vulnerability scanning with Trivy Operator, shown in the `Trivy image vulnerabilities` Grafana dashboard

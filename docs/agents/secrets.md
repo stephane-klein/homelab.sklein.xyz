@@ -22,6 +22,7 @@ apps/crowdsec/fnox.toml
 apps/invidious/fnox.toml
 apps/the-artifact/fnox.toml
 apps/nextcloud/fnox.toml
+apps/kaneo/fnox.toml
 apps/maddy/fnox.toml
 apps/toggl-pg-mirror/fnox.toml
 databases/memex/fnox.toml
@@ -172,6 +173,7 @@ Run the one-shot credential-creation tasks:
 ```bash
 $ mise run //apps/crowdsec:create-credentials
 $ mise run //apps/desktop:create-credentials
+$ mise run //apps/kaneo:create-credentials
 $ mise run //apps/forgejo:container-registry-token
 $ mise run //apps/forgejo/runner:register-runner
 $ mise run //apps/maddy:create-credentials
@@ -250,6 +252,7 @@ read explicitly with `fnox get K3S_KUBECONFIG`.
 | `apps/actual-budget-mcp/fnox.toml` | `ACTUAL_MCP_API_KEY`, `ACTUAL_MCP_READ_TOKEN`, `ACTUAL_MCP_WRITE_TOKEN` |
 | `apps/meerkat/fnox.toml` | `MEERKAT_JWT_SECRET_KEY`, `MEERKAT_ENCRYPTION_KEY`, `MEERKAT_ADMIN_PASSWORD`, `MEERKAT_SMTP_PASSWORD`, `MEERKAT_RESTIC_PASSWORD`, `MEERKAT_MCP_TOKEN`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/searxng/fnox.toml` | `SEARXNG_SECRET_KEY` |
+| `apps/kaneo/fnox.toml` | `KANEO_AUTH_SECRET`, `KANEO_DB_PASSWORD`, `KANEO_ADMIN_PASSWORD`, `KANEO_SMTP_PASSWORD` |
 | `apps/forgejo/fnox.toml` | `FORGEJO_ADMIN_USERNAME`, `FORGEJO_ADMIN_PASSWORD`, `FORGEJO_CONTAINER_REGISTRY_TOKEN`, `CNPG_BACKUPS_ACCESS_KEY`, `CNPG_BACKUPS_SECRET_KEY` |
 | `apps/forgejo/runner/fnox.toml` | `FORGEJO_RUNNER_SECRET`, `FORGEJO_RUNNER_UUID`, `NETBIRD_SETUP_KEY`, `HOMELAB_CA_CERT`, `INCUS_IMAGES_SCW_ACCESS_KEY`, `INCUS_IMAGES_SCW_SECRET_KEY` |
 | `apps/crowdsec/fnox.toml` | `CROWDSEC_BLOCKLIST_BOUNCER_KEY`, `CROWDSEC_BLOCKLIST_MACHINE_PASSWORD`, `CROWDSEC_EXPORTER_MACHINE_PASSWORD`, `CROWDSEC_BOUNCER_KEY` |
