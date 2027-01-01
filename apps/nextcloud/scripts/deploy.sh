@@ -61,6 +61,14 @@ kubectl wait --for=condition=Ready cluster/nextcloud-cluster -n "$NAMESPACE" --t
 echo "  Waiting for Nextcloud..."
 kubectl rollout status deployment/nextcloud -n "$NAMESPACE" --timeout=600s
 
+echo "  Ensuring Deck app is installed..."
+if ! kubectl exec -n "$NAMESPACE" deploy/nextcloud -c nextcloud -- \
+  runuser -u www-data -- php /var/www/html/occ app:list --output=json \
+  | grep -q '"deck":'; then
+  kubectl exec -n "$NAMESPACE" deploy/nextcloud -c nextcloud -- \
+    runuser -u www-data -- php /var/www/html/occ app:install --no-interaction deck
+fi
+
 echo "  Applying daily data-backup CronJob..."
 kubectl apply -f backup/cronjob-backup.yaml > /dev/null
 

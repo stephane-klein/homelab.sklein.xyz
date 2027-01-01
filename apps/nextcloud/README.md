@@ -123,7 +123,8 @@ The task runs the script through `fnox exec`. The script:
 2. Ensures the namespace and the four Secrets.
 3. Runs `helmfile apply` and waits for the CNPG cluster and the Nextcloud
    Deployment.
-4. Applies the data-backup CronJob.
+4. Installs the Deck app when it is missing.
+5. Applies the data-backup CronJob.
 
 The first boot can take a few minutes while Nextcloud creates its database
 schema. The admin login in Gopass is used only at first installation. A
@@ -172,6 +173,28 @@ Check the setup results with:
 ```sh
 $ kubectl -n nextcloud exec deploy/nextcloud -c nextcloud -- runuser -u www-data -- php /var/www/html/occ setupchecks
 ```
+
+## Nextcloud apps
+
+Nextcloud Deck is the only app installed outside the chart. The app store
+provides the release that matches the server version. At the time of writing,
+Deck 1.19.4 matches Nextcloud 35.0.4.
+
+`scripts/deploy.sh` checks whether Deck is present after the Deployment is
+ready. When the app is missing, the script runs:
+
+```sh
+$ kubectl -n nextcloud exec deploy/nextcloud -c nextcloud -- runuser -u www-data -- php /var/www/html/occ app:install --no-interaction deck
+```
+
+The command downloads the app from the Nextcloud app store and checks its
+signature. It creates the Deck tables in the PostgreSQL cluster. It stores the
+app files in `custom_apps` on the `nextcloud-nextcloud` PVC. The CNPG backup
+covers the tables and the restic backup covers the PVC.
+
+A Deck release supports one Nextcloud major version. After a Nextcloud major
+upgrade, check that Deck is enabled and install the Deck release for the new
+version.
 
 ## Operations
 
@@ -239,7 +262,8 @@ depends on the chosen recovery point.
 The chart version is pinned in `helmfile.yaml`. The Nextcloud image tag is
 pinned explicitly in `values.yaml`; update it with the chart version when
 upgrading Nextcloud. Nextcloud does not support skipping major versions:
-upgrade one major version at a time. Run a backup first, then:
+upgrade one major version at a time. Check Deck compatibility with the new
+Nextcloud version before the upgrade. Run a backup first, then:
 
 ```sh
 $ mise run //apps/nextcloud:deploy
