@@ -37,7 +37,7 @@ metadata:
   annotations:
     keel.sh/policy: patch
     keel.sh/trigger: poll
-    keel.sh/pollSchedule: "@every 5m"
+    keel.sh/pollSchedule: "@every 1h"
 ```
 
 Do not put these annotations on the Pod template. Keel reads the workload
@@ -137,7 +137,7 @@ the same time.
 - The guard compares image tags with SemVer ordering. It does not resolve
   registry digests, so a rewritten mutable tag is not detected. When a tag is
   not semver, any difference between the live and rendered image blocks.
-- Polling runs every five minutes by default. There is no registry webhook.
+- Polling runs every hour by default. There is no registry webhook.
 - Keel needs registry credentials to list tags in a private registry. The first
   iteration only uses public images.
 - Keel approvals, notifications and the Helm provider are not enabled.

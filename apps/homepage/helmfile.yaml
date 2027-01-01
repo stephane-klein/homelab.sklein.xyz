@@ -20,4 +20,4 @@ releases:
           annotations:
             keel.sh/policy: patch
             keel.sh/trigger: poll
-            keel.sh/pollSchedule: "@every 5m"
+            keel.sh/pollSchedule: "@every 1h"

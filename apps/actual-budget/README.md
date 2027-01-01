@@ -52,7 +52,7 @@ Keel updates Actual Budget patch releases while it is not managed by Flux. The
 
 - `keel.sh/policy: patch`
 - `keel.sh/trigger: poll`
-- `keel.sh/pollSchedule: "@every 5m"`
+- `keel.sh/pollSchedule: "@every 1h"`
 
 Actual uses calendar versions such as `26.12.0`. A new month changes the minor
 field, for example `26.13.0`, so minor releases stay manual. Keel only moves

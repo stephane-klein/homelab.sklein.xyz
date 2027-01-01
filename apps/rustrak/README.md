@@ -56,7 +56,7 @@ block in `values.yaml` adds these annotations to the Deployment:
 
 - `keel.sh/policy: patch`
 - `keel.sh/trigger: poll`
-- `keel.sh/pollSchedule: "@every 5m"`
+- `keel.sh/pollSchedule: "@every 1h"`
 
 Rustrak is a `0.x` project. Minor releases may contain breaking changes, so
 they stay manual: change the tag in `values.yaml` and deploy. Keel only moves

@@ -77,7 +77,7 @@ stay manual and need a review before the tag changes in `values.yaml`. The
 
 - `keel.sh/policy: patch`
 - `keel.sh/trigger: poll`
-- `keel.sh/pollSchedule: "@every 5m"`
+- `keel.sh/pollSchedule: "@every 1h"`
 
 The image tag in `values.yaml` must be an immutable semver tag. Mutable tags
 such as `prod` are not supported by the drift check.

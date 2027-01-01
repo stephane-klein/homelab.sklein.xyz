@@ -8,7 +8,7 @@ helmProvider:
 
 polling:
   enabled: true
-  defaultSchedule: "@every 5m"
+  defaultSchedule: "@every 1h"
 
 service:
   enabled: true

@@ -18,7 +18,7 @@ image:
 keel:
   policy: patch
   trigger: poll
-  pollSchedule: "@every 5m"
+  pollSchedule: "@every 1h"
 
 replicaCount: 1
 

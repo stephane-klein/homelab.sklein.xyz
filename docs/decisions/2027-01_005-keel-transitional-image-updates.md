@@ -58,7 +58,7 @@ Chosen option: "Option 1 — Keel with a deploy-time drift guard".
 Keel runs in namespace `keel` from chart `keel/keel` 1.2.3 (image 0.22.4).
 It uses only the Kubernetes provider. The Helm provider is disabled because
 workload annotations are enough and Helmfile remains the deployment tool.
-Polling is enabled with a default schedule of `@every 5m`.
+Polling is enabled with a default schedule of `@every 1h`.
 
 Keel is enabled on `actual-budget-mcp` first. Its image tag `0.14.0` is an
 immutable semver tag. The chart renders these annotations on the Deployment
@@ -66,7 +66,7 @@ metadata from the `keel` block in `values.yaml`:
 
 - `keel.sh/policy: patch`
 - `keel.sh/trigger: poll`
-- `keel.sh/pollSchedule: "@every 5m"`
+- `keel.sh/pollSchedule: "@every 1h"`
 
 Keel patches Deployment, StatefulSet, DaemonSet and CronJob images when a new
 patch tag exists. Patch releases usually contain security and bug fixes. New
@@ -74,9 +74,9 @@ minor and major tags are ignored and need a manual `values.yaml` change and
 deploy.
 
 Nextcloud is the second tracked service. The Nextcloud Deployment, the
-`nextcloud-cron` CronJob and the Redis StatefulSet use the `patch` policy and
-the same polling schedule. The restic backup CronJob and the CloudNativePG
-PostgreSQL image stay manual.
+`nextcloud-cron` CronJob and the Redis StatefulSet use the `patch` policy with
+hourly polling. The restic backup CronJob and the CloudNativePG PostgreSQL
+image stay manual.
 
 Before `helmfile apply`, the `actual-budget-mcp` deploy script calls
 `scripts/check-keel-image-drift.py`. The script renders the Helmfile manifests,

@@ -42,7 +42,7 @@ managed by Flux:
   `docker.io/bitnamilegacy/redis:8.0.1-debian-12-r1`.
 
 The annotations use `keel.sh/policy: patch`, `keel.sh/trigger: poll` and
-`keel.sh/pollSchedule: "@every 5m"`. They come from `deploymentAnnotations`,
+`keel.sh/pollSchedule: "@every 1h"`. They come from `deploymentAnnotations`,
 `cronjob.cronjob.annotations` and `redis.master.annotations` in `values.yaml`.
 Redis also sets `keel.sh/matchPreRelease: "false"` because its Bitnami tag
 includes a Debian revision suffix that changes between patch releases.

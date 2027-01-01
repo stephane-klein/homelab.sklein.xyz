@@ -31,7 +31,7 @@ operating procedure.
 - **Provider**: the Helm provider is disabled. Keel only uses the Kubernetes
   provider, driven by `keel.sh/policy` annotations on workloads. Helmfile
   remains the source of truth.
-- **Polling**: enabled with a default schedule of `@every 5m`. A workload can
+- **Polling**: enabled with a default schedule of `@every 1h`. A workload can
   override it with `keel.sh/pollSchedule`.
 - **Resources**: requests `25m` CPU / `64Mi` memory, memory limit `128Mi`, no
   CPU limit. These values are provisional. Measure them after one week and

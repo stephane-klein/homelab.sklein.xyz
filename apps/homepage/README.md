@@ -37,7 +37,7 @@ upstream chart does not expose annotations on the Deployment metadata, so
 
 - `keel.sh/policy: patch`
 - `keel.sh/trigger: poll`
-- `keel.sh/pollSchedule: "@every 5m"`
+- `keel.sh/pollSchedule: "@every 1h"`
 
 The image tag is `v2.11.0`. Minor releases stay manual: change the tag in
 `values.yaml` and deploy. Keel only moves between patch releases in the same
