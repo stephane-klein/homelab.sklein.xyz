@@ -49,6 +49,38 @@ This app therefore uses a small local chart in
 - **No backup**: there is no CloudNativePG cluster, no backup CronJob and no
   copy on Scaleway Object Storage. A node or disk loss loses the data.
 
+## Keel image updates
+
+Keel updates Rustrak patch releases while it is not managed by Flux. The `keel`
+block in `values.yaml` adds these annotations to the Deployment:
+
+- `keel.sh/policy: patch`
+- `keel.sh/trigger: poll`
+- `keel.sh/pollSchedule: "@every 5m"`
+
+Rustrak is a `0.x` project. Minor releases may contain breaking changes, so
+they stay manual: change the tag in `values.yaml` and deploy. Keel only moves
+between patch releases in the same `Major.Minor` series, for example
+`v0.42.0` to `v0.42.1`.
+
+The image tag must be an immutable semver tag. Mutable tags such as `prod` are
+not supported by the drift check.
+
+Before `helmfile apply`, `scripts/deploy.sh` runs
+`scripts/check-keel-image-drift.py`. The script blocks the deploy when the live
+image is newer than the image rendered by Helmfile. When Keel has already
+updated the service, update the tag in `values.yaml` to the live version and
+deploy again.
+
+To roll back, first remove the `keel` block from `values.yaml`. This removes the
+Keel annotation and stops Keel from updating the service again. Then set the
+old image tag and deploy. `KEEL_ALLOW_IMAGE_DRIFT=1` skips the image check when
+you need to override the rendered image.
+
+Remove the `keel` block and the check script call from `scripts/deploy.sh`
+before Flux manages this Deployment. See
+[`docs/agents/keel.md`](../../docs/agents/keel.md).
+
 ## Dependencies
 
 - Internal Traefik (`mise run deploy-traefik`) and cert-manager with the
@@ -95,14 +127,15 @@ $ mise run //apps/rustrak:deploy
 
 The task runs `scripts/deploy.sh` through `fnox exec`. The script:
 
-1. Creates the namespace and the `rustrak-secret` and
+1. Checks for Keel image drift against the live Deployment.
+2. Creates the namespace and the `rustrak-secret` and
    `rustrak-bootstrap-tokens` Secrets.
-2. Runs `helmfile apply`.
-3. Restarts the Deployment on redeploy, so Rustrak reads the current secrets
+3. Runs `helmfile apply`.
+4. Restarts the Deployment on redeploy, so Rustrak reads the current secrets
    and bootstrap tokens.
-4. Waits for the Deployment to be ready. Rustrak runs its database migrations
+5. Waits for the Deployment to be ready. Rustrak runs its database migrations
    at startup.
-5. Opens a local port-forward and enables MCP with `PUT /api/settings/mcp`.
+6. Opens a local port-forward and enables MCP with `PUT /api/settings/mcp`.
    The call is idempotent.
 
 After the first deploy:
@@ -154,9 +187,13 @@ working at the next start. The same applies to `homelab/rustrak/deploy-token`.
 
 ## Upgrade
 
-Change the image tag in [`values.yaml`](./values.yaml), then run the deploy
-task again. The `local-path` volume has no expansion: if the PVC must grow,
-this needs manual work.
+For a patch release, Keel updates the Deployment and the next deploy is blocked
+until the tag in [`values.yaml`](./values.yaml) matches the live tag.
+
+For a minor or major release, make a copy of the SQLite database first, change
+the image tag in [`values.yaml`](./values.yaml), then run the deploy task again.
+The `local-path` volume has no expansion: if the PVC must grow, this needs
+manual work.
 
 ## Destroy
 

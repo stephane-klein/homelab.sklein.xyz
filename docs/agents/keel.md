@@ -15,11 +15,16 @@ for the rationale.
 - `scripts/check-keel-image-drift.py` — deploy-time drift guard. The deploy
   script of each Keel-managed service calls it before `helmfile apply`.
 
+Currently managed services:
+
+- `actual-budget-mcp` — policy `minor`.
+- `rustrak` — policy `patch`.
+
 Keel reads annotations on the workload metadata, for example on a Deployment:
 
 ```yaml
 metadata:
-  name: actual-budget-mcp
+  name: rustrak
   annotations:
     keel.sh/policy: patch
     keel.sh/trigger: poll
@@ -35,9 +40,11 @@ object, not the Pods.
    use a mutable tag such as `prod` or `latest` in this first iteration.
 2. Add the annotations on the workload `metadata` in the chart, ideally from
    optional values such as `.Values.keel`.
-3. Add the `keel` block to the application `values.yaml` with
-   `policy: patch`, `trigger` and `pollSchedule`. The `patch` policy accepts
-   patch releases only. Minor and major releases stay manual.
+3. Add the `keel` block to the application `values.yaml` with `policy`,
+   `trigger` and `pollSchedule`. Use `patch` for `0.x` projects, stateful
+   services and charts tied to the image version. Use `minor` only when the
+   project follows SemVer and the chart is compatible with automatic minor
+   image updates. Major releases always stay manual.
 4. Add this call at the start of `scripts/deploy.sh`, after the variable
    validation and before any cluster change:
 
@@ -54,17 +61,19 @@ as `helmfile apply` and add `--skip-schema-validation` if the deploy needs it.
    at <https://keel.sklein.internal>. The dashboard login is username
    `stephane` with the password from
    `gopass show -o homelab/keel/basic-auth-password`.
-7. Test the guard by comparing the rendered image with the live image. A
-   mismatch must stop the deploy before `helmfile apply`.
+7. Test the guard by comparing the rendered image with the live image. A live
+   image newer than the rendered image must stop the deploy before
+   `helmfile apply`. An intentional upgrade in Git, with a rendered image newer
+   than the live image, must pass.
 
 ## Normal update workflow
 
-Keel patches the Deployment image when a new patch version exists. Minor and
-major versions are ignored and need a manual tag change in `values.yaml` and a
-deploy. On the next deploy after a Keel update, the guard stops because the
-live image differs from the tag in `values.yaml`. Update the image tag in
-`values.yaml` to the live tag, then deploy again. The guard passes and the
-Helmfile release stays aligned with the cluster.
+Keel patches the Deployment image when a new version allowed by its policy
+exists. With `patch`, minor and major versions stay manual and need a tag
+change in `values.yaml` and a deploy. On the next deploy after a Keel update,
+the guard stops because the live image is newer than the tag in `values.yaml`.
+Update the image tag in `values.yaml` to the live tag, then deploy again. The
+guard passes and the Helmfile release stays aligned with the cluster.
 
 Use the dashboard to see which images Keel tracks, the policy and the trigger
 for each workload, and the update audit log. Change policies in the chart and
@@ -109,8 +118,9 @@ the same time.
 ## Limits
 
 - The guard needs `python3`, PyYAML, `helmfile` and `kubectl`.
-- The guard compares image strings. It does not resolve registry digests, so a
-  rewritten mutable tag is not detected.
+- The guard compares image tags with SemVer ordering. It does not resolve
+  registry digests, so a rewritten mutable tag is not detected. When a tag is
+  not semver, any difference between the live and rendered image blocks.
 - Polling runs every five minutes by default. There is no registry webhook.
 - Keel needs registry credentials to list tags in a private registry. The first
   iteration only uses public images.

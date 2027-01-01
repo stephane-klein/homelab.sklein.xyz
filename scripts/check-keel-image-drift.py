@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -15,6 +16,7 @@ WORKLOAD_KINDS = {
     "DaemonSet": "daemonset",
 }
 TRUTHY_VALUES = {"1", "true", "yes", "on"}
+SEMVER_TAG_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$")
 
 
 def run(cmd):
@@ -156,6 +158,35 @@ def image_map(containers):
     }
 
 
+def image_tag(image):
+    if "@" in image:
+        return None
+    last_segment = image.rsplit("/", 1)[-1]
+    if ":" not in last_segment:
+        return None
+    return last_segment.rsplit(":", 1)[1]
+
+
+def semver_key(image):
+    tag = image_tag(image)
+    if tag is None:
+        return None
+    match = SEMVER_TAG_RE.match(tag)
+    if not match:
+        return None
+    return tuple(int(part) for part in match.groups())
+
+
+def live_image_is_ahead(live_image, expected_image):
+    if live_image == expected_image:
+        return False
+    live_key = semver_key(live_image)
+    expected_key = semver_key(expected_image)
+    if live_key is not None and expected_key is not None:
+        return live_key > expected_key
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Block Helmfile deploys when Keel changed a live image."
@@ -229,7 +260,7 @@ def main():
                 live_image = live_groups[group].get(container_name)
                 if live_image is None:
                     continue
-                if live_image != expected_image:
+                if live_image_is_ahead(live_image, expected_image):
                     drift.append(
                         {
                             "kind": workload["kind"],

@@ -75,9 +75,11 @@ and need a manual `values.yaml` change and deploy.
 Before `helmfile apply`, the `actual-budget-mcp` deploy script calls
 `scripts/check-keel-image-drift.py`. The script renders the Helmfile manifests,
 finds workloads with `keel.sh/policy`, and compares their container images with
-the live objects. It stops the deploy with a non-zero exit code when an image
-differs. The error shows the Git image and the live image. The operator then
-updates the tag in `values.yaml` and deploys again.
+the live objects. It stops the deploy with a non-zero exit code when the live
+image is newer than the rendered image. An intentional upgrade in Git, with a
+rendered image newer than the live image, passes. The error shows the Git image
+and the live image. The operator then updates the tag in `values.yaml` and
+deploys again.
 
 `KEEL_ALLOW_IMAGE_DRIFT=1` skips the check and applies the Git version. This
 is for an intentional rollback. A rollback must remove the `keel` block first,

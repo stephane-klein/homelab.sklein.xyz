@@ -55,7 +55,7 @@ helmfile contains only its own app, destroy is naturally scoped — no
 
 Applications annotated for Keel call `scripts/check-keel-image-drift.py` in
 `scripts/deploy.sh` before `helmfile apply`. The script blocks the deploy when
-a Keel-managed image in the cluster differs from the Helmfile render. See
+a Keel-managed live image is newer than the Helmfile render. See
 [`keel.md`](keel.md) for the procedure and the rollback steps.
 
 ## Gotchas

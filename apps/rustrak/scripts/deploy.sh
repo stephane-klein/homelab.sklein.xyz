@@ -34,6 +34,9 @@ for variable in RUSTRAK_DEPLOY_TOKEN RUSTRAK_MCP_TOKEN; do
   fi
 done
 
+echo "  Checking for Keel image drift..."
+"$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" --helmfile helmfile.yaml
+
 echo "  Ensuring namespace and secrets..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 kubectl create secret generic rustrak-secret \

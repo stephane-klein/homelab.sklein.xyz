@@ -4,6 +4,12 @@ metadata:
   name: rustrak
   labels:
     app.kubernetes.io/name: rustrak
+{{- with .Values.keel }}
+  annotations:
+    keel.sh/policy: {{ .policy | quote }}
+    keel.sh/trigger: {{ .trigger | quote }}
+    keel.sh/pollSchedule: {{ .pollSchedule | quote }}
+{{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
   # The SQLite database and its local-path PVC allow only one writer.

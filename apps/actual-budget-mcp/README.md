@@ -84,7 +84,7 @@ such as `prod` are not supported by the drift check.
 
 Before `helmfile apply`, `scripts/deploy.sh` runs
 `scripts/check-keel-image-drift.py`. The script blocks the deploy when the live
-image differs from the image rendered by Helmfile. When Keel has already
+image is newer than the image rendered by Helmfile. When Keel has already
 updated the service, update the tag in `values.yaml` to the live version and
 deploy again.
 
