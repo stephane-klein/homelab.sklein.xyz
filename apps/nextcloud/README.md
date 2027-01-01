@@ -39,13 +39,14 @@ managed by Flux:
 - Deployment `nextcloud`: `docker.io/library/nextcloud:35.0.4-apache`.
 - CronJob `nextcloud-cron`: the same Nextcloud image.
 - StatefulSet `nextcloud-redis-master`:
-  `docker.io/bitnamilegacy/redis:8.0.1-debian-12-r1`.
+  `docker.io/bitnamilegacy/redis:8.0.3`.
 
 The annotations use `keel.sh/policy: patch`, `keel.sh/trigger: poll` and
 `keel.sh/pollSchedule: "@every 1h"`. They come from `deploymentAnnotations`,
 `cronjob.cronjob.annotations` and `redis.master.annotations` in `values.yaml`.
-Redis also sets `keel.sh/matchPreRelease: "false"` because its Bitnami tag
-includes a Debian revision suffix that changes between patch releases.
+Redis also sets `keel.sh/matchPreRelease: "false"` because Bitnami publishes
+both plain tags and `-debian-12-rN` tags. The pinned tag is the plain `8.0.3`
+tag.
 
 The image tags are pinned explicitly in `values.yaml`. Keel does not track init
 containers here: `keel.sh/initContainers` is not set. The `busybox` init
