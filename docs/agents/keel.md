@@ -24,6 +24,7 @@ Currently managed services:
 - `nextcloud` — policy `patch` on the Deployment, the `nextcloud-cron` CronJob
   and the Redis StatefulSet. The restic backup CronJob and the CNPG PostgreSQL
   image stay manual.
+- `maddy` — policy `patch` on the Deployment.
 
 For Nextcloud, the Redis StatefulSet sets `keel.sh/matchPreRelease: "false"`.
 Bitnami image tags include a Debian revision suffix, so the pre-release text

@@ -4,6 +4,12 @@ metadata:
   name: maddy
   labels:
     app.kubernetes.io/name: maddy
+{{- with .Values.keel }}
+  annotations:
+    keel.sh/policy: {{ .policy | quote }}
+    keel.sh/trigger: {{ .trigger | quote }}
+    keel.sh/pollSchedule: {{ .pollSchedule | quote }}
+{{- end }}
 spec:
   replicas: 1
   # The SQLite databases and the local-path PVC allow only one writer.

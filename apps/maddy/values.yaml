@@ -18,9 +18,17 @@ mail:
 image:
   repository: foxcpp/maddy
   # Pin the exact release. Maddy publishes security fixes for IMAP
-  # regularly. Read the release notes and re-test IMAP after each upgrade.
+  # regularly. Keel updates patch releases automatically; re-test IMAP after
+  # each upgrade. Minor and major releases stay manual.
   tag: "0.9.8"
   pullPolicy: IfNotPresent
+
+# Keel tracks patch releases only while Maddy is not managed by Flux.
+# Remove this block before Flux takes over the Deployment.
+keel:
+  policy: patch
+  trigger: poll
+  pollSchedule: "@every 1h"
 
 # Pin the pod and its local-path PVC to the control-plane node next to the
 # public ingress.

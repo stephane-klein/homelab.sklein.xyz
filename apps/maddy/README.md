@@ -26,9 +26,10 @@ copies to these addresses.
   on the Netbird VPN through the internal Traefik ingress, with a `homelab-ca`
   certificate.
 - The IMAP MCP runs in read-only mode and cannot send mail.
-- The IMAP storage backend in Maddy is marked beta upstream. Keep the exact
-  image tag, read release notes before each upgrade, and test IMAP after it.
-  The original messages stay in Gmail and Fastmail.
+- The IMAP storage backend in Maddy is marked beta upstream. Keel updates
+  patch releases automatically; read release notes for minor and major
+  upgrades, and test IMAP after each upgrade. The original messages stay in
+  Gmail and Fastmail.
 
 ## Layout
 
@@ -38,6 +39,32 @@ copies to these addresses.
 - `chart/files/maddy.conf` — Maddy configuration.
 - `scripts/` — create credentials, deploy, diff, status and destroy.
 - `fnox.toml` — Gopass references for the mailbox passwords.
+
+## Keel image updates
+
+Keel updates Maddy on patch releases only while it is not managed by Flux.
+The `keel` block in `values.yaml` adds these annotations to the Deployment:
+
+- `keel.sh/policy: patch`
+- `keel.sh/trigger: poll`
+- `keel.sh/pollSchedule: "@every 1h"`
+
+The image tag in `values.yaml` must be an immutable semver tag. Because the
+Deployment uses `strategy: Recreate`, a patch update briefly stops SMTP and
+IMAP. Run `mise run //apps/maddy:test-pipeline` after a patch update to check
+the mail flow.
+
+Before `helmfile apply`, `scripts/deploy.sh` runs
+`scripts/check-keel-image-drift.py`. The script blocks the deploy when the live
+image is newer than the image rendered by Helmfile. When Keel has already
+updated Maddy, update the tag in `values.yaml` to the live version and deploy
+again.
+
+To roll back, remove the `keel` block from `values.yaml` first, set the old
+image tag and deploy. `KEEL_ALLOW_IMAGE_DRIFT=1` skips the image check when you
+need to apply the Git version explicitly. Remove the `keel` block and the check
+script call from `scripts/deploy.sh` before Flux manages this Deployment. See
+[`docs/agents/keel.md`](../../docs/agents/keel.md).
 
 ## Prerequisites
 
@@ -106,11 +133,12 @@ deleted from Gopass.
 $ mise run //apps/maddy:deploy
 ```
 
-The task runs `scripts/deploy.sh` through `fnox exec`. The script creates the
-namespace, applies the Helmfile, waits for the certificates and the Deployment,
-then ensures the three IMAP accounts and their passwords match the Gopass
-entries. It also removes the legacy `agent@mail.stephane-klein.info` account
-when it is still present. It is idempotent.
+The task runs `scripts/deploy.sh` through `fnox exec`. The script checks for
+Keel image drift, creates the namespace, applies the Helmfile, waits for the
+certificates and the Deployment, then ensures the three IMAP accounts and their
+passwords match the Gopass entries. It also removes the legacy
+`agent@mail.stephane-klein.info` account when it is still present. It is
+idempotent.
 
 After the first deploy, verify the external conditions and send a test mail.
 To test from an external network:
