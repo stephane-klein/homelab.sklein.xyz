@@ -21,6 +21,13 @@ Currently managed services:
 - `actual-budget` — policy `patch`.
 - `rustrak` — policy `patch`.
 - `homepage` — policy `patch`.
+- `nextcloud` — policy `patch` on the Deployment, the `nextcloud-cron` CronJob
+  and the Redis StatefulSet. The restic backup CronJob and the CNPG PostgreSQL
+  image stay manual.
+
+For Nextcloud, the Redis StatefulSet sets `keel.sh/matchPreRelease: "false"`.
+Bitnami image tags include a Debian revision suffix, so the pre-release text
+changes between patch releases.
 
 Keel reads annotations on the workload metadata, for example on a Deployment:
 
@@ -34,20 +41,23 @@ metadata:
 ```
 
 Do not put these annotations on the Pod template. Keel reads the workload
-object, not the Pods.
+object, not the Pods. The guard supports Deployment, StatefulSet, DaemonSet and
+CronJob metadata annotations. For a CronJob it reads the Pod template under
+`spec.jobTemplate.spec.template.spec`.
 
 ## Add a service to Keel
 
 1. Check that the image uses an immutable semver tag, such as `0.14.0`. Do not
    use a mutable tag such as `prod` or `latest` in this first iteration.
 2. Add the annotations on the workload `metadata` in the chart, ideally from
-   optional values such as `.Values.keel`. If the upstream chart does not
-   expose Deployment metadata annotations, add a `strategicMergePatches` entry
-   to the release in `helmfile.yaml`. This requires kustomize, declared in the
-   root `mise.toml`. See
-   [`apps/homepage/helmfile.yaml`](../../apps/homepage/helmfile.yaml).
-3. Add the `keel` block to the application `values.yaml` with `policy`,
-   `trigger` and `pollSchedule`. Use `patch` for `0.x` projects, stateful
+   optional values such as `.Values.keel`. Some charts use chart-specific keys:
+   Nextcloud uses `deploymentAnnotations`, `cronjob.cronjob.annotations` and
+   `redis.master.annotations`. If the upstream chart does not expose workload
+   metadata annotations, add a `strategicMergePatches` entry to the release in
+   `helmfile.yaml`. This requires kustomize, declared in the root `mise.toml`.
+   See [`apps/homepage/helmfile.yaml`](../../apps/homepage/helmfile.yaml).
+3. Add the `keel` block or chart-specific annotation values to the application
+   `values.yaml` with `policy`, `trigger` and `pollSchedule`. Use `patch` for `0.x` projects, stateful
    services and charts tied to the image version. Use `minor` only when the
    project follows SemVer and the chart is compatible with automatic minor
    image updates. Major releases always stay manual.
@@ -74,7 +84,7 @@ as `helmfile apply` and add `--skip-schema-validation` if the deploy needs it.
 
 ## Normal update workflow
 
-Keel patches the Deployment image when a new version allowed by its policy
+Keel patches the workload image when a new version allowed by its policy
 exists. With `patch`, minor and major versions stay manual and need a tag
 change in `values.yaml` and a deploy. On the next deploy after a Keel update,
 the guard stops because the live image is newer than the tag in `values.yaml`.

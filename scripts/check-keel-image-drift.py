@@ -14,6 +14,7 @@ WORKLOAD_KINDS = {
     "Deployment": "deployment",
     "StatefulSet": "statefulset",
     "DaemonSet": "daemonset",
+    "CronJob": "cronjob",
 }
 TRUTHY_VALUES = {"1", "true", "yes", "on"}
 SEMVER_TAG_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$")
@@ -26,6 +27,16 @@ def run(cmd):
 def fail(message):
     print(message, file=sys.stderr)
     return 1
+
+
+def workload_pod_spec(resource, kind):
+    if kind == "CronJob":
+        job_template = (resource.get("spec") or {}).get("jobTemplate") or {}
+        job_spec = job_template.get("spec") or {}
+        template = job_spec.get("template") or {}
+        return template.get("spec") or {}
+    template = (resource.get("spec") or {}).get("template") or {}
+    return template.get("spec") or {}
 
 
 def build_selector_args(selectors):
@@ -100,7 +111,7 @@ def render_workloads(helmfile_file, selectors, skip_schema_validation):
         include_init = (
             str(annotations.get("keel.sh/initContainers", "")).strip().lower() == "true"
         )
-        pod_spec = ((doc.get("spec") or {}).get("template") or {}).get("spec") or {}
+        pod_spec = workload_pod_spec(doc, kind)
 
         containers = [
             (container.get("name"), container.get("image"))
@@ -249,7 +260,7 @@ def main():
             continue
 
         checked += 1
-        live_spec = ((live.get("spec") or {}).get("template") or {}).get("spec") or {}
+        live_spec = workload_pod_spec(live, workload["kind"])
         live_groups = {
             "containers": image_map(live_spec.get("containers")),
             "initContainers": image_map(live_spec.get("initContainers")),

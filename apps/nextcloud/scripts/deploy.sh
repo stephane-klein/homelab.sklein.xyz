@@ -15,6 +15,9 @@ NAMESPACE="nextcloud"
 
 echo "=== Deploying Nextcloud ==="
 
+echo "  Checking for Keel image drift..."
+"$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" --helmfile helmfile.yaml --selector name=nextcloud
+
 echo "  Ensuring namespace and secrets..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 

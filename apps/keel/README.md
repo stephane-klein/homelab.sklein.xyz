@@ -1,8 +1,8 @@
 # Keel
 
 [Keel](https://keel.sh/) is a temporary image updater for services that are not
-yet managed by Flux. It updates annotated Deployments, StatefulSets and
-DaemonSets when a newer image tag is available.
+yet managed by Flux. It updates annotated Deployments, StatefulSets, DaemonSets
+and CronJobs when a newer image tag is available.
 
 - Dashboard: <https://keel.sklein.internal>
 - Namespace: `keel`

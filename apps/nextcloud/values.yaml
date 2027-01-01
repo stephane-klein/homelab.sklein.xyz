@@ -15,9 +15,17 @@ nodeSelector:
   kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
 
 image:
-  # `apache` is the chart default flavor. The chart builds the image tag from
-  # its pinned appVersion (35.0.4).
+  # `apache` is the chart default flavor. The tag is pinned explicitly so the
+  # drift guard and Keel see the same image. Keel updates patch releases only.
   flavor: apache
+  tag: "35.0.4-apache"
+
+# Keel tracks patch releases only while Nextcloud is not managed by Flux.
+# Remove these annotations before Flux takes over the Deployment.
+deploymentAnnotations:
+  keel.sh/policy: patch
+  keel.sh/trigger: poll
+  keel.sh/pollSchedule: "@every 5m"
 
 ingress:
   enabled: true
@@ -153,11 +161,20 @@ imaginary:
 redis:
   enabled: true
   architecture: standalone
+  image:
+    # Pin the tag explicitly for the drift guard. Bitnami tags include a
+    # Debian revision suffix, so Keel must ignore pre-release mismatches.
+    tag: "8.0.1-debian-12-r1"
   auth:
     enabled: true
     existingSecret: nextcloud-redis
     existingSecretPasswordKey: redis-password
   master:
+    annotations:
+      keel.sh/policy: patch
+      keel.sh/trigger: poll
+      keel.sh/pollSchedule: "@every 5m"
+      keel.sh/matchPreRelease: "false"
     persistence:
       enabled: false
     nodeSelector:
@@ -177,6 +194,10 @@ cronjob:
   type: cronjob
   cronjob:
     schedule: "*/5 * * * *"
+    annotations:
+      keel.sh/policy: patch
+      keel.sh/trigger: poll
+      keel.sh/pollSchedule: "@every 5m"
     # Run as www-data (id 33), the same user as the web server and the owner
     # of the local-path volumes.
     securityContext:
