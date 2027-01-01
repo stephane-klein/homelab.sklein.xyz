@@ -8,6 +8,11 @@
 
 hostNetwork: true
 
+# Pin the image tag explicitly for the drift guard. Keel updates patch releases
+# only while this Traefik is not managed by Flux.
+image:
+  tag: "v3.8.3"
+
 # Measured over 14 days: p95 4m CPU, 95Mi memory, max 97m CPU.
 resources:
   requests:
@@ -23,6 +28,10 @@ updateStrategy:
   type: Recreate
 
 deployment:
+  annotations:
+    keel.sh/policy: patch
+    keel.sh/trigger: poll
+    keel.sh/pollSchedule: "@every 1h"
   dnsPolicy: ClusterFirstWithHostNet
   replicas: 1
   # Pod volumes for the CrowdSec dynamic config and bouncer key

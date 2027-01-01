@@ -63,14 +63,25 @@ else
 fi
 export CF_TRUSTED_IPS
 
+echo "=== Checking for Keel image drift ==="
+helm repo add traefik https://traefik.github.io/charts --force-update > /dev/null
+RENDERED_MANIFEST="$(mktemp)"
+trap 'rm -f "$RENDERED_MANIFEST"' EXIT
+helm template traefik-public traefik/traefik \
+  --namespace traefik \
+  --version "$TRAEFIK_CHART_VERSION" \
+  -f config/traefik-public/values.yaml > "$RENDERED_MANIFEST"
+"$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" \
+  --manifests-file "$RENDERED_MANIFEST" --namespace traefik
+rm -f "$RENDERED_MANIFEST"
+trap - EXIT
+
 # Remove only failed or pending Helm release secrets from previous installs.
 # Keep deployed and superseded secrets: they carry the history needed for
 # `helm rollback`.
 kubectl get secrets -n traefik \
   -l "name=traefik-public,owner=helm,status in (failed,pending-install,pending-upgrade,pending-rollback)" \
   -o name 2>/dev/null | xargs -r kubectl delete -n traefik 2>/dev/null || true
-
-helm repo add traefik https://traefik.github.io/charts --force-update > /dev/null
 
 # Helm does not upgrade CRDs stored in the chart's crds/ directory.
 helm show crds traefik/traefik --version "$TRAEFIK_CHART_VERSION" \

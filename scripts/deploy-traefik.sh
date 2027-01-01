@@ -5,6 +5,18 @@ cd "$(dirname "$0")/../"
 
 TRAEFIK_CHART_VERSION="43.4.0"
 
+RENDERED_MANIFEST="$(mktemp)"
+trap 'rm -f "$RENDERED_MANIFEST"' EXIT
+
+echo "=== Checking for Keel image drift ==="
+helm repo add traefik https://traefik.github.io/charts --force-update > /dev/null
+helm template traefik traefik/traefik \
+  --namespace traefik \
+  --version "$TRAEFIK_CHART_VERSION" \
+  -f config/traefik/values.yaml > "$RENDERED_MANIFEST"
+"$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" \
+  --manifests-file "$RENDERED_MANIFEST" --namespace traefik
+
 echo "=== Deploying cert-manager ==="
 helm repo add jetstack https://charts.jetstack.io --force-update > /dev/null
 helm upgrade --install cert-manager jetstack/cert-manager \
@@ -52,8 +64,6 @@ kubectl delete svc traefik -n traefik --ignore-not-found=true > /dev/null 2>&1 |
 
 # Remove orphaned Helm release secrets from previous failed installs
 kubectl get secrets -n traefik -l "name=traefik,owner=helm" -o name 2>/dev/null | xargs -r kubectl delete -n traefik 2>/dev/null || true
-
-helm repo add traefik https://traefik.github.io/charts --force-update > /dev/null
 
 # Helm does not upgrade CRDs stored in the chart's crds/ directory.
 helm show crds traefik/traefik --version "$TRAEFIK_CHART_VERSION" \

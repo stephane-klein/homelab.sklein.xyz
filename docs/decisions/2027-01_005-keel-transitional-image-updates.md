@@ -78,6 +78,11 @@ Nextcloud is the second tracked service. The Nextcloud Deployment, the
 hourly polling. The restic backup CronJob and the CloudNativePG PostgreSQL
 image stay manual.
 
+The internal `traefik` Deployment and the public `traefik-public` Deployment
+also use the `patch` policy with hourly polling. Their deploy scripts are not
+Helmfile based. They render the chart with `helm template` and call the guard
+with `--manifests-file` before `helm upgrade --install`.
+
 Before `helmfile apply`, the `actual-budget-mcp` deploy script calls
 `scripts/check-keel-image-drift.py`. The script renders the Helmfile manifests,
 finds workloads with `keel.sh/policy`, and compares their container images with

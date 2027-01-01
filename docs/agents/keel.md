@@ -12,8 +12,10 @@ for the rationale.
 
 - [`apps/keel/`](../../apps/keel/) — Keel Helm release, Secret creation and
   dashboard ingress.
-- `scripts/check-keel-image-drift.py` — deploy-time drift guard. The deploy
-  script of each Keel-managed service calls it before `helmfile apply`.
+- `scripts/check-keel-image-drift.py` — deploy-time drift guard. Helmfile
+  deployments call it before `helmfile apply`. `scripts/deploy-traefik.sh` and
+  `scripts/deploy-traefik-public.sh` render the Traefik chart with
+  `helm template` and call it with `--manifests-file` and `--namespace`.
 
 Currently managed services:
 
@@ -25,6 +27,8 @@ Currently managed services:
   and the Redis StatefulSet. The restic backup CronJob and the CNPG PostgreSQL
   image stay manual.
 - `maddy` — policy `patch` on the Deployment.
+- `traefik` — policy `patch` on the internal ingress Deployment.
+- `traefik-public` — policy `patch` on the public ingress Deployment.
 
 For Nextcloud, the Redis StatefulSet sets `keel.sh/matchPreRelease: "false"`.
 Bitnami image tags include a Debian revision suffix, so the pre-release text
@@ -72,6 +76,9 @@ echo "  Checking for Keel image drift..."
 
 For an application with several Helmfile releases, pass the same `--selector`
 as `helmfile apply` and add `--skip-schema-validation` if the deploy needs it.
+For a chart deployed directly with `helm upgrade --install`, render it with
+`helm template` into a temporary file and call the guard with
+`--manifests-file <file> --namespace <namespace>` before the upgrade.
 
 5. Document the change in the application `README.md`.
 6. Deploy the application and check that Keel lists its image in the dashboard

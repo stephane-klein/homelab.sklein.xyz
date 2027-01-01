@@ -1,3 +1,14 @@
+# Pin the image tag explicitly for the drift guard. Keel updates patch releases
+# only while this Traefik is not managed by Flux.
+image:
+  tag: "v3.8.3"
+
+deployment:
+  annotations:
+    keel.sh/policy: patch
+    keel.sh/trigger: poll
+    keel.sh/pollSchedule: "@every 1h"
+
 # Measured over 14 days: p95 3m CPU, 52Mi memory, max 88m CPU.
 resources:
   requests:

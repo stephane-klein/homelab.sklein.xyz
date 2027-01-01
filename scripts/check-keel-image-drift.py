@@ -75,24 +75,9 @@ def release_namespaces(helmfile_file, selectors):
     return namespaces
 
 
-def render_workloads(helmfile_file, selectors, skip_schema_validation):
-    cmd = [
-        "helmfile",
-        "-f",
-        helmfile_file,
-        "template",
-        *build_selector_args(selectors),
-    ]
-    if skip_schema_validation:
-        cmd.append("--skip-schema-validation")
-
-    result = run(cmd)
-    if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip()
-        raise RuntimeError(f"helmfile template failed:\n{detail}")
-
+def parse_workloads(manifests):
     workloads = []
-    for doc in yaml.safe_load_all(result.stdout):
+    for doc in yaml.safe_load_all(manifests):
         if not isinstance(doc, dict):
             continue
         kind = doc.get("kind")
@@ -136,6 +121,34 @@ def render_workloads(helmfile_file, selectors, skip_schema_validation):
             }
         )
     return workloads
+
+
+def render_workloads(helmfile_file, selectors, skip_schema_validation):
+    cmd = [
+        "helmfile",
+        "-f",
+        helmfile_file,
+        "template",
+        *build_selector_args(selectors),
+    ]
+    if skip_schema_validation:
+        cmd.append("--skip-schema-validation")
+
+    result = run(cmd)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        raise RuntimeError(f"helmfile template failed:\n{detail}")
+
+    return parse_workloads(result.stdout)
+
+
+def read_workloads(manifests_file):
+    try:
+        with open(manifests_file, encoding="utf-8") as stream:
+            manifests = stream.read()
+    except OSError as error:
+        raise RuntimeError(f"cannot read manifests file {manifests_file}: {error}") from error
+    return parse_workloads(manifests)
 
 
 def live_workload(kind, namespace, name):
@@ -200,9 +213,17 @@ def live_image_is_ahead(live_image, expected_image):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Block Helmfile deploys when Keel changed a live image."
+        description="Block deploys when Keel changed a live image."
     )
     parser.add_argument("--helmfile", default="helmfile.yaml")
+    parser.add_argument(
+        "--manifests-file",
+        help="Read rendered YAML from this file instead of running helmfile template.",
+    )
+    parser.add_argument(
+        "--namespace",
+        help="Default namespace for workloads without metadata.namespace in --manifests-file mode.",
+    )
     parser.add_argument(
         "--selector",
         action="append",
@@ -226,10 +247,14 @@ def main():
     ).strip().lower() in TRUTHY_VALUES
 
     try:
-        namespaces = release_namespaces(args.helmfile, args.selector)
-        workloads = render_workloads(
-            args.helmfile, args.selector, args.skip_schema_validation
-        )
+        if args.manifests_file:
+            namespaces = {args.namespace} if args.namespace else set()
+            workloads = read_workloads(args.manifests_file)
+        else:
+            namespaces = release_namespaces(args.helmfile, args.selector)
+            workloads = render_workloads(
+                args.helmfile, args.selector, args.skip_schema_validation
+            )
     except RuntimeError as error:
         return fail(f"ERROR: {error}")
 
@@ -246,8 +271,8 @@ def main():
                 return fail(
                     "ERROR: cannot determine the namespace for "
                     f"{workload['kind']}/{workload['name']}. "
-                    "Set metadata.namespace in the chart or pass --selector so one "
-                    "release namespace remains."
+                    "Set metadata.namespace in the chart or pass --selector or "
+                    "--namespace so one release namespace remains."
                 )
             namespace = next(iter(namespaces))
 
@@ -290,7 +315,7 @@ def main():
             print(f"Keel image drift check: OK ({checked} workload(s) checked).")
         return 0
 
-    lines = ["Keel image drift detected before helmfile apply:", ""]
+    lines = ["Keel image drift detected before deploy:", ""]
     for item in drift:
         lines.extend(
             [
