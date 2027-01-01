@@ -36,9 +36,12 @@ operating procedure.
 - **Resources**: requests `25m` CPU / `64Mi` memory, memory limit `128Mi`, no
   CPU limit. These values are provisional. Measure them after one week and
   update [`docs/agents/resource-sizing.md`](../../docs/agents/resource-sizing.md).
-- **Persistence**: disabled. Keel keeps its SQLite database in the container
-  filesystem, so update history, statistics and approvals are lost when the Pod
-  is recreated.
+- **Persistence**: enabled with a 1Gi `local-path` PVC named `keel`, mounted on
+  `/data`. Keel keeps its SQLite database there, so update history, statistics
+  and approvals survive Pod restarts. The Pod is pinned to `nuc-i7-gen11`
+  because `local-path` volumes are node-bound. The Deployment uses the
+  `Recreate` strategy so two Pods never write to the same SQLite database during
+  a rollout. `mise run //apps/keel:destroy` removes the PVC and its history.
 - **Dashboard access**: internal Traefik ingress at
   `https://keel.sklein.internal` with the `homelab-ca` issuer. Keel has its own
   basic authentication. The ingress has no Authelia middleware, so the browser

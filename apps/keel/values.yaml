@@ -44,7 +44,13 @@ ingress:
         - keel.sklein.internal
 
 persistence:
-  enabled: false
+  enabled: true
+  storageClass: local-path
+  size: 1Gi
+
+# Pin Keel to the node that holds the local-path volumes.
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
 
 resources:
   # Provisional values. Measure after one week and update

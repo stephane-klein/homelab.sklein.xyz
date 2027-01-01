@@ -10,3 +10,14 @@ releases:
     version: 1.2.3
     values:
       - values.yaml
+    # Recreate stops the old pod before the new one mounts the SQLite PVC,
+    # so two Keel pods never write to the same database during a rollout.
+    strategicMergePatches:
+      - apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: keel
+          namespace: keel
+        spec:
+          strategy:
+            type: Recreate
