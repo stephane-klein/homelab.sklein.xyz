@@ -1,0 +1,12 @@
+repositories:
+  - name: aqua
+    url: https://aquasecurity.github.io/helm-charts/
+
+releases:
+  - name: trivy-operator
+    namespace: trivy-system
+    createNamespace: true
+    chart: aqua/trivy-operator
+    version: 0.39.0
+    values:
+      - values.yaml

@@ -1,0 +1,11 @@
+[tasks.deploy]
+description = "Deploy Trivy Operator in namespace trivy-system"
+run = "scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Trivy Operator"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Trivy Operator and report drift"
+run = "scripts/diff.sh"

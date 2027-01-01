@@ -78,6 +78,9 @@ window".
 | VictoriaMetrics | 200m / 256Mi → 50m / 512Mi | 500m / 512Mi → no CPU limit, 1Gi | P95 12m / 424Mi, max 485Mi |
 | process-exporter | 50m / 64Mi → 20m / 64Mi | 200m / 128Mi → no CPU limit, 128Mi | P95 11m / 33Mi; 86 percent throttled |
 | domain-exporter | 50m / 64Mi → 10m / 32Mi | 200m / 128Mi → 200m / 64Mi | P95 below 1m / 15Mi |
+| Trivy Operator | no requests → 25m / 128Mi | no limits → no CPU limit, 512Mi | Provisional; measure after one week |
+| Trivy Operator scan Job | default 100m / 100Mi → 100m / 256Mi | default 500m / 500Mi → no CPU limit, 1Gi | Provisional; temporary scan Jobs |
+| Trivy server | default 200m / 512Mi → 50m / 256Mi | default 1 CPU / 1Gi → no CPU limit, 1Gi | Provisional; measure after one week |
 | vmagent | no requests → 50m / 128Mi | no limits → 256Mi | P95 33m / 101Mi (short window) |
 | blackbox-exporter | no requests → 10m / 32Mi | no limits → 64Mi | P95 1m / 21Mi |
 | kube-state-metrics | no requests → 10m / 48Mi | no limits → 96Mi | P95 1m / 31Mi |

@@ -1,0 +1,86 @@
+# Helm values for Trivy Operator, limited to image vulnerability scanning.
+# The Grafana dashboard uses trivy_image_vulnerabilities.
+
+# Scan all namespaces, like scripts/list-outdated.py --security.
+targetNamespaces: ""
+
+operator:
+  # Keep only the image vulnerability scanner in this first iteration.
+  vulnerabilityScannerEnabled: true
+  sbomGenerationEnabled: false
+  configAuditScannerEnabled: false
+  rbacAssessmentScannerEnabled: false
+  infraAssessmentScannerEnabled: false
+  clusterComplianceEnabled: false
+  exposedSecretScannerEnabled: false
+
+  # Two concurrent scan jobs fit the two-node cluster.
+  # Do not set scanJobTTL: with a TTL, completed Jobs stay in the namespace
+  # and count against this limit. The operator deletes them by itself.
+  scanJobsConcurrentLimit: 2
+  scanJobTimeout: 10m
+  scannerReportTTL: "24h"
+
+  # Trivy 0.77 can no longer run several scans in one cache directory.
+  # The built-in server shares one database and avoids the cache lock error
+  # in scan Jobs with several containers.
+  builtInTrivyServer: true
+
+  # The dashboard table uses findings by image and severity.
+  # The per-CVE metric is not enabled because its cardinality is high.
+  metricsFindingsEnabled: true
+  metricsVulnIdEnabled: false
+  metricsImageInfo: false
+
+service:
+  # vmagent scrapes the Service by its DNS name.
+  headless: false
+
+# No Prometheus Operator in the cluster. vmagent scrapes the Service.
+serviceMonitor:
+  enabled: false
+
+trivy:
+  # Match the scope of scripts/list-outdated.py --security.
+  severity: "HIGH,CRITICAL"
+  # Show only vulnerabilities that have a fix.
+  ignoreUnfixed: true
+  timeout: "10m0s"
+  # The built-in server stores the Trivy database on a small PVC.
+  storageSize: 2Gi
+  server:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        cpu: null
+        memory: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: null
+      memory: 1Gi
+
+# The chart renders compliance reports even when the scanner is disabled.
+compliance:
+  specs: []
+
+# Keep the operator and the scan jobs on the larger node.
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+trivyOperator:
+  scanJobNodeSelector:
+    kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+# Provisional values. Measure after one week and update
+# docs/agents/resource-sizing.md.
+resources:
+  requests:
+    cpu: 25m
+    memory: 128Mi
+  limits:
+    memory: 512Mi

@@ -63,6 +63,7 @@ Deployed services:
   - [VictoriaMetrics](https://github.com/VictoriaMetrics/VictoriaMetrics) (metric store)
   - [vmagent](https://github.com/VictoriaMetrics/VictoriaMetrics) (metric scraping)
   - [kube-state-metrics](https://github.com/kubernetes/kube-state-metrics) (cluster state metrics)
+  - [Trivy Operator](https://aquasecurity.github.io/trivy-operator/) (container image vulnerability scanning)
   - [prometheus-node-exporter](https://github.com/prometheus/node_exporter) (per-node system metrics)
   - [Grafana](https://github.com/grafana/grafana) (dashboards)
 
@@ -135,6 +136,7 @@ Each application is a self-contained directory under
 - [`apps/rustrak/`](./apps/rustrak/) — self-hosted error tracking at `https://rustrak.sklein.internal` (SQLite, no backup)
 - [`apps/homepage/`](./apps/homepage/) — application dashboard at `https://homepage.sklein.internal`
 - [`apps/keel/`](./apps/keel/) — temporary automatic image updates for k3s services before the Flux migration (dashboard at `https://keel.sklein.internal`)
+- [`apps/trivy-operator/`](./apps/trivy-operator/) — container image vulnerability scanning with Trivy Operator, shown in the `Trivy image vulnerabilities` Grafana dashboard
 - [`apps/zigbee/`](./apps/zigbee/) — Zigbee environment monitoring (Mosquitto, Zigbee2MQTT and MQTT bridge) at `https://zigbee2mqtt.sklein.internal`
 
 My databases (see [`databases/README.md`](databases/README.md)):
@@ -172,7 +174,7 @@ Here are some service ideas I plan to deploy on my homelab.
 - [ ] **File synchronization relay**: [syncthing](https://syncthing.net)
 - [ ] **Backup server**: [Borg](https://www.borgbackup.org/) - TimeMachine-like backups for workstations via [Pika Backup](https://apps.gnome.org/PikaBackup/)
 - [ ] **Email & message archiving**: [msgvault](https://www.msgvault.io/) — archive Fastmail (IMAP) and Gmail (Google API) locally, with fast keyword search and optional semantic search [untested]
-- [ ] **CVE vulnerability scanning**: [Trivy](https://github.com/aquasecurity/trivy) - notified of required security updates [untested]
+- [x] **CVE vulnerability scanning**: [Trivy Operator](https://aquasecurity.github.io/trivy-operator/) — container image vulnerability reports and a Grafana dashboard
 - [ ] **Automated dependency updates**: [Renovate](https://github.com/renovatebot/renovate) - automated updates of container images (not security related) [untested]
 
 I'm not sure I will actually deploy and use all these services. Some will likely be changed or dropped as I experiment.
@@ -612,6 +614,9 @@ OpenCode, which cannot edit files or run shell commands. Set
 `SECURITY_REPORT_MODEL` to override the model, or `SECURITY_REPORT_DIR` to
 change the output directory.
 
+The `Trivy image vulnerabilities` Grafana dashboard shows the cluster image
+scan results continuously. See [`apps/trivy-operator/`](./apps/trivy-operator/).
+
 ## Private CA for internal services
 
 A private Certificate Authority is used to issue trusted TLS certificates for internal
@@ -944,6 +949,11 @@ sidecar watches these ConfigMaps and imports them automatically.
   date, registrar, nameservers and RDAP status for the personal domains, from
   `domain-exporter` (`domain_*` metrics). The thresholds are 90 days (green),
   60 days (yellow), 30 days (orange) and below 30 days (red).
+- **Trivy image vulnerabilities** (`trivy-operator.json`) — container images
+  with fixable HIGH or CRITICAL vulnerabilities, one row per image and
+  namespace, filterable by namespace, from Trivy Operator
+  (`trivy_image_vulnerabilities`). The counts use the maximum per image and
+  namespace, so an image shared by several workloads is not multiplied.
 
 **Push (local → cluster):**
 
