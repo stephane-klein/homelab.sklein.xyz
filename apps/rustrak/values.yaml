@@ -6,7 +6,7 @@
 image:
   repository: rustrak/rustrak-server
   # SQLite image tag. Do not use the `postgres` tag: it expects PostgreSQL.
-  tag: "v0.40.2"
+  tag: "v0.42.0"
   pullPolicy: IfNotPresent
 
 replicaCount: 1

@@ -21,7 +21,7 @@ This app therefore uses a small local chart in
 
 ## Configuration
 
-- **Image**: `rustrak/rustrak-server:v0.40.2`. This tag is the SQLite image. Do
+- **Image**: `rustrak/rustrak-server:v0.42.0`. This tag is the SQLite image. Do
   not use the `postgres` tag: it expects a PostgreSQL database.
 - **Replicas**: one, with `strategy: Recreate`. SQLite allows one writer.
 - **Storage**: a 5 Gi `local-path` PVC named `rustrak-data`, mounted on
