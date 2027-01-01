@@ -1,0 +1,91 @@
+# Helm values for Meerkat CRM at https://crm.sklein.internal.
+#
+# Internal ingress only: clients on the Netbird VPN resolve *.sklein.internal.
+# Meerkat manages its own accounts. Authelia is not a ForwardAuth in front of
+# the ingress: the API, MCP, CardDAV and webhooks must be reachable without a
+# browser session.
+
+image:
+  repository: ghcr.io/meerkatcrm/meerkat-crm
+  tag: "2.0.1"
+  pullPolicy: IfNotPresent
+
+# Keel updates patch releases while this service is not managed by Flux.
+# Remove this block before Flux takes over the Deployment.
+keel:
+  policy: patch
+  trigger: poll
+  pollSchedule: "@every 1h"
+
+replicaCount: 1
+
+# Pin the pod and its local-path PVC to the control-plane node next to the
+# internal ingress.
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  # Holds the SQLite database, photos, pre-upgrade copies and Meerkat's own
+  # daily backup archives.
+  size: 5Gi
+
+# Created by scripts/deploy.sh from Gopass. Keys: jwt-secret-key,
+# encryption-key and smtp-password.
+existingSecret: meerkat-secrets
+
+env:
+  # Exact origin used for CORS, cookies and links in emails.
+  frontendUrl: https://crm.sklein.internal
+  cookieSecure: "true"
+  # Internal Traefik uses hostNetwork on nuc-i7-gen11 and is the only proxy in
+  # front of Meerkat. Clients on the Netbird VPN never use these ranges.
+  trustedProxies: "10.42.0.0/16,10.43.0.0/16"
+  sqliteDbPath: /data/meerkat.db
+  profilePhotoDir: /data/photos
+  # Meerkat writes daily tar.gz archives next to the database. The backup
+  # CronJob copies them to Scaleway S3 with restic.
+  backupEnabled: "true"
+  backupTime: "02:30"
+  backupRetentionCount: "7"
+  backupDir: /data/backups
+  # Built-in CardDAV server for phone and desktop contact sync.
+  carddavEnabled: "true"
+  # Set to false only for the first deploy, until scripts/bootstrap.sh has
+  # created the stephane account. Keep true afterwards.
+  disableRegistration: "true"
+  # Fastmail SMTP for reminders and password reset emails.
+  smtpHost: smtp.fastmail.com
+  smtpPort: "465"
+  smtpUsername: stephane_klein@fastmail.com
+  smtpFromEmail: contact@stephane-klein.info
+  smtpUseTls: "true"
+  reminderTime: "08:00"
+  reminderTimezone: Europe/Paris
+  # Prometheus metrics on a separate listener. The ingress only targets port
+  # 8080, so /metrics is not reachable through crm.sklein.internal.
+  metricsEnabled: "true"
+  metricsAddr: ":8081"
+
+service:
+  port: 8080
+  metricsPort: 8081
+
+ingress:
+  enabled: true
+  # Internal ingress only: clients on the Netbird VPN resolve *.sklein.internal.
+  className: traefik
+  host: crm.sklein.internal
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+  tls:
+    secretName: meerkat-tls
+
+resources:
+  # Initial values. Meerkat idles around 25Mi. Measure after one week and
+  # update docs/agents/resource-sizing.md.
+  requests:
+    cpu: 25m
+    memory: 128Mi
+  limits:
+    memory: 512Mi

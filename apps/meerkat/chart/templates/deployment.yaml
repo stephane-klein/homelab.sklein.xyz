@@ -1,0 +1,157 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meerkat
+  labels:
+    app.kubernetes.io/name: meerkat
+{{- with .Values.keel }}
+  annotations:
+    keel.sh/policy: {{ .policy | quote }}
+    keel.sh/trigger: {{ .trigger | quote }}
+    keel.sh/pollSchedule: {{ .pollSchedule | quote }}
+{{- end }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # The SQLite database and its local-path PVC allow only one writer.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: meerkat
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: meerkat
+    spec:
+      terminationGracePeriodSeconds: 30
+      nodeSelector:
+{{ toYaml .Values.nodeSelector | indent 8 }}
+      securityContext:
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      # A new local-path volume is owned by root. The image runs as uid 1001,
+      # so fix the ownership before the server starts.
+      initContainers:
+        - name: fix-volume-permissions
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - chown -R 1001:1001 /data
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: meerkat
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: FRONTEND_URL
+              value: {{ .Values.env.frontendUrl | quote }}
+            - name: COOKIE_SECURE
+              value: {{ .Values.env.cookieSecure | quote }}
+            - name: TRUSTED_PROXIES
+              value: {{ .Values.env.trustedProxies | quote }}
+            - name: SQLITE_DB_PATH
+              value: {{ .Values.env.sqliteDbPath | quote }}
+            - name: PROFILE_PHOTO_DIR
+              value: {{ .Values.env.profilePhotoDir | quote }}
+            - name: BACKUP_ENABLED
+              value: {{ .Values.env.backupEnabled | quote }}
+            - name: BACKUP_TIME
+              value: {{ .Values.env.backupTime | quote }}
+            - name: BACKUP_RETENTION_COUNT
+              value: {{ .Values.env.backupRetentionCount | quote }}
+            - name: BACKUP_DIR
+              value: {{ .Values.env.backupDir | quote }}
+            - name: CARDDAV_ENABLED
+              value: {{ .Values.env.carddavEnabled | quote }}
+            - name: DISABLE_REGISTRATION
+              value: {{ .Values.env.disableRegistration | quote }}
+            - name: SMTP_HOST
+              value: {{ .Values.env.smtpHost | quote }}
+            - name: SMTP_PORT
+              value: {{ .Values.env.smtpPort | quote }}
+            - name: SMTP_USERNAME
+              value: {{ .Values.env.smtpUsername | quote }}
+            - name: SMTP_FROM_EMAIL
+              value: {{ .Values.env.smtpFromEmail | quote }}
+            - name: SMTP_USE_TLS
+              value: {{ .Values.env.smtpUseTls | quote }}
+            - name: REMINDER_TIME
+              value: {{ .Values.env.reminderTime | quote }}
+            - name: REMINDER_TIMEZONE
+              value: {{ .Values.env.reminderTimezone | quote }}
+            - name: METRICS_ENABLED
+              value: {{ .Values.env.metricsEnabled | quote }}
+            - name: METRICS_ADDR
+              value: {{ .Values.env.metricsAddr | quote }}
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret }}
+                  key: jwt-secret-key
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret }}
+                  key: encryption-key
+            - name: SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret }}
+                  key: smtp-password
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: metrics
+              containerPort: 8081
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+{{ toYaml .Values.resources | indent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: meerkat-data

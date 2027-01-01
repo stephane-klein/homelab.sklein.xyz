@@ -1,0 +1,37 @@
+[env]
+# Principal account of Meerkat CRM. The password stays in Gopass
+# (homelab/meerkat/admin-password).
+MEERKAT_ADMIN_EMAIL = "contact@stephane-klein.info"
+MEERKAT_ADMIN_USERNAME = "stephane"
+
+[tasks.create-credentials]
+description = "Create the Meerkat keys, admin password and restic password in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.deploy]
+description = "Deploy Meerkat CRM at https://crm.sklein.internal"
+run = "fnox exec --only 'MEERKAT_JWT_SECRET_KEY,MEERKAT_ENCRYPTION_KEY,MEERKAT_SMTP_PASSWORD,MEERKAT_RESTIC_PASSWORD,CNPG_BACKUPS_*' -- scripts/deploy.sh"
+
+[tasks.bootstrap]
+description = "Create the stephane account, enable MCP and store its API token in Gopass"
+run = "fnox exec --only MEERKAT_ADMIN_PASSWORD -- scripts/bootstrap.sh"
+
+[tasks.destroy]
+description = "Destroy Meerkat CRM and its SQLite volume (destructive: data is lost)"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Meerkat CRM and report drift"
+run = "scripts/diff.sh"
+
+[tasks.backup]
+description = "Trigger an immediate Meerkat backup (built-in archive -> restic -> Scaleway S3)"
+run = "scripts/backup.sh"
+
+[tasks.list-backups]
+description = "List Meerkat restic snapshots on Scaleway S3"
+run = "fnox exec --only 'MEERKAT_RESTIC_PASSWORD,CNPG_BACKUPS_*' -- scripts/list-backups.sh"
+
+[tasks.verify-backup]
+description = "Verify the latest Meerkat backup (restic check and archive listing)"
+run = "fnox exec --only 'MEERKAT_RESTIC_PASSWORD,CNPG_BACKUPS_*' -- scripts/verify-backup.sh"

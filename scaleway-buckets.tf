@@ -42,3 +42,12 @@ resource "scaleway_object_bucket" "artifact_backups" {
     purpose    = "artifact-backups"
   }
 }
+
+resource "scaleway_object_bucket" "meerkat_backups" {
+  name   = "homelab-meerkat-backups"
+  region = "fr-par"
+  tags = {
+    managed-by = "opentofu"
+    purpose    = "meerkat-backups"
+  }
+}

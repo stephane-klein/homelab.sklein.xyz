@@ -1,0 +1,60 @@
+# Default values for the local meerkat chart.
+# The app values file (apps/meerkat/values.yaml) overrides these settings.
+
+image:
+  repository: ghcr.io/meerkatcrm/meerkat-crm
+  tag: "2.0.1"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+persistence:
+  storageClass: local-path
+  size: 5Gi
+
+existingSecret: meerkat-secrets
+
+env:
+  frontendUrl: https://crm.sklein.internal
+  cookieSecure: "true"
+  trustedProxies: "10.42.0.0/16,10.43.0.0/16"
+  sqliteDbPath: /data/meerkat.db
+  profilePhotoDir: /data/photos
+  backupEnabled: "true"
+  backupTime: "02:30"
+  backupRetentionCount: "7"
+  backupDir: /data/backups
+  carddavEnabled: "true"
+  disableRegistration: "true"
+  smtpHost: smtp.fastmail.com
+  smtpPort: "465"
+  smtpUsername: stephane_klein@fastmail.com
+  smtpFromEmail: contact@stephane-klein.info
+  smtpUseTls: "true"
+  reminderTime: "08:00"
+  reminderTimezone: Europe/Paris
+  metricsEnabled: "true"
+  metricsAddr: ":8081"
+
+service:
+  port: 8080
+  metricsPort: 8081
+
+ingress:
+  enabled: true
+  className: traefik
+  host: crm.sklein.internal
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+  tls:
+    secretName: meerkat-tls
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 128Mi
+  limits:
+    memory: 512Mi

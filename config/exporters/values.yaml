@@ -251,6 +251,22 @@ extraScrapeConfigs:
       - target_label: instance
         replacement: image-update-exporter
 
+  # Meerkat CRM exposes Prometheus metrics on the dedicated container port
+  # 8081 (METRICS_ADDR=:8081). The Ingress only routes port 8080.
+  - job_name: meerkat
+    kubernetes_sd_configs:
+      - role: endpoints
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_namespace]
+        action: keep
+        regex: meerkat
+      - source_labels: [__meta_kubernetes_service_name]
+        action: keep
+        regex: meerkat
+      - source_labels: [__meta_kubernetes_endpoint_port_name]
+        action: keep
+        regex: metrics
+
 service:
   enabled: true
 

@@ -22,6 +22,7 @@ Currently managed services:
 - `actual-budget-mcp` — policy `patch`.
 - `actual-budget` — policy `patch`.
 - `rustrak` — policy `patch`.
+- `meerkat` — policy `patch`.
 - `homepage` — policy `patch`.
 - `nextcloud` — policy `patch` on the Deployment, the `nextcloud-cron` CronJob
   and the Redis StatefulSet. The restic backup CronJob and the CNPG PostgreSQL

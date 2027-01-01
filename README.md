@@ -134,6 +134,7 @@ Each application is a self-contained directory under
 - [`apps/actual-budget/`](./apps/actual-budget/) — Actual Budget envelope budgeting at `https://actual.sklein.internal` (SQLite, daily restic backups to Scaleway S3; OpenID Connect via Authelia with `two_factor`)
 - [`apps/actual-budget-mcp/`](./apps/actual-budget-mcp/) — Actual Budget MCP server at `https://actual-budget-mcp.sklein.internal` for the `Stéphane` and `Stéphane - reboot` budgets (Bearer tokens, read and write endpoints)
 - [`apps/rustrak/`](./apps/rustrak/) — self-hosted error tracking at `https://rustrak.sklein.internal` (SQLite, no backup)
+- [`apps/meerkat/`](./apps/meerkat/) — self-hosted personal CRM at `https://crm.sklein.internal` (SQLite, CardDAV, MCP, Fastmail SMTP, Prometheus metrics and daily restic backups to Scaleway S3)
 - [`apps/homepage/`](./apps/homepage/) — application dashboard at `https://homepage.sklein.internal`
 - [`apps/keel/`](./apps/keel/) — temporary automatic image updates for k3s services before the Flux migration (dashboard at `https://keel.sklein.internal`)
 - [`apps/trivy-operator/`](./apps/trivy-operator/) — container image vulnerability scanning with Trivy Operator, shown in the `Trivy image vulnerabilities` Grafana dashboard

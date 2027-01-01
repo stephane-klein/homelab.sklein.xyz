@@ -1,0 +1,9 @@
+repositories: []
+
+releases:
+  - name: meerkat
+    namespace: meerkat
+    createNamespace: true
+    chart: ./chart
+    values:
+      - values.yaml

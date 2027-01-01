@@ -1,0 +1,25 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# Stop at this app directory: this app must not inherit the infrastructure
+# secrets declared in the repository root `fnox.toml`.
+root = true
+
+if_missing = "error"
+env = "exec"
+redact_exec = true
+
+[daemon]
+enabled = true
+
+[providers.gopass]
+type = "gopass"
+
+[secrets]
+MEERKAT_JWT_SECRET_KEY = { provider = "gopass", value = "homelab/meerkat/jwt-secret-key", description = "Meerkat CRM JWT signing key (minimum 32 characters)" }
+MEERKAT_ENCRYPTION_KEY = { provider = "gopass", value = "homelab/meerkat/encryption-key", description = "Meerkat CRM encryption key for stored CardDAV and calendar passwords (base64, 32 bytes)" }
+MEERKAT_ADMIN_PASSWORD = { provider = "gopass", value = "homelab/meerkat/admin-password", description = "Password of the Meerkat CRM admin account stephane" }
+MEERKAT_SMTP_PASSWORD = { provider = "gopass", value = "homelab/meerkat/smtp-password", description = "Fastmail SMTP app password for Meerkat CRM email" }
+MEERKAT_RESTIC_PASSWORD = { provider = "gopass", value = "homelab/meerkat/restic/password", description = "Restic repository encryption password for Meerkat CRM backups" }
+MEERKAT_MCP_TOKEN = { provider = "gopass", value = "homelab/meerkat/mcp-token", description = "Meerkat CRM API token for MCP clients" }
+CNPG_BACKUPS_ACCESS_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_ACCESS_KEY", description = "Scaleway object storage access key for Meerkat CRM backups" }
+CNPG_BACKUPS_SECRET_KEY = { provider = "gopass", value = "homelab/scaleway/CNPG_BACKUPS_SECRET_KEY", description = "Scaleway object storage secret key for Meerkat CRM backups" }
