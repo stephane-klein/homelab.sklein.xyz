@@ -10,6 +10,14 @@ image:
   tag: "26.12.0"
   pullPolicy: IfNotPresent
 
+# Keel updates patch releases while this service is not managed by Flux.
+# Actual uses calendar versions: a new month changes the minor field, so minor
+# releases stay manual. Remove this block before Flux takes over the Deployment.
+keel:
+  policy: patch
+  trigger: poll
+  pollSchedule: "@every 5m"
+
 replicaCount: 1
 
 # Pin the pod and its local-path PVC to the control-plane node next to the

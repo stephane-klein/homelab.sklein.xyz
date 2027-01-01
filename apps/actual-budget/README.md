@@ -45,6 +45,42 @@ This application uses a small local chart in [`chart/`](./chart/), like
   break the mobile clients, sync and the API. Actual handles authentication
   itself through OpenID Connect.
 
+## Keel image updates
+
+Keel updates Actual Budget patch releases while it is not managed by Flux. The
+`keel` block in `values.yaml` adds these annotations to the Deployment:
+
+- `keel.sh/policy: patch`
+- `keel.sh/trigger: poll`
+- `keel.sh/pollSchedule: "@every 5m"`
+
+Actual uses calendar versions such as `26.12.0`. A new month changes the minor
+field, for example `26.13.0`, so minor releases stay manual. Keel only moves
+between patch releases in the same `Major.Minor` series, for example
+`26.12.0` to `26.12.1`.
+
+Before `helmfile apply`, `scripts/deploy.sh` runs
+`scripts/check-keel-image-drift.py`. The script blocks the deploy when the live
+image is newer than the image rendered by Helmfile. When Keel has already
+updated the service, update the tag in `values.yaml` to the live version and
+deploy again.
+
+For a manual minor or major upgrade, run a backup and verify it first:
+
+```sh
+$ mise run //apps/actual-budget:backup
+$ mise run //apps/actual-budget:verify-backup
+```
+
+To roll back, first remove the `keel` block from `values.yaml`. This removes the
+Keel annotation and stops Keel from updating the service again. Then set the
+old image tag and deploy. `KEEL_ALLOW_IMAGE_DRIFT=1` skips the image check when
+you need to override the rendered image.
+
+Remove the `keel` block and the check script call from `scripts/deploy.sh`
+before Flux manages this Deployment. See
+[`docs/agents/keel.md`](../../docs/agents/keel.md).
+
 ## Dependencies
 
 - Internal Traefik (`mise run deploy-traefik`) and cert-manager with the
@@ -138,11 +174,12 @@ $ mise run //apps/actual-budget:deploy
 
 The task runs `scripts/deploy.sh` through `fnox exec`. The script:
 
-1. Creates the namespace, the secrets and the ConfigMaps.
-2. Applies the Helmfile.
-3. Restarts the pod on redeploy, so Actual reads the current secret and CA.
-4. Waits for the Deployment to be ready.
-5. Applies the daily backup CronJob.
+1. Checks for Keel image drift against the live Deployment.
+2. Creates the namespace, the secrets and the ConfigMaps.
+3. Applies the Helmfile.
+4. Restarts the pod on redeploy, so Actual reads the current secret and CA.
+5. Waits for the Deployment to be ready.
+6. Applies the daily backup CronJob.
 
 Check the service:
 

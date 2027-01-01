@@ -18,6 +18,7 @@ for the rationale.
 Currently managed services:
 
 - `actual-budget-mcp` — policy `patch`.
+- `actual-budget` — policy `patch`.
 - `rustrak` — policy `patch`.
 - `homepage` — policy `patch`.
 

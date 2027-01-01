@@ -23,6 +23,9 @@ if [ ! -f backup/snapshot.js ]; then
   exit 1
 fi
 
+echo "  Checking for Keel image drift..."
+"$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" --helmfile helmfile.yaml
+
 echo "  Ensuring namespace, OIDC secret, backup secrets and CA ConfigMap..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 kubectl create secret generic actual-budget-secrets \
