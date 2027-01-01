@@ -5,6 +5,9 @@ cd "$(dirname "$0")/../"
 
 echo "=== Deploying Homepage ==="
 
+echo "  Checking for Keel image drift..."
+"$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" --helmfile helmfile.yaml
+
 echo "  Applying Helmfile..."
 helmfile -f helmfile.yaml apply
 

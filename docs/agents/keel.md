@@ -17,8 +17,9 @@ for the rationale.
 
 Currently managed services:
 
-- `actual-budget-mcp` — policy `minor`.
+- `actual-budget-mcp` — policy `patch`.
 - `rustrak` — policy `patch`.
+- `homepage` — policy `patch`.
 
 Keel reads annotations on the workload metadata, for example on a Deployment:
 
@@ -39,7 +40,11 @@ object, not the Pods.
 1. Check that the image uses an immutable semver tag, such as `0.14.0`. Do not
    use a mutable tag such as `prod` or `latest` in this first iteration.
 2. Add the annotations on the workload `metadata` in the chart, ideally from
-   optional values such as `.Values.keel`.
+   optional values such as `.Values.keel`. If the upstream chart does not
+   expose Deployment metadata annotations, add a `strategicMergePatches` entry
+   to the release in `helmfile.yaml`. This requires kustomize, declared in the
+   root `mise.toml`. See
+   [`apps/homepage/helmfile.yaml`](../../apps/homepage/helmfile.yaml).
 3. Add the `keel` block to the application `values.yaml` with `policy`,
    `trigger` and `pollSchedule`. Use `patch` for `0.x` projects, stateful
    services and charts tied to the image version. Use `minor` only when the
