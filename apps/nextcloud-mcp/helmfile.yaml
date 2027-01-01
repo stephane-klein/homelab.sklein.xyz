@@ -1,0 +1,23 @@
+repositories:
+  - name: nextcloud-mcp
+    url: https://cbcoutinho.github.io/helm-charts
+
+releases:
+  - name: nextcloud-mcp
+    namespace: nextcloud-mcp
+    createNamespace: true
+    chart: nextcloud-mcp/nextcloud-mcp-server
+    version: 0.112.1
+    values:
+      - values.yaml
+    # The upstream chart does not expose annotations on the Deployment
+    # metadata. Patch the Deployment so Keel can update patch releases.
+    strategicMergePatches:
+      - apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: nextcloud-mcp
+          annotations:
+            keel.sh/policy: patch
+            keel.sh/trigger: poll
+            keel.sh/pollSchedule: "@every 1h"

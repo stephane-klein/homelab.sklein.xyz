@@ -57,6 +57,7 @@ window".
 | Navidrome | 100m / 256Mi → 25m / 128Mi | 1Gi memory unchanged | P95 13m / 39Mi (short window) |
 | Nextcloud | 250m / 512Mi → 50m / 256Mi | 2 / 2Gi unchanged | P95 31m / 183Mi (short window) |
 | Nextcloud CNPG | no requests → 25m / 128Mi | no limits → 512Mi | P95 17m / 75Mi (short window) |
+| Nextcloud MCP | chart defaults → 50m / 256Mi | chart defaults → 1000m / 1Gi | Provisional; measure after one week |
 | Prosody | 50m / 64Mi → 10m / 32Mi | 500m / 256Mi → 500m / 128Mi | P95 below 1m / 8Mi |
 | Prosody cert-reloader | 10m / 16Mi unchanged | 50m / 32Mi → no CPU limit, 32Mi | CFS throttling reached 33 percent |
 | SearXNG | 100m / 256Mi → 25m / 384Mi | 512Mi → 768Mi | P95 7m / 315Mi, max 17m / 352Mi |

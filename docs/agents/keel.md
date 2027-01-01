@@ -28,6 +28,7 @@ Currently managed services:
   and the Redis StatefulSet. The restic backup CronJob and the CNPG PostgreSQL
   image stay manual.
 - `maddy` — policy `patch` on the Deployment.
+- `nextcloud-mcp` — policy `patch` on the Deployment.
 - `traefik` — policy `patch` on the internal ingress Deployment.
 - `traefik-public` — policy `patch` on the public ingress Deployment.
 

@@ -138,6 +138,9 @@ These settings are applied by Helm:
 - `zz-nextcloud-settings.config.php` sets the background job maintenance
   window to 01:00–05:00 UTC, the default phone region to `FR` and the server
   identifier to `1`.
+- `zz-nextcloud-mcp.config.php` adds `nextcloud.nextcloud.svc.cluster.local`
+  to `trusted_domains`. The Nextcloud MCP server uses this in-cluster Service
+  name over HTTP to reach Nextcloud.
 - The Traefik Middleware `hsts` adds the `Strict-Transport-Security` header
   with `max-age=15552000` to the Nextcloud Ingress only.
 

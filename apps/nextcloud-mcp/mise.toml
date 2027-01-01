@@ -1,0 +1,11 @@
+[tasks.deploy]
+description = "Deploy the Nextcloud MCP server at https://nextcloud-mcp.sklein.internal"
+run = "scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy the Nextcloud MCP server"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for the Nextcloud MCP server and report drift"
+run = "scripts/diff.sh"

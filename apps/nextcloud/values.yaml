@@ -95,6 +95,14 @@ nextcloud:
         'default_phone_region' => 'FR',
         'serverid' => 1,
       );
+    zz-nextcloud-mcp.config.php: |-
+      <?php
+      $CONFIG = array (
+        'trusted_domains' => array (
+          0 => 'nextcloud.sklein.internal',
+          1 => 'nextcloud.nextcloud.svc.cluster.local',
+        ),
+      );
 
   # PHP limits for large uploads. The internal Traefik has no request body
   # limit; these settings are the effective ceiling.

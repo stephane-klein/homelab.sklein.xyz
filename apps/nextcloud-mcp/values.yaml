@@ -1,0 +1,79 @@
+# Helm values for the Nextcloud MCP server at
+# https://nextcloud-mcp.sklein.internal.
+#
+# Internal ingress only: clients on the Netbird VPN resolve *.sklein.internal.
+# Authentication mode multi_user_basic: each MCP client sends its Nextcloud
+# username and app password in the Authorization: Basic header on every
+# request. The server does not store credentials. There is no Authelia
+# ForwardAuth because MCP clients cannot complete an interactive login.
+
+image:
+  repository: ghcr.io/cbcoutinho/nextcloud-mcp-server
+  tag: "0.315.0"
+  pullPolicy: IfNotPresent
+
+# Keep the Kubernetes resource names simple: Deployment and Service
+# `nextcloud-mcp`.
+fullnameOverride: nextcloud-mcp
+
+replicaCount: 1
+
+# The upstream chart does not expose Deployment metadata annotations. The Keel
+# annotations are added by strategicMergePatches in helmfile.yaml.
+
+strategy:
+  type: Recreate
+
+nodeSelector:
+  kubernetes.io/hostname: nuc-i7-gen11.homelab.stephane-klein.info
+
+nextcloud:
+  # In-cluster Service over HTTP. The certificate for
+  # nextcloud.sklein.internal comes from the private homelab-ca CA. That CA
+  # has no keyUsage extension, and Python rejects it with strict X.509
+  # verification. The in-cluster Service avoids this problem.
+  host: http://nextcloud.nextcloud.svc.cluster.local:8080
+  verifySsl: true
+
+auth:
+  mode: multi-user-basic
+  # Stateless pass-through: no token encryption key and no database.
+  multiUserBasic:
+    enableOfflineAccess: false
+
+mcp:
+  transport: streamable-http
+  port: 8000
+  # Address range of the internal Traefik ingress as seen by the pod. This
+  # lets the server log real client addresses and apply per-client limits.
+  forwardedAllowIps: "10.42.0.0/16,10.43.0.0/16"
+
+# The pass-through mode needs no persistent storage. The chart uses emptyDir
+# for /app/data and /tmp.
+dataStorage:
+  enabled: false
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+  hosts:
+    - host: nextcloud-mcp.sklein.internal
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: nextcloud-mcp-tls
+      hosts:
+        - nextcloud-mcp.sklein.internal
+
+# Provisional sizing. Measure with VictoriaMetrics after one week and update
+# docs/agents/resource-sizing.md.
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi

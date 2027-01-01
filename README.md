@@ -128,6 +128,7 @@ Each application is a self-contained directory under
 - [`apps/notes.sklein.xyz/`](./apps/notes.sklein.xyz/) — Notes site (`sklein-pkm-engine`) at `https://notes.sklein.xyz` (Elasticsearch, webapp and nginx on k3s; staging deployment files under [`apps/notes.sklein.xyz/staging/`](./apps/notes.sklein.xyz/staging/))
 - [`apps/sklein.xyz/`](./apps/sklein.xyz/) — personal site `https://sklein.xyz` with its `stephane-klein.info` aliases, plus GoatCounter at `https://stats.sklein.xyz` and the `archives.sklein.xyz` and `data.sklein.xyz` sites (SvelteKit webapp, nginx and PostgreSQL on k3s)
 - [`apps/nextcloud/`](./apps/nextcloud/) — Nextcloud file sync and share at `https://nextcloud.sklein.internal` (with its own CloudNativePG database, Redis and backups on Scaleway Object Storage)
+- [`apps/nextcloud-mcp/`](./apps/nextcloud-mcp/) — Nextcloud MCP server at `https://nextcloud-mcp.sklein.internal` (all Nextcloud app tools including Deck, Nextcloud Basic Auth pass-through)
 - [`apps/hindsight/`](./apps/hindsight/) — Hindsight agent memory system at `https://hindsight.sklein.internal` (with its own ParadeDB/CNPG database and logical backups on Scaleway Object Storage)
 - [`apps/prosody/`](./apps/prosody/) — Prosody 13 XMPP server at `xmpp.stephane-klein.info` (TLS direct on port 443, accounts stored in Gopass)
 - [`apps/maddy/`](./apps/maddy/) — Maddy receive-only SMTP and IMAP server at `mail.stephane-klein.info` for forwarded mail (SQLite, no backup; read through a local IMAP MCP)
