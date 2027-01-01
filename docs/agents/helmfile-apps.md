@@ -53,6 +53,11 @@ run = "fnox exec -- scripts/deploy.sh"
 helmfile contains only its own app, destroy is naturally scoped — no
 `--selector name=` needed.
 
+Applications annotated for Keel call `scripts/check-keel-image-drift.py` in
+`scripts/deploy.sh` before `helmfile apply`. The script blocks the deploy when
+a Keel-managed image in the cluster differs from the Helmfile render. See
+[`keel.md`](keel.md) for the procedure and the rollback steps.
+
 ## Gotchas
 
 - Each app directory generates its own `.helmfile/` state directory (gitignored).

@@ -31,6 +31,7 @@ Deployed services:
   - [CrowdSec](https://github.com/crowdsecurity/crowdsec) (IP reputation / IPS for the public Traefik ingress)
   - [CloudNativePG](https://cloudnative-pg.io/) (PostgreSQL operator with backup to Scaleway Object Storage)
   - [External Secrets Operator](https://external-secrets.io/) (cross-namespace secret sharing)
+  - [Keel](https://keel.sh/) — temporary automatic image updates for services not yet managed by Flux (dashboard at `https://keel.sklein.internal`)
 - **Virtualization**
   - [Incus](https://linuxcontainers.org/incus/) on `incus-server1` — LXC containers and QEMU VMs on a thin LVM pool, outside k3s
 - **Environment monitoring**
@@ -133,6 +134,7 @@ Each application is a self-contained directory under
 - [`apps/actual-budget-mcp/`](./apps/actual-budget-mcp/) — Actual Budget MCP server at `https://actual-budget-mcp.sklein.internal` for the `Stéphane` and `Stéphane - reboot` budgets (Bearer tokens, read and write endpoints)
 - [`apps/rustrak/`](./apps/rustrak/) — self-hosted error tracking at `https://rustrak.sklein.internal` (SQLite, no backup)
 - [`apps/homepage/`](./apps/homepage/) — application dashboard at `https://homepage.sklein.internal`
+- [`apps/keel/`](./apps/keel/) — temporary automatic image updates for k3s services before the Flux migration (dashboard at `https://keel.sklein.internal`)
 - [`apps/zigbee/`](./apps/zigbee/) — Zigbee environment monitoring (Mosquitto, Zigbee2MQTT and MQTT bridge) at `https://zigbee2mqtt.sklein.internal`
 
 My databases (see [`databases/README.md`](databases/README.md)):

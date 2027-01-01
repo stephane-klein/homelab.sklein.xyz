@@ -1,0 +1,57 @@
+# Helm values for Keel, the temporary image updater before the Flux migration.
+#
+# Keel only patches workloads annotated with keel.sh/policy. Helmfile remains
+# the source of truth for the other fields.
+
+helmProvider:
+  enabled: false
+
+polling:
+  enabled: true
+  defaultSchedule: "@every 5m"
+
+service:
+  enabled: true
+  type: ClusterIP
+  externalPort: 9300
+
+secret:
+  create: false
+  name: keel-secret
+
+# The dashboard and API exist only when basic auth is enabled.
+# The password comes from the keel-secret Secret created by scripts/deploy.sh.
+# The chart validation requires a non-empty value here. The placeholder is not
+# used because secret.create is false.
+basicauth:
+  enabled: true
+  user: stephane
+  password: managed-by-keel-secret
+
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+    # No Authelia middleware on purpose: Keel has its own basic auth.
+  hosts:
+    - host: keel.sklein.internal
+      paths:
+        - /
+  tls:
+    - secretName: keel-tls
+      hosts:
+        - keel.sklein.internal
+
+persistence:
+  enabled: false
+
+resources:
+  # Provisional values. Measure after one week and update
+  # docs/agents/resource-sizing.md.
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: null
+    memory: 128Mi

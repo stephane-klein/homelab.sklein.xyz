@@ -35,6 +35,12 @@ filter = '''
     finding.rule_id == "generic-password" &&
     containsAny(finding.line, ["homelab/invidious/user-password"])
 )
+||
+(
+    matchesAny(attributes["path"], [`(?:^|/)apps/keel/values\.yaml$`]) &&
+    finding.rule_id == "generic-password" &&
+    containsAny(finding.line, ["managed-by-keel-secret"])
+)
 '''
 
 [extend]

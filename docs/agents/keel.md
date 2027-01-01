@@ -1,0 +1,132 @@
+# Keel image updates
+
+Keel is the temporary image updater for services that are not yet managed by
+Flux. It polls container registries and patches annotated workloads when a new
+image tag exists. It is not the long-term deployment tool. Do not enable it on
+a workload managed by Flux.
+
+See [`../decisions/2027-01_005-keel-transitional-image-updates.md`](../decisions/2027-01_005-keel-transitional-image-updates.md)
+for the rationale.
+
+## Components
+
+- [`apps/keel/`](../../apps/keel/) — Keel Helm release, Secret creation and
+  dashboard ingress.
+- `scripts/check-keel-image-drift.py` — deploy-time drift guard. The deploy
+  script of each Keel-managed service calls it before `helmfile apply`.
+
+Keel reads annotations on the workload metadata, for example on a Deployment:
+
+```yaml
+metadata:
+  name: actual-budget-mcp
+  annotations:
+    keel.sh/policy: patch
+    keel.sh/trigger: poll
+    keel.sh/pollSchedule: "@every 5m"
+```
+
+Do not put these annotations on the Pod template. Keel reads the workload
+object, not the Pods.
+
+## Add a service to Keel
+
+1. Check that the image uses an immutable semver tag, such as `0.14.0`. Do not
+   use a mutable tag such as `prod` or `latest` in this first iteration.
+2. Add the annotations on the workload `metadata` in the chart, ideally from
+   optional values such as `.Values.keel`.
+3. Add the `keel` block to the application `values.yaml` with
+   `policy: patch`, `trigger` and `pollSchedule`. The `patch` policy accepts
+   patch releases only. Minor and major releases stay manual.
+4. Add this call at the start of `scripts/deploy.sh`, after the variable
+   validation and before any cluster change:
+
+```bash
+echo "  Checking for Keel image drift..."
+"$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" --helmfile helmfile.yaml
+```
+
+For an application with several Helmfile releases, pass the same `--selector`
+as `helmfile apply` and add `--skip-schema-validation` if the deploy needs it.
+
+5. Document the change in the application `README.md`.
+6. Deploy the application and check that Keel lists its image in the dashboard
+   at <https://keel.sklein.internal>. The dashboard login is username
+   `stephane` with the password from
+   `gopass show -o homelab/keel/basic-auth-password`.
+7. Test the guard by comparing the rendered image with the live image. A
+   mismatch must stop the deploy before `helmfile apply`.
+
+## Normal update workflow
+
+Keel patches the Deployment image when a new patch version exists. Minor and
+major versions are ignored and need a manual tag change in `values.yaml` and a
+deploy. On the next deploy after a Keel update, the guard stops because the
+live image differs from the tag in `values.yaml`. Update the image tag in
+`values.yaml` to the live tag, then deploy again. The guard passes and the
+Helmfile release stays aligned with the cluster.
+
+Use the dashboard to see which images Keel tracks, the policy and the trigger
+for each workload, and the update audit log. Change policies in the chart and
+in `values.yaml`, not in the dashboard. A change in the dashboard creates
+another difference between Git and the cluster.
+
+## Rollback
+
+Keel will update a rolled-back tag again if its annotation remains. To roll
+back:
+
+1. Remove the `keel` block from `values.yaml`. This removes the annotation and
+   stops Keel from tracking the workload.
+2. Set the old image tag in `values.yaml`.
+3. Deploy the application.
+
+`KEEL_ALLOW_IMAGE_DRIFT=1` skips the image check for one deploy:
+
+```sh
+$ KEEL_ALLOW_IMAGE_DRIFT=1 mise run //apps/actual-budget-mcp:deploy
+```
+
+Use this variable only when you accept applying the Git image over the live
+image. A direct `helmfile apply` command does not call the guard.
+
+## Migrate a service to Flux
+
+1. Remove the `keel` block from the application `values.yaml`.
+2. Remove the `check-keel-image-drift.py` call from `scripts/deploy.sh`.
+3. Remove the Keel annotations from the chart template if they are no longer
+   needed.
+4. Deploy the application, or let Flux apply the desired state.
+5. Confirm that Keel no longer lists the image in its dashboard.
+
+Do not let Keel and Flux manage the same workload. Flux reconciles the Git tag,
+and Keel would patch the Deployment to a newer tag again.
+
+When no service uses Keel anymore, destroy `apps/keel/` and remove
+`scripts/check-keel-image-drift.py`. Update this document and the ADR status at
+the same time.
+
+## Limits
+
+- The guard needs `python3`, PyYAML, `helmfile` and `kubectl`.
+- The guard compares image strings. It does not resolve registry digests, so a
+  rewritten mutable tag is not detected.
+- Polling runs every five minutes by default. There is no registry webhook.
+- Keel needs registry credentials to list tags in a private registry. The first
+  iteration only uses public images.
+- Keel approvals, notifications and the Helm provider are not enabled.
+- The guard only protects the deploy scripts of Keel-managed applications.
+
+## Commands
+
+```sh
+$ mise run //apps/keel:deploy
+$ mise run //apps/keel:diff
+$ mise run //apps/keel:destroy
+```
+
+Run the guard alone from an application directory:
+
+```sh
+$ "$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" --helmfile helmfile.yaml
+```

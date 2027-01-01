@@ -20,6 +20,9 @@ if [ "$ACTUAL_MCP_READ_TOKEN" = "$ACTUAL_MCP_WRITE_TOKEN" ]; then
   exit 1
 fi
 
+echo "  Checking for Keel image drift..."
+"$(git rev-parse --show-toplevel)/scripts/check-keel-image-drift.py" --helmfile helmfile.yaml
+
 echo "  Ensuring namespace and secrets..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 kubectl create secret generic actual-budget-mcp-secrets \

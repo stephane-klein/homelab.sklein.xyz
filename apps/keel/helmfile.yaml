@@ -1,0 +1,12 @@
+repositories:
+  - name: keel
+    url: https://charts.keel.sh
+
+releases:
+  - name: keel
+    namespace: keel
+    createNamespace: true
+    chart: keel/keel
+    version: 1.2.3
+    values:
+      - values.yaml

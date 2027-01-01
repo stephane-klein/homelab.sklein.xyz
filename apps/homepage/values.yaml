@@ -99,6 +99,9 @@ config:
         - Rustrak:
             href: https://rustrak.sklein.internal
             description: Self-Hosted Error Tracking
+        - Keel:
+            href: https://keel.sklein.internal
+            description: Image Updates
         - Zigbee2MQTT:
             href: https://zigbee2mqtt.sklein.internal
             description: Zigbee Coordinator

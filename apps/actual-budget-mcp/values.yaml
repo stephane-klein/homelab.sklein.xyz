@@ -12,6 +12,14 @@ image:
   tag: "0.14.0"
   pullPolicy: IfNotPresent
 
+# Keel updates patch releases only while this service is not managed by Flux.
+# Minor and major releases stay manual. Remove this block before Flux takes
+# over the Deployment.
+keel:
+  policy: patch
+  trigger: poll
+  pollSchedule: "@every 5m"
+
 replicaCount: 1
 
 nodeSelector:

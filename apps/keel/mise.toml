@@ -1,0 +1,15 @@
+[tasks.create-credentials]
+description = "Create the Keel dashboard password in Gopass via fnox"
+run = "scripts/create-credentials.sh"
+
+[tasks.deploy]
+description = "Deploy Keel at https://keel.sklein.internal"
+run = "fnox exec -- scripts/deploy.sh"
+
+[tasks.destroy]
+description = "Destroy Keel"
+run = "scripts/destroy.sh"
+
+[tasks.diff]
+description = "Show the helm diff for Keel and report drift"
+run = "scripts/diff.sh"

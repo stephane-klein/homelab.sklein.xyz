@@ -4,6 +4,12 @@ metadata:
   name: actual-budget-mcp
   labels:
     app.kubernetes.io/name: actual-budget-mcp
+{{- with .Values.keel }}
+  annotations:
+    keel.sh/policy: {{ .policy | quote }}
+    keel.sh/trigger: {{ .trigger | quote }}
+    keel.sh/pollSchedule: {{ .pollSchedule | quote }}
+{{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
   # The budget cache and the local-path PVC allow only one writer.

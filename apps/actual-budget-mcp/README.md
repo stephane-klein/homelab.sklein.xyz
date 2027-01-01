@@ -68,6 +68,35 @@ it only to the agent or session that needs to make changes.
   the working set was `572Mi`. Measure after one week and update
   [`docs/agents/resource-sizing.md`](../../docs/agents/resource-sizing.md).
 
+## Keel image updates
+
+Keel updates this service on patch releases only while it is not managed by
+Flux, so security and bug fixes arrive automatically. Minor and major releases
+stay manual and need a review before the tag changes in `values.yaml`. The
+`keel` block in `values.yaml` adds these annotations to the Deployment:
+
+- `keel.sh/policy: patch`
+- `keel.sh/trigger: poll`
+- `keel.sh/pollSchedule: "@every 5m"`
+
+The image tag in `values.yaml` must be an immutable semver tag. Mutable tags
+such as `prod` are not supported by the drift check.
+
+Before `helmfile apply`, `scripts/deploy.sh` runs
+`scripts/check-keel-image-drift.py`. The script blocks the deploy when the live
+image differs from the image rendered by Helmfile. When Keel has already
+updated the service, update the tag in `values.yaml` to the live version and
+deploy again.
+
+To roll back, first remove the `keel` block from `values.yaml`. This removes the
+Keel annotation and stops Keel from updating the service again. Then set the
+old image tag and deploy. `KEEL_ALLOW_IMAGE_DRIFT=1` skips the image check when
+you need to apply the Git version explicitly.
+
+Remove the `keel` block and the check script call from `scripts/deploy.sh`
+before Flux manages this Deployment. See
+[`docs/agents/keel.md`](../../docs/agents/keel.md).
+
 ## Dependencies
 
 - Internal Traefik (`mise run deploy-traefik`) and cert-manager with the
@@ -120,10 +149,11 @@ $ mise run //apps/actual-budget-mcp:deploy
 
 The task runs `scripts/deploy.sh` through `fnox exec`. The script:
 
-1. Creates the namespace and the `actual-budget-mcp-secrets` Secret.
-2. Applies the Helmfile.
-3. Restarts the pod on redeploy, so the server reads the current Secret.
-4. Waits for the Deployment to be ready.
+1. Checks for Keel image drift against the live Deployment.
+2. Creates the namespace and the `actual-budget-mcp-secrets` Secret.
+3. Applies the Helmfile.
+4. Restarts the pod on redeploy, so the server reads the current Secret.
+5. Waits for the Deployment to be ready.
 
 `mise run //apps/actual-budget-mcp:diff` shows drift.
 `mise run //apps/actual-budget-mcp:destroy` removes the release, the cache PVC
