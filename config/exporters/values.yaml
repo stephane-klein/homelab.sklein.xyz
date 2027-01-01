@@ -242,6 +242,15 @@ extraScrapeConfigs:
       - target_label: instance
         replacement: trivy-operator
 
+  # Image update exporter in the monitoring namespace. It lists workload
+  # images and exposes the latest tag available on each registry.
+  - job_name: image-update-exporter
+    static_configs:
+      - targets: ['image-update-exporter.monitoring.svc:9302']
+    relabel_configs:
+      - target_label: instance
+        replacement: image-update-exporter
+
 service:
   enabled: true
 

@@ -2,7 +2,7 @@
   "annotations": {
     "list": []
   },
-  "description": "Container images with fixable HIGH or CRITICAL vulnerabilities from Trivy Operator.",
+  "description": "Container images with fixable HIGH or CRITICAL vulnerabilities, proposed newer image tags, and the complete image update list.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -25,7 +25,7 @@
     },
     {
       "datasource": "Prometheus",
-      "description": "Container images with fixable HIGH or CRITICAL vulnerabilities, one row per image and namespace. Counts are the maximum per image and namespace, so an image used by several workloads in the same namespace is not multiplied. The values come from Trivy Operator reports refreshed every 24 hours. Images from the private Forgejo registry may be absent until scan Jobs can resolve the registry and have credentials.",
+      "description": "Container images with fixable HIGH or CRITICAL vulnerabilities, one row per image and namespace. Counts are the maximum per image and namespace, so an image used by several workloads in the same namespace is not multiplied. Proposed image comes from image-update-exporter. The values come from Trivy Operator reports refreshed every 24 hours. Images from the private Forgejo registry may be absent until scan Jobs can resolve the registry and have credentials.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -132,6 +132,61 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "outdated": {
+                        "color": "orange",
+                        "index": 0,
+                        "text": "outdated"
+                      },
+                      "up to date": {
+                        "color": "green",
+                        "index": 1,
+                        "text": "up to date"
+                      },
+                      "unknown": {
+                        "color": "yellow",
+                        "index": 2,
+                        "text": "unknown"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Proposed image"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "unknown"
+              },
+              {
+                "id": "custom.width",
+                "value": 320
+              }
+            ]
           }
         ]
       },
@@ -169,6 +224,14 @@
           "instant": true,
           "range": false,
           "refId": "B"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "label_del(label_join(max by (namespace, image_registry, image_repository, image_tag, latest_tag, proposed_image, status) (homelab_image_update_info{namespace=~\"$namespace\"}) and on(namespace, image_registry, image_repository, image_tag) (max by (namespace, image_registry, image_repository, image_tag) (trivy_image_vulnerabilities{namespace=~\"$namespace\", severity=~\"Critical|High\"} > 0)), \"image\", \"|\", \"namespace\", \"image_registry\", \"image_repository\", \"image_tag\"), \"namespace\", \"image_registry\", \"image_repository\", \"image_tag\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
         }
       ],
       "title": "Images with HIGH/CRITICAL vulnerabilities",
@@ -189,6 +252,8 @@
                 "image_registry",
                 "image_repository",
                 "image_tag",
+                "proposed_image",
+                "status",
                 "Value #A",
                 "Value #B"
               ]
@@ -205,8 +270,10 @@
               "image_repository": 1,
               "image_tag": 2,
               "namespace": 3,
-              "Value #A": 4,
-              "Value #B": 5
+              "proposed_image": 4,
+              "status": 5,
+              "Value #A": 6,
+              "Value #B": 7
             },
             "orderBy": [],
             "renameByName": {
@@ -215,7 +282,9 @@
               "namespace": "Namespace",
               "image_registry": "Registry",
               "image_repository": "Image",
-              "image_tag": "Tag"
+              "image_tag": "Tag",
+              "proposed_image": "Proposed image",
+              "status": "Status"
             }
           }
         },
@@ -236,6 +305,200 @@
         }
       ],
       "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "id": 3,
+      "panels": [],
+      "title": "Available updates",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "All container images in the selected namespaces and the latest matching tag found on the registry. Data comes from image-update-exporter. It refreshes every hour with a six-hour tag cache. Tags such as latest, branch tags, major-only tags and private Forgejo images stay unknown.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          },
+          "mappings": [],
+          "noValue": "unknown",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "outdated": {
+                        "color": "orange",
+                        "index": 0,
+                        "text": "outdated"
+                      },
+                      "up to date": {
+                        "color": "green",
+                        "index": 1,
+                        "text": "up to date"
+                      },
+                      "unknown": {
+                        "color": "yellow",
+                        "index": 2,
+                        "text": "unknown"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Proposed image"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "unknown"
+              },
+              {
+                "id": "custom.width",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Current tag"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 20,
+        "w": 24,
+        "x": 0,
+        "y": 20
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "enablePagination": false,
+          "fields": "",
+          "show": false,
+          "values": []
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "max by (namespace, image_registry, image_repository, image_tag, latest_tag, proposed_image, status) (homelab_image_update_info{namespace=~\"$namespace\"})",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Image updates",
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "namespace",
+                "image_registry",
+                "image_repository",
+                "image_tag",
+                "proposed_image",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "includeByName": {},
+            "indexByName": {
+              "namespace": 0,
+              "image_registry": 1,
+              "image_repository": 2,
+              "image_tag": 3,
+              "proposed_image": 4,
+              "status": 5
+            },
+            "orderBy": [],
+            "renameByName": {
+              "namespace": "Namespace",
+              "image_registry": "Registry",
+              "image_repository": "Image",
+              "image_tag": "Current tag",
+              "proposed_image": "Proposed image",
+              "status": "Status"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "desc": false,
+                "field": "Status"
+              },
+              {
+                "desc": false,
+                "field": "Image"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "table"
     }
   ],
   "refresh": "5m",
@@ -243,7 +506,8 @@
   "tags": [
     "kubernetes",
     "security",
-    "trivy"
+    "trivy",
+    "updates"
   ],
   "templating": {
     "list": [

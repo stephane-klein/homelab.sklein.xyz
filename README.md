@@ -615,7 +615,9 @@ OpenCode, which cannot edit files or run shell commands. Set
 change the output directory.
 
 The `Trivy image vulnerabilities` Grafana dashboard shows the cluster image
-scan results continuously. See [`apps/trivy-operator/`](./apps/trivy-operator/).
+scan results continuously. Its `Image updates` table comes from
+`image-update-exporter` and shows the proposed image tag for every workload
+image. See [`apps/trivy-operator/`](./apps/trivy-operator/).
 
 ## Private CA for internal services
 
@@ -954,6 +956,8 @@ sidecar watches these ConfigMaps and imports them automatically.
   namespace, filterable by namespace, from Trivy Operator
   (`trivy_image_vulnerabilities`). The counts use the maximum per image and
   namespace, so an image shared by several workloads is not multiplied.
+  The `Image updates` table below it lists all images with their current tag,
+  proposed image and update status, from `image-update-exporter`.
 
 **Push (local → cluster):**
 

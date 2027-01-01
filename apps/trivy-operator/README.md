@@ -1,11 +1,9 @@
 # Trivy Operator
 
 [Trivy Operator](https://aquasecurity.github.io/trivy-operator/) scans
-container images in Kubernetes and creates vulnerability reports. This first
-iteration shows the images and their fixable CVE in Grafana.
-
-It does not list newer image tags or available image updates. That work is
-planned for a second iteration.
+container images in Kubernetes and creates vulnerability reports. The Grafana
+dashboard shows the images, their fixable CVE and the proposed image from
+`image-update-exporter`.
 
 - Namespace: `trivy-system`
 - Chart: `aqua/trivy-operator` 0.39.0 (repository `https://aquasecurity.github.io/helm-charts/`)
@@ -96,6 +94,12 @@ and the Trivy Operator CRDs stay in the cluster after a destroy.
   resolve `forgejo.sklein.internal` from the cluster DNS and they have no
   registry credentials. The dashboard does not show these images until both
   points are configured.
-- The table shows vulnerability counts by image, not newer image tags.
+- The `Images with HIGH/CRITICAL vulnerabilities` table shows vulnerability
+  counts and the proposed image. The `Image updates` table lists all images
+  and their update status.
 - Reports refresh when Trivy Operator scans again. A new report can take up
   to the report TTL plus the scan time.
+- `image-update-exporter` refreshes every hour and caches registry tags for
+  six hours. It stops a slow registry listing after 25 seconds.
+- Tags such as `latest`, branch tags, major-only tags and private Forgejo
+  tags stay `unknown` in the update table.

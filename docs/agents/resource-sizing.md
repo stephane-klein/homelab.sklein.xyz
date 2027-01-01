@@ -81,6 +81,7 @@ window".
 | Trivy Operator | no requests → 25m / 128Mi | no limits → no CPU limit, 512Mi | Provisional; measure after one week |
 | Trivy Operator scan Job | default 100m / 100Mi → 100m / 256Mi | default 500m / 500Mi → no CPU limit, 1Gi | Provisional; temporary scan Jobs |
 | Trivy server | default 200m / 512Mi → 50m / 256Mi | default 1 CPU / 1Gi → no CPU limit, 1Gi | Provisional; measure after one week |
+| image-update-exporter | no requests → 10m / 64Mi | no limits → 128Mi | Provisional; measure after one week |
 | vmagent | no requests → 50m / 128Mi | no limits → 256Mi | P95 33m / 101Mi (short window) |
 | blackbox-exporter | no requests → 10m / 32Mi | no limits → 64Mi | P95 1m / 21Mi |
 | kube-state-metrics | no requests → 10m / 48Mi | no limits → 96Mi | P95 1m / 31Mi |

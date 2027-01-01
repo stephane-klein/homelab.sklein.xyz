@@ -48,6 +48,15 @@ kubectl apply -f config/domain-exporter/domain-exporter.yaml > /dev/null
 kubectl rollout status deployment/domain-exporter -n "$NAMESPACE" --timeout=120s > /dev/null
 
 echo ""
+echo "=== Deploying image-update-exporter (latest image tags) ==="
+kubectl create configmap image-update-exporter -n "$NAMESPACE" \
+  --from-file=exporter.py=config/image-update-exporter/exporter.py \
+  --dry-run=client -o yaml | kubectl apply -f - > /dev/null
+kubectl apply -f config/image-update-exporter/image-update-exporter.yaml > /dev/null
+kubectl rollout restart deployment/image-update-exporter -n "$NAMESPACE" > /dev/null
+kubectl rollout status deployment/image-update-exporter -n "$NAMESPACE" --timeout=120s > /dev/null
+
+echo ""
 echo "=== Deploying vmagent ==="
 helm repo add vm https://victoriametrics.github.io/helm-charts/ --force-update > /dev/null
 helm upgrade --install vmagent vm/victoria-metrics-agent \
@@ -62,4 +71,4 @@ kubectl wait --for=condition=Available deployment \
 
 echo ""
 echo "=== Done ==="
-echo "  kube-state-metrics, node-exporter, process-exporter, blackbox-exporter, domain-exporter, vmagent deployed"
+echo "  kube-state-metrics, node-exporter, process-exporter, blackbox-exporter, domain-exporter, image-update-exporter, vmagent deployed"

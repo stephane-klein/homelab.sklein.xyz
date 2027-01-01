@@ -9,9 +9,13 @@ counts in Grafana. It does not list newer image tags.
 - [`apps/trivy-operator/`](../../apps/trivy-operator/) — Helm release in
   namespace `trivy-system`.
 - `config/exporters/values.yaml` — vmagent job `trivy-operator`, which scrapes
-  `trivy-operator.trivy-system.svc:80`.
-- `grafana/dashboards/trivy-operator.json` — Grafana table of images and CVE
-  counts.
+  `trivy-operator.trivy-system.svc:80`, and job `image-update-exporter`.
+- [`config/image-update-exporter/`](../../config/image-update-exporter/) —
+  exporter in namespace `monitoring` that compares deployed image tags with
+  registry tags. It exposes `homelab_image_update_info` and
+  `homelab_image_update_available`.
+- `grafana/dashboards/trivy-operator.json` — Grafana tables of images and CVE
+  counts, and all image updates.
 
 ## Configuration choices
 
@@ -36,12 +40,24 @@ counts in Grafana. It does not list newer image tags.
 
 ## Dashboard
 
-The dashboard uses the `trivy_image_vulnerabilities` metric from
-Trivy Operator. Each row shows one namespace, image repository and tag with
-its critical and high vulnerability counts. Counts use `max by (namespace,
-image_registry, image_repository, image_tag)`. This avoids multiplying the
-counts when the same image is used by several workloads in one namespace. The
-same image can appear once per namespace where it runs.
+The `Images with HIGH/CRITICAL vulnerabilities` table uses the
+`trivy_image_vulnerabilities` metric from Trivy Operator. Each row shows one
+namespace, image repository and tag with its critical and high vulnerability
+counts. Counts use `max by (namespace, image_registry, image_repository,
+image_tag)`. This avoids multiplying the counts when the same image is used by
+several workloads in one namespace. The same image can appear once per
+namespace where it runs.
+
+The table also joins `homelab_image_update_info` on namespace, registry,
+repository and current tag. This adds the `Proposed image` and `Status`
+columns. The `Image updates` table below lists all images from
+`homelab_image_update_info`, including images without vulnerabilities.
+
+The exporter refreshes every hour. Registry tags are cached for six hours.
+It stops a slow registry listing after 25 seconds so one registry cannot block
+the whole refresh. Tags with at least two numeric parts are compared, such as
+`3.13-alpine` or `18.4`. Tags such as `latest`, branch tags, major-only tags
+such as `16`, and private Forgejo tags stay `unknown`.
 
 ## Private registry
 

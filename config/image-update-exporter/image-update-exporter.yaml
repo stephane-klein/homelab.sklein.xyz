@@ -1,0 +1,113 @@
+# Image update exporter — exposes the latest matching tag for container images
+# used by Kubernetes workloads. The script lives in exporter.py and the
+# ConfigMap is created by scripts/deploy-exporters.sh. Metrics are served on
+# :9302/metrics, scraped by vmagent and shown in grafana/dashboards/trivy-operator.json.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: image-update-exporter
+  namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: image-update-exporter
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "daemonsets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["batch"]
+    resources: ["cronjobs"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: image-update-exporter
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: image-update-exporter
+subjects:
+  - kind: ServiceAccount
+    name: image-update-exporter
+    namespace: monitoring
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-update-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: image-update-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: image-update-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: image-update-exporter
+    spec:
+      serviceAccountName: image-update-exporter
+      containers:
+        - name: exporter
+          image: python:3.13-alpine
+          command: ["python", "/app/exporter.py"]
+          env:
+            - name: REFRESH_INTERVAL
+              value: "3600"
+            - name: TAG_CACHE_TTL
+              value: "21600"
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          volumeMounts:
+            - name: script
+              mountPath: /app
+              readOnly: true
+          ports:
+            - containerPort: 9302
+              name: metrics
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          # Provisional values. Measure after one week and update
+          # docs/agents/resource-sizing.md.
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: script
+          configMap:
+            name: image-update-exporter
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: image-update-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: image-update-exporter
+spec:
+  selector:
+    app.kubernetes.io/name: image-update-exporter
+  ports:
+    - name: metrics
+      port: 9302
+      targetPort: 9302
