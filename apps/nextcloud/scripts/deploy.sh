@@ -21,6 +21,9 @@ echo "  Checking for Keel image drift..."
 echo "  Ensuring namespace and secrets..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - > /dev/null
 
+echo "  Ensuring the music PVC..."
+kubectl apply -f music-pvc.yaml > /dev/null
+
 # Admin login and Fastmail SMTP settings read by the Nextcloud chart
 # (nextcloud.existingSecret). The SMTP host and username are not secrets, but
 # the chart expects them in this Secret when existingSecret is enabled.

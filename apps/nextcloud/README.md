@@ -12,6 +12,9 @@ only:
   node's disk.
 - Files: PVC `nextcloud-nextcloud-data` (100 Gi) and PVC `nextcloud-nextcloud`
   (5 Gi for config, custom apps and themes).
+- Music: PVC `nextcloud-music` (200 Gi) mounted at `/mnt/music` in Nextcloud
+  and exposed to Nextcloud users as the external storage `Musique`. This volume
+  is not backed up (see [Music volume](#music-volume)).
 - Email: Fastmail SMTP (`smtp.fastmail.com:465`), from
   `contact@stephane-klein.info`.
 
@@ -26,6 +29,8 @@ only:
   and backups.
 - [`values.yaml`](./values.yaml) — Nextcloud, Redis, ingress, persistence,
   PHP limits and custom Nextcloud config.
+- [`music-pvc.yaml`](./music-pvc.yaml) — the `nextcloud-music` PVC (200 Gi).
+  It is applied by `scripts/deploy.sh` and is not managed by Helm.
 - [`backup/cronjob-backup.yaml`](./backup/cronjob-backup.yaml) — daily restic
   CronJob to Scaleway Object Storage.
 - [`scripts/`](./scripts/) — deploy, destroy, diff, CNPG backup and data
@@ -201,6 +206,55 @@ version.
 
 ## Operations
 
+### Music volume
+
+The `nextcloud-music` PVC holds the music library exposed in Nextcloud as the
+external storage `Musique`:
+
+- `music-pvc.yaml` creates the PVC `nextcloud-music` (200 Gi, `local-path`,
+  `ReadWriteOnce`). It is bound to `nuc-i7-gen11`.
+- `values.yaml` mounts it at `/mnt/music` in the Nextcloud pod. The path is
+  outside `/var/www/html` so Apache never serves the files directly. An init
+  container gives `/mnt/music` to `www-data` (uid 33) for writing.
+
+The external storage was created once with `occ` after the first deployment
+(`files_external` enabled, group `musique` created with `stephane-klein` as
+member, mount `Musique` applied to that group):
+
+```sh
+kubectl exec -n nextcloud deploy/nextcloud -c nextcloud -- \
+  runuser -u www-data -- php occ app:enable files_external
+
+kubectl exec -n nextcloud deploy/nextcloud -c nextcloud -- \
+  runuser -u www-data -- php occ group:add musique
+kubectl exec -n nextcloud deploy/nextcloud -c nextcloud -- \
+  runuser -u www-data -- php occ group:adduser musique stephane-klein
+
+kubectl exec -n nextcloud deploy/nextcloud -c nextcloud -- \
+  runuser -u www-data -- php occ files_external:create Musique local null::null \
+    -c datadir=/mnt/music --applicable-group=musique
+```
+
+Use `runuser -u www-data -- php occ` rather than `sudo`; the Apache container
+does not ship `sudo`. Run `occ files_external:scan 1` if the first listing is
+empty.
+
+When Sarah gets a Nextcloud account, add it to the `musique` group (Nextcloud
+administration or `occ group:adduser musique <user>`) so she sees the `Musique`
+folder. The folder is shared between every member of that group.
+
+The PVC is intentionally absent from `backup/cronjob-backup.yaml`: restic
+backs up only the `nextcloud-nextcloud` and `nextcloud-nextcloud-data` claims
+and the `sauvegarde/` folders. The CNPG backup keeps only the mount
+configuration, not the audio files.
+
+`scripts/destroy.sh` does not remove `nextcloud-music`. Delete it manually
+when the music must go:
+
+```sh
+kubectl delete pvc nextcloud-music -n nextcloud
+```
+
 ### Database backups
 
 CNPG runs a nightly barman S3 backup to
@@ -260,6 +314,10 @@ both:
 Check the available snapshots in both places first. The exact restore target
 depends on the chosen recovery point.
 
+The CNPG restore brings back the `files_external` configuration for `Musique`.
+The music files live on `nextcloud-music`, which is not backed up, so the folder
+is empty after a restore if the PVC is missing.
+
 ## Upgrading
 
 The chart version is pinned in `helmfile.yaml`. The Nextcloud image tag is
@@ -280,6 +338,6 @@ $ mise run //apps/nextcloud:destroy
 
 This removes both Helm releases, the data-backup CronJob and the Secrets
 created from Gopass. The two Nextcloud PVCs carry
-`helm.sh/resource-policy: keep` and survive. Delete them manually if the data
-must go. The backups in `homelab-nextcloud-backups` are never deleted by the
-destroy script.
+`helm.sh/resource-policy: keep` and survive; the `nextcloud-music` PVC is not
+Helm-managed and also survives. Delete them manually if the data must go. The
+backups in `homelab-nextcloud-backups` are never deleted by the destroy script.

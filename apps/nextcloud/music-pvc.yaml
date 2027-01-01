@@ -1,0 +1,26 @@
+# Dedicated PVC for the shared music folder.
+#
+# Nextcloud mounts it read-write at /mnt/music and exposes it through the
+# files_external Local storage `Musique`. It is intentionally outside the
+# nextcloud-data PVC and absent from backup/cronjob-backup.yaml, so restic
+# never backs up the music files.
+#
+# local-path volumes are ReadWriteOnce and live on nuc-i7-gen11. Keep Nextcloud
+# pinned to that node. The claim is not Helm-managed and is not removed by
+# scripts/destroy.sh.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nextcloud-music
+  namespace: nextcloud
+  labels:
+    app.kubernetes.io/name: nextcloud
+    app.kubernetes.io/instance: nextcloud
+    app.kubernetes.io/component: music
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 200Gi

@@ -23,3 +23,8 @@ kubectl delete secret \
   -n "$NAMESPACE" --ignore-not-found=true > /dev/null
 
 echo "=== Done ==="
+echo "  The nextcloud-music PVC was not touched (it is not Helm-managed)."
+echo "  The chart PVCs nextcloud-nextcloud and nextcloud-nextcloud-data also"
+echo "  survive the destroy; remove them manually if the data must go."
+echo "  To remove the music volume explicitly:"
+echo "    kubectl delete pvc nextcloud-music -n $NAMESPACE"

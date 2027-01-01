@@ -54,6 +54,27 @@ nextcloud:
   strategy:
     type: Recreate
 
+  # Music volume, outside the web root and outside nextcloud-data.
+  # Nextcloud exposes it through the files_external Local storage `Musique`
+  # (see README).
+  extraVolumes:
+    - name: music
+      persistentVolumeClaim:
+        claimName: nextcloud-music
+  extraVolumeMounts:
+    - name: music
+      mountPath: /mnt/music
+  extraInitContainers:
+    - name: init-music-permissions
+      image: busybox:1.36
+      command:
+        - sh
+        - -c
+        - chown 33:33 /mnt/music && chmod 2775 /mnt/music
+      volumeMounts:
+        - name: music
+          mountPath: /mnt/music
+
   # Admin login and Fastmail SMTP settings come from this Secret, created by
   # scripts/deploy.sh from Gopass. The admin login is used only at first
   # installation; later password changes live in Nextcloud.
